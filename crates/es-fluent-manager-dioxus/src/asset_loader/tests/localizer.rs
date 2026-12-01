@@ -29,41 +29,78 @@ fn loaded_dioxus_asset_i18n_localizes_selected_language() {
     assert_eq!(i18n.localize_message(&TestMessage), "Hello");
 }
 
+struct TestFollower;
+
+static FOLLOWER_DATA: ModuleData = ModuleData {
+    name: "test-follower",
+    owner: es_fluent_manager_core::__macro::static_domain("test-follower"),
+    supported_languages: &[langid!("en"), langid!("en-US"), langid!("fr")],
+    domains: &[ModuleDomain {
+        domain: es_fluent_manager_core::__macro::static_domain("test-follower"),
+        namespaces: &[],
+    }],
+};
+
+inventory::submit! { &TestFollower as &dyn es_fluent_manager_core::I18nModuleRegistration }
+
+impl es_fluent_manager_core::I18nModuleDescriptor for TestFollower {
+    fn data(&self) -> &'static ModuleData {
+        &FOLLOWER_DATA
+    }
+}
+
+impl es_fluent_manager_core::I18nModule for TestFollower {
+    fn contributes_to_language_selection(&self) -> bool {
+        false
+    }
+
+    fn create_localizer(
+        &self,
+        lang: &LanguageIdentifier,
+    ) -> Result<Box<dyn es_fluent_manager_core::Localizer>, LocalizationError> {
+        let localizer =
+            es_fluent_manager_core::ModuleLocalizer::new(&FOLLOWER_DATA, lang, |candidate| {
+                let source = if *candidate == langid!("en-US") {
+                    "greeting = Howdy"
+                } else if *candidate == langid!("fr") {
+                    "greeting = Bonjour"
+                } else {
+                    "greeting = Hello\nparent-label = English label"
+                };
+                Ok(vec![(
+                    ResourceKey::from_static_path("test-follower"),
+                    resource(source),
+                )])
+            })?;
+        Ok(Box::new(localizer))
+    }
+}
+
 #[test]
 fn loaded_dioxus_asset_i18n_localizes_runtime_follower_messages() {
-    let _ = iso_types::i18n::force_link();
     let i18n = DioxusAssetI18n::new_with_loaded_modules(
-        vec![loaded_module()],
-        langid!("en"),
+        vec![loaded_multilingual_module()],
+        langid!("en-US"),
         LanguageSelectionPolicy::BestEffort,
     )
     .expect("initial language should load");
 
-    assert_eq!(
-        i18n.localize(static_key("iso-types", "iso-639-1-en"), None),
-        Some("English".to_string())
-    );
-    assert_eq!(
-        i18n.localize(static_key("iso-types", "iso-639-1-en"), None,),
-        Some("English".to_string())
-    );
-    let mut looked_up = None;
-    i18n.with_lookup(&mut |lookup| {
-        looked_up = lookup(static_key("iso-types", "iso-639-1-en"), None);
-    });
-    assert_eq!(looked_up, Some("English".to_string()));
-    assert_eq!(
-        i18n.localize(static_key("iso-types", "iso-locale-en-US"), None),
-        Some("American English".to_string())
-    );
-    assert_eq!(
-        i18n.localize(static_key("iso-types", "iso-locale-iw-IL"), None),
-        None
-    );
-    assert_eq!(
-        i18n.localize(static_key("iso-types", "iso-639-1-la"), None),
-        None
-    );
+    for (tag, greeting, parent_label) in [
+        (langid!("en-US"), "Howdy", Some("English label")),
+        (langid!("fr"), "Bonjour", None),
+    ] {
+        i18n.select_language(tag.clone()).expect("select language");
+        assert_eq!(i18n.requested_language(), tag);
+        for (key, expected) in [
+            ("greeting", Some(greeting)),
+            ("parent-label", parent_label),
+            ("missing-message", None),
+        ] {
+            let key = static_key("test-follower", key);
+            assert_eq!(i18n.localize(key, None).as_deref(), expected);
+            i18n.with_lookup(&mut |lookup| assert_eq!(lookup(key, None).as_deref(), expected));
+        }
+    }
 }
 
 #[test]

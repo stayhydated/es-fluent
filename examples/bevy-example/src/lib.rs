@@ -287,6 +287,67 @@ mod tests {
     use super::*;
 
     #[test]
+    fn keyboard_switch_renders_the_shared_language_label_in_the_demo_hint() {
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            AssetPlugin {
+                file_path: concat!(env!("CARGO_MANIFEST_DIR"), "/assets").into(),
+                watch_for_changes_override: Some(false),
+                ..default()
+            },
+            I18nPlugin::with_config(
+                I18nPluginConfig::new(Languages::default().into()).with_asset_path("i18n"),
+            ),
+        ))
+        .init_resource::<ButtonInput<KeyCode>>()
+        .add_systems(Update, locale_change_system.before(I18nSet::LocaleChange));
+        let hint = app
+            .world_mut()
+            .spawn((
+                FluentText::new(BevyScreenMessages::ToggleLanguageHint {
+                    key: KbKeys::T,
+                    current_language: Languages::default(),
+                }),
+                Text::new(""),
+            ))
+            .id();
+        app.finish();
+        app.cleanup();
+
+        for (tag, prompt, label) in [
+            ("en", "Press", "English"),
+            ("fr-FR", "Appuyez", "French (France)"),
+            ("zh-CN", "按下", "Chinese (China)"),
+            ("en", "Press", "English"),
+        ] {
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(15);
+            loop {
+                app.update();
+                app.world_mut()
+                    .resource_mut::<ButtonInput<KeyCode>>()
+                    .reset(KeyCode::KeyT);
+                let text = &app.world().get::<Text>(hint).unwrap().0;
+                if text.starts_with(prompt) && text.contains(label) {
+                    break;
+                }
+                assert!(
+                    std::time::Instant::now() < deadline,
+                    "expected {prompt:?} and {label:?} for {tag}, rendered {text:?}"
+                );
+                std::thread::yield_now();
+            }
+            assert_eq!(
+                app.world().resource::<RequestedLanguageId>().0.to_string(),
+                tag
+            );
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(KeyCode::KeyT);
+        }
+    }
+
+    #[test]
     fn idle_buttons_preserve_visual_and_message_change_ticks() {
         let mut app = App::new();
         app.init_resource::<InputFocus>();

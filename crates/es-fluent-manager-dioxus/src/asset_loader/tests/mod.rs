@@ -150,7 +150,6 @@ fn loaded_module_for_language(
     }
 }
 
-#[cfg(feature = "client")]
 fn loaded_multilingual_module() -> LoadedDioxusI18nAssetModule {
     let en = langid!("en");
     let fr = langid!("fr");

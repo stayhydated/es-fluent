@@ -1,7 +1,7 @@
 use stayhydated_xtask::trunk::{TrunkDemoBuildConfig, TrunkDemoCopyDir, TrunkDemoPageConfig};
 
-// Must match `iso_types::i18n::WASM_FORCE_LINK_MARKER`.
-const REQUIRED_MARKER: &str = "iso-types-wasm-force-link";
+// This FTL entry is embedded by the shared example's Bevy module registration.
+const REQUIRED_MARKER: &str = "languages-FrFr = French (France)";
 
 pub fn run() -> anyhow::Result<()> {
     let workspace_root = stayhydated_xtask::workspace_root_from_xtask_manifest()?;

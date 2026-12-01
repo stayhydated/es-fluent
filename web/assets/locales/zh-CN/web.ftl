@@ -31,3 +31,12 @@ pies_at_dusk =
     { $count ->
        *[other] 暮色里有 { $count } 张披萨正贴着火焰旋转。
     }
+
+## DemoLanguage
+
+# es-fluent: same-as-fallback
+demo_language-EnUs = American English
+# es-fluent: same-as-fallback
+demo_language-FrFr = French (France)
+# es-fluent: same-as-fallback
+demo_language-ZhCn = Chinese (China)

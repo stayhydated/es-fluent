@@ -32,3 +32,12 @@ pies_at_dusk =
         [one] Une pizza de l’heure bleue tourne près de la flamme.
        *[other] { $count } pizzas de l’heure bleue tournent près de la flamme.
     }
+
+## DemoLanguage
+
+# es-fluent: same-as-fallback
+demo_language-EnUs = American English
+# es-fluent: same-as-fallback
+demo_language-FrFr = French (France)
+# es-fluent: same-as-fallback
+demo_language-ZhCn = Chinese (China)
