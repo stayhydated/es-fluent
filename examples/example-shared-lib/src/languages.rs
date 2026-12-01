@@ -137,7 +137,6 @@ impl TryFrom<LanguageIdentifier> for Languages {
 #[cfg(all(test, feature = "embedded"))]
 mod tests {
     use super::*;
-    use es_fluent::FluentLocalizerExt as _;
     use es_fluent_manager_embedded::EmbeddedI18n;
 
     #[test]
