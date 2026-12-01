@@ -64,3 +64,12 @@ split_variants_label_variants-country = Pays
 usa_state_label = État des États-Unis
 # es-fluent: same-as-fallback
 usa_state-A = A
+
+## Languages
+
+# es-fluent: same-as-fallback
+languages-En = English
+# es-fluent: same-as-fallback
+languages-FrFr = French (France)
+# es-fluent: same-as-fallback
+languages-ZhCn = Chinese (China)

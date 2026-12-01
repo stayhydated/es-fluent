@@ -31,3 +31,9 @@ pies_at_dusk =
         [one] One blue-hour pie turneth beside the flame.
        *[other] { $count } blue-hour pies turn beside the flame.
     }
+
+## DemoLanguage
+
+demo_language-EnUs = American English
+demo_language-FrFr = French (France)
+demo_language-ZhCn = Chinese (China)

@@ -1,5 +1,7 @@
+mod languages;
+
 use es_fluent::{EsFluent, EsFluentLabel, EsFluentVariants};
-use iso_types::{EnumCount as _, iso_locale};
+pub use languages::Languages;
 
 #[cfg(feature = "bevy")]
 use bevy::prelude::*;
@@ -20,16 +22,6 @@ pub enum ButtonState {
     Normal,
     Hovered,
     Pressed,
-}
-
-#[iso_locale]
-pub enum Languages {}
-
-impl Languages {
-    pub fn next(self) -> Self {
-        Self::from_repr((self as usize + 1) % Self::COUNT)
-            .expect("wrapped ordinal is within the configured locales")
-    }
 }
 
 pub struct CurrentLanguage(pub Languages);
