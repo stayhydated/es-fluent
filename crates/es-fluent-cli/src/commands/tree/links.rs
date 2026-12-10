@@ -4,7 +4,7 @@ use super::super::common::WorkspaceCrates;
 
 use crate::core::{CliError, WorkspaceInfo};
 
-use crate::generation::MonolithicExecutor;
+use crate::generation::InventoryExecutor;
 
 use anyhow::Result;
 
@@ -126,16 +126,10 @@ pub(super) fn collect_rust_link_indexes(
         crates: workspace.valid.clone(),
     };
 
-    let _runner_lock =
-        crate::generation::acquire_monolithic_runner_lock(&runner_workspace.root_dir)
-            .map_err(|error| CliError::Other(error.to_string()))?;
-
-    crate::generation::prepare_monolithic_runner_crate(&runner_workspace)
-        .map_err(|error| CliError::Other(error.to_string()))?;
-
     let temp_store =
         es_fluent_runner::RunnerMetadataStore::temp_for_workspace(&runner_workspace.root_dir);
-    let executor = MonolithicExecutor::new(&runner_workspace);
+    let executor = InventoryExecutor::prepare(&runner_workspace)
+        .map_err(|error| CliError::Other(format!("{error:#}")))?;
     let mut indexes = HashMap::new();
 
     for krate in &workspace.valid {

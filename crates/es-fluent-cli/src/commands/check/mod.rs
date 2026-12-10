@@ -15,7 +15,7 @@ use super::common::{OutputFormat, WorkspaceArgs, WorkspaceCrates};
 use crate::core::{
     CliError, OrphanedFtlFileError, ValidationExecutionError, ValidationIssue, ValidationReport,
 };
-use crate::generation::MonolithicExecutor;
+use crate::generation::InventoryExecutor;
 use crate::utils::ui;
 use anstream::println;
 use clap::Parser;
@@ -40,7 +40,7 @@ pub struct CheckArgs {
     #[arg(long, value_delimiter = ',')]
     pub ignore: Vec<String>,
 
-    /// Run the generated runner through Cargo, ignoring the staleness cache.
+    /// Refresh derive inventory through Cargo.
     #[arg(long)]
     pub force_run: bool,
 
@@ -255,6 +255,26 @@ pub(crate) fn collect_check_run(
     check_fallback_copies: bool,
     show_progress: bool,
 ) -> Result<CheckRun, CliError> {
+    collect_check_run_with_inventory(
+        workspace,
+        all_locales,
+        ignore,
+        force_run,
+        check_fallback_copies,
+        show_progress,
+        None,
+    )
+}
+
+pub(crate) fn collect_check_run_with_inventory(
+    workspace: &WorkspaceCrates,
+    all_locales: bool,
+    ignore: &[String],
+    force_run: bool,
+    check_fallback_copies: bool,
+    show_progress: bool,
+    inventory: Option<&InventoryExecutor<'_>>,
+) -> Result<CheckRun, CliError> {
     // Convert ignore list to a HashSet for efficient lookups
     let ignore_crates = normalize_ignore_crates(ignore)?;
 
@@ -324,19 +344,19 @@ pub(crate) fn collect_check_run(
             .collect(),
     };
 
-    let _runner_lock =
-        crate::generation::acquire_monolithic_runner_lock(&runner_workspace.root_dir)
-            .map_err(|e| CliError::Other(e.to_string()))?;
-
-    // Prepare monolithic temp crate once for all crates that can reach validation.
-    crate::generation::prepare_monolithic_runner_crate(&runner_workspace)
-        .map_err(|e| CliError::Other(e.to_string()))?;
-
     // First pass: collect all expected keys from crates
     let temp_store = es_fluent_runner::RunnerMetadataStore::temp_for_workspace(
         &workspace.workspace_info.root_dir,
     );
-    let executor = MonolithicExecutor::new(&runner_workspace);
+    let prepared;
+    let executor = match inventory {
+        Some(executor) => executor,
+        None => {
+            prepared = InventoryExecutor::prepare(&runner_workspace)
+                .map_err(|error| CliError::Other(format!("{error:#}")))?;
+            &prepared
+        },
+    };
 
     let pb = if show_progress {
         ui::Ui::create_progress_bar(

@@ -17,7 +17,8 @@ pub fn registry_source_file_tokens(span: Span) -> TokenStream {
     }
 }
 
-fn manifest_relative_source_file(span: Span) -> Option<String> {
+/// Returns the span's on-disk path relative to the package, with `/` separators.
+pub fn manifest_relative_source_file(span: Span) -> Option<String> {
     let source = span.local_file()?;
     let manifest_dir = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR")?);
     let cwd = std::env::current_dir().ok()?;

@@ -1,5 +1,5 @@
 use crate::core::{CrateInfo, FluentParseMode, GenerateResult, GenerationAction, WorkspaceInfo};
-use crate::generation::MonolithicExecutor;
+use crate::generation::InventoryExecutor;
 use crossbeam_channel::Sender;
 use std::path::Path;
 use std::sync::Arc;
@@ -51,19 +51,16 @@ pub(super) fn spawn_generation(
     result_tx: Sender<GenerateResult>,
 ) -> JoinHandle<()> {
     thread::spawn(move || {
-        let result = match crate::generation::acquire_monolithic_runner_lock(&workspace.root_dir)
-            .and_then(|_runner_lock| {
-                crate::generation::prepare_monolithic_runner_crate(&workspace)?;
-                let executor = MonolithicExecutor::new(&workspace);
-                Ok(executor.execute_generation_action(
-                    &krate,
-                    &GenerationAction::Generate {
-                        mode,
-                        dry_run: false,
-                    },
-                    false,
-                ))
-            }) {
+        let result = match InventoryExecutor::prepare(&workspace).map(|executor| {
+            executor.execute_generation_action(
+                &krate,
+                &GenerationAction::Generate {
+                    mode,
+                    dry_run: false,
+                },
+                false,
+            )
+        }) {
             Ok(result) => result,
             Err(error) => GenerateResult::failure(
                 krate.name.clone(),

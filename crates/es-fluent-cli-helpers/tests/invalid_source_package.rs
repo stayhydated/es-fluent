@@ -1,4 +1,4 @@
-use es_fluent::registry::{__macro, FtlScope, FtlTypeInfo, FtlVariant, RegisteredFtlType};
+use es_fluent::registry::{__macro, __register_ftl_v2, FtlScope, FtlTypeInfo, FtlVariant};
 use es_fluent_shared::meta::TypeKind;
 
 static VARIANTS: &[FtlVariant] = &[FtlVariant::new(
@@ -18,7 +18,7 @@ static INFO: FtlTypeInfo = FtlTypeInfo::new(
     None,
 );
 
-es_fluent::__inventory::submit!(RegisteredFtlType(&INFO));
+es_fluent::__inventory::submit!(__register_ftl_v2(&INFO));
 
 #[test]
 fn malformed_inventory_source_package_is_a_structured_error() {

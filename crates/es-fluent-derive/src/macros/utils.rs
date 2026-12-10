@@ -3,7 +3,10 @@ use es_fluent_derive_core::semantic::{
     ArgName, ArgumentModel, ArgumentValueStrategy, ChoiceModel, DomainName, FluentMessageId,
     GeneratedEnumModel, GeneratedKeyName, MessageEntryModel, MessageModel,
 };
+use es_fluent_shared::fluent::FluentEntryId;
+use es_fluent_shared::inventory::{self, InventoryType, InventoryVariant};
 use es_fluent_shared::meta::TypeKind;
+use es_fluent_shared::source::{SourceFile, SourceLine};
 use es_fluent_shared::{namer, namespace::NamespaceRule};
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote, quote_spanned};
@@ -523,6 +526,22 @@ fn generate_inventory_module(
     } = input;
 
     let type_name = namer::rust_ident_name(ident);
+    if let Some(path) = std::env::var_os(inventory::EXPORT_ENV)
+        && let Err(error) = export_inventory(
+            std::path::Path::new(&path),
+            ident,
+            type_kind,
+            domain.clone(),
+            namespace.clone(),
+            &entries,
+        )
+    {
+        return syn::Error::new(
+            ident.span(),
+            format!("failed to export es-fluent inventory: {error}"),
+        )
+        .into_compile_error();
+    }
     let mod_name = format_ident!("__es_fluent_{}_{}", module_name_prefix, type_name);
     let es_fluent = context.facade_path().tokens();
     let type_kind = type_kind_tokens(context, &type_kind);
@@ -565,9 +584,57 @@ fn generate_inventory_module(
                     #namespace_expr,
                 );
 
-            #es_fluent::__inventory::submit!(#es_fluent::registry::RegisteredFtlType(&TYPE_INFO));
+            #es_fluent::__inventory::submit!(#es_fluent::registry::__register_ftl_v2(&TYPE_INFO));
         }
     }
+}
+
+fn export_inventory(
+    path: &std::path::Path,
+    ident: &syn::Ident,
+    kind: TypeKind,
+    domain: Option<DomainName>,
+    namespace: Option<NamespaceRule>,
+    entries: &[MessageEntryModel],
+) -> std::io::Result<()> {
+    use std::io::Write as _;
+    use std::sync::Mutex;
+
+    static EXPORT_LOCK: Mutex<()> = Mutex::new(());
+
+    let variants = entries
+        .iter()
+        .map(|entry| {
+            Ok(InventoryVariant {
+                name: entry.source_name().to_string(),
+                key: FluentEntryId::try_new(entry.message_id().as_str())
+                    .map_err(std::io::Error::other)?,
+                arguments: entry.argument_names(),
+                line: SourceLine::new(
+                    u32::try_from(entry.span().start().line).map_err(std::io::Error::other)?,
+                ),
+            })
+        })
+        .collect::<std::io::Result<_>>()?;
+    let file = macro_support::manifest_relative_source_file(ident.span())
+        .unwrap_or_else(|| ident.span().file());
+    let record = InventoryType {
+        kind,
+        name: namer::rust_ident_name(ident),
+        domain,
+        namespace,
+        file: SourceFile::new(file),
+        variants,
+    };
+    let mut line = serde_json::to_vec(&record)?;
+    line.push(b'\n');
+    let _guard = EXPORT_LOCK
+        .lock()
+        .map_err(|_| std::io::Error::other("inventory export lock poisoned"))?;
+    std::fs::OpenOptions::new()
+        .append(true)
+        .open(path)?
+        .write_all(&line)
 }
 
 pub fn namespace_rule_tokens(

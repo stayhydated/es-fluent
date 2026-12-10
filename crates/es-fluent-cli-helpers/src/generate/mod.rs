@@ -12,6 +12,7 @@ use self::args::Action;
 pub use self::args::GeneratorArgs;
 pub use self::error::GeneratorError;
 pub use es_fluent_generate::{FileTransaction, FluentParseMode};
+use es_fluent_shared::inventory::InventoryType;
 use es_fluent_toml::{I18nConfigError, ResolvedI18nLayout};
 use std::path::{Path, PathBuf};
 
@@ -140,6 +141,22 @@ impl EsFluentGenerator {
 
     /// Plans all generated FTL changes without writing them.
     pub fn plan_generate(&self) -> Result<FileTransaction, GeneratorError> {
+        self.plan_generate_with(None)
+    }
+
+    /// Plans generation with an explicitly collected inventory.
+    #[doc(hidden)]
+    pub fn plan_generate_from_inventory(
+        &self,
+        items: &[InventoryType],
+    ) -> Result<FileTransaction, GeneratorError> {
+        self.plan_generate_with(Some(items))
+    }
+
+    fn plan_generate_with(
+        &self,
+        items: Option<&[InventoryType]>,
+    ) -> Result<FileTransaction, GeneratorError> {
         let crate_name = self.resolve_crate_name()?;
         let manifest_dir = self.resolve_manifest_dir()?;
         // Read the configuration once. An explicit output path works without
@@ -154,9 +171,15 @@ impl EsFluentGenerator {
             .clone()
             .or_else(|| layout.as_ref().map(|layout| layout.output_dir.clone()))
             .ok_or(I18nConfigError::NotFound)?;
-        let type_infos = self::inventory::collect_type_infos(&crate_name)?;
+        let collected;
+        let type_infos = if let Some(items) = items {
+            items
+        } else {
+            collected = self::inventory::collect_type_infos(&crate_name)?;
+            &collected
+        };
 
-        self::inventory::validate_namespaces(&type_infos, &manifest_dir, layout.as_ref())?;
+        self::inventory::validate_namespaces(type_infos, &manifest_dir, layout.as_ref())?;
 
         tracing::info!(
             "Generating FTL files for {} types in crate '{}'",
@@ -164,11 +187,11 @@ impl EsFluentGenerator {
             crate_name
         );
 
-        let transaction = es_fluent_generate::plan_generate(
+        let transaction = es_fluent_generate::plan_generate_inventory(
             &crate_name,
-            output_path,
+            &output_path,
             &manifest_dir,
-            &type_infos,
+            type_infos,
             self.mode,
         )?;
 
@@ -186,16 +209,40 @@ impl EsFluentGenerator {
 
     /// Plans all inventory-authoritative FTL cleanup without writing it.
     pub fn plan_clean(&self, all_locales: bool) -> Result<FileTransaction, GeneratorError> {
+        self.plan_clean_with(all_locales, None)
+    }
+
+    /// Plans cleanup with an explicitly collected inventory.
+    #[doc(hidden)]
+    pub fn plan_clean_from_inventory(
+        &self,
+        all_locales: bool,
+        items: &[InventoryType],
+    ) -> Result<FileTransaction, GeneratorError> {
+        self.plan_clean_with(all_locales, Some(items))
+    }
+
+    fn plan_clean_with(
+        &self,
+        all_locales: bool,
+        items: Option<&[InventoryType]>,
+    ) -> Result<FileTransaction, GeneratorError> {
         let crate_name = self.resolve_crate_name()?;
         let paths = self.resolve_clean_paths(all_locales)?;
         let manifest_dir = self.resolve_manifest_dir()?;
-        let type_infos = self::inventory::collect_type_infos(&crate_name)?;
+        let collected;
+        let type_infos = if let Some(items) = items {
+            items
+        } else {
+            collected = self::inventory::collect_type_infos(&crate_name)?;
+            &collected
+        };
 
-        Ok(es_fluent_generate::clean::plan_clean_locales(
+        Ok(es_fluent_generate::clean::plan_clean_inventory(
             &crate_name,
             paths,
             &manifest_dir,
-            &type_infos,
+            type_infos,
         )?)
     }
 

@@ -104,26 +104,31 @@ cargo es-fluent generate --mode aggressive --dry-run
 ~~~
 
 `--dry-run` previews changes without writing them.
-`--force-run` refreshes cached derive inventory. Cached inventory is also
-rebuilt when any local source Cargo compiled into the inventory runner changes,
-including path dependencies and build-script inputs. Generation may
-compile selected library targets. The runner mirrors the workspace `[profile]`
-settings, keeps workspace members on their member-level settings rather than
-`package."*"` overrides, with explicit `build-override` settings for members
-built only for the host, such as proc macros. It keeps configured Cargo
-`rustflags`, so compiler caches can reuse units from the application's own
-builds. Compiler warnings never fail runner builds, including when
-`RUSTFLAGS` contains `-D warnings`. A hidden inventory mode defers strict
-missing-key coverage only for that temporary build, so new keys can be collected
-without changing the package's configured runtime policy. Catalog parsing is
-deferred to the requested operation so its normal validation and transaction
-diagnostics remain authoritative.
+Generation refreshes derive inventory with `cargo check --lib` using the
+workspace's Cargo configuration and cache. The collector checks the producer
+format and compilation unit before saving its snapshot under `.es-fluent`.
+Inventory mode defers strict missing-key checks until the CLI operation,
+while preserving the package's configured runtime policy.
+
+Set `ES_FLUENT_DISPOSABLE_BUILD_CACHE=1` to place Cargo artifacts in a
+temporary build directory with incremental compilation disabled. The directory
+is cleaned up after collection and the verified snapshot remains available.
+With the default cache mode, repeated collection reuses Cargo artifacts.
+Separate configurations such as different targets, profiles, or features
+can add entries to Cargo's build cache. The snapshot and per-package inventory
+files under `.es-fluent` are updated in place as inventory changes.
+
+Use a fixed namespace string that matches the existing resource filename to
+replace a source-based namespace such as `file` or `folder_relative`. To merge
+those resources into a domain's base file, move the Fluent entries, attributes,
+terms, and comments in every locale before removing the namespace. Preview
+`generate` and `clean` with `--dry-run` after updating the routing.
 
 `watch` runs the same generation flow when Rust, manifest, build
 script, configuration, or workspace lockfile inputs change. Applicable
 `.cargo/config.toml` and `.cargo/config` files in the workspace hierarchy and
-Cargo home, their recursive includes, and configured lockfile paths invalidate
-both watch fingerprints and cached derive inventory. Press `q` or `Ctrl-C` to
+Cargo home, their recursive includes, and configured lockfile paths trigger
+inventory refreshes. Press `q` or `Ctrl-C` to
 stop after active work and any already queued rerun finish. Transient Cargo
 metadata errors keep the previous build-source graph and watches active; saving
 a corrected manifest retries metadata discovery.
@@ -151,7 +156,7 @@ product-name = es-fluent
 
 Alternatively, set `check_fallback_copies = false` for that package.
 
-`status` does not edit project or locale files. It reports whether
+`status` previews project and locale changes using one inventory per run. It reports whether
 generation, cleanup, formatting, synchronization, or validation needs
 attention, so you can review pending work before committing.
 

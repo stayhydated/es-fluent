@@ -49,9 +49,20 @@ cargo es-fluent tree
 cargo es-fluent tree --all-locales
 ~~~
 
-Commands that inspect derives collect inventory from Cargo library targets.
-Move binary-only localizable types into `src/lib.rs` or another
-library module.
+Commands that inspect derives collect inventory with `cargo check --lib`.
+Keep localizable types in library modules and use matching versions of
+`es-fluent`, its derive macros, and `es-fluent-build`.
+Use package-owned domains and fixed namespace strings for resource routing.
+
+The collector reuses the workspace's Cargo target and build directories.
+`.es-fluent` stores the verified snapshot and small per-package metadata files,
+which are reused on subsequent runs. Cargo's shared build cache can grow across
+toolchains, profiles, targets, and dependency or feature changes.
+
+Set `ES_FLUENT_DISPOSABLE_BUILD_CACHE=1` to use a temporary Cargo build directory
+with incremental compilation disabled. Completed and failed collections clean
+up that directory. An old `.es-fluent/target` from the linked runner is a separate
+build cache that can be removed once the workspace uses the direct collector.
 
 Use `--path` for a crate or workspace and `--package` for
 one configured package. Preview destructive cleanup and aggressive generation

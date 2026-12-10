@@ -3,8 +3,11 @@
 mod collectors;
 mod report;
 
-use super::common::{OutputFormat, WorkspaceArgs, WorkspaceCrates};
+use super::common::{
+    OutputFormat, WorkspaceArgs, WorkspaceCrates, inventory_error_results, plan_and_commit,
+};
 use crate::core::{CliError, FluentParseMode, GenerationAction};
+use crate::generation::InventoryExecutor;
 use anstream::println;
 use clap::Parser;
 
@@ -25,7 +28,7 @@ pub struct StatusArgs {
     #[arg(long)]
     pub all_locales: bool,
 
-    /// Run the generated runner through Cargo, ignoring the staleness cache.
+    /// Refresh derive inventory through Cargo.
     #[arg(long)]
     pub force_run: bool,
 
@@ -73,37 +76,35 @@ pub fn run_status(args: StatusArgs) -> Result<(), CliError> {
     let mut setup_errors = collect_status_setup_errors(&workspace);
     let skip_dependent_checks = !setup_errors.is_empty() || !workspace_warnings.is_empty();
 
-    let generation_results = if skip_dependent_checks {
-        Vec::new()
-    } else {
-        super::common::run_generation_for_crates(
-            &workspace.workspace_info,
+    let inventory_workspace = crate::core::WorkspaceInfo {
+        crates: workspace.valid.clone(),
+        ..workspace.workspace_info.clone()
+    };
+    let inventory =
+        (!skip_dependent_checks).then(|| InventoryExecutor::prepare(&inventory_workspace));
+    let preview = |action| match &inventory {
+        None => Vec::new(),
+        Some(Err(error)) => inventory_error_results(&workspace.valid, error),
+        Some(Ok(executor)) => plan_and_commit(
+            executor,
             &workspace.valid,
-            &GenerationAction::Generate {
-                mode: FluentParseMode::default(),
-                dry_run: true,
-            },
+            &action,
             args.force_run,
             show_text,
-        )
+            es_fluent_runner::FileTransaction::default(),
+        ),
     };
+    let generation_results = preview(GenerationAction::Generate {
+        mode: FluentParseMode::default(),
+        dry_run: true,
+    });
     let generation_stale_crates = count_generation_stale_crates(&generation_results);
     let generation_errors =
         collect_status_generation_errors(&generation_results, &workspace.workspace_info.root_dir);
-    let cleanup_results = if skip_dependent_checks {
-        Vec::new()
-    } else {
-        super::common::run_generation_for_crates(
-            &workspace.workspace_info,
-            &workspace.valid,
-            &GenerationAction::Clean {
-                all_locales: args.all_locales,
-                dry_run: true,
-            },
-            args.force_run,
-            show_text,
-        )
-    };
+    let cleanup_results = preview(GenerationAction::Clean {
+        all_locales: args.all_locales,
+        dry_run: true,
+    });
     let cleanup_stale_crates = count_generation_stale_crates(&cleanup_results);
     let cleanup_errors =
         collect_status_generation_errors(&cleanup_results, &workspace.workspace_info.root_dir);
@@ -148,32 +149,38 @@ pub fn run_status(args: StatusArgs) -> Result<(), CliError> {
         }
     };
 
-    let (crates_checked, validation_errors, validation_warnings) = if skip_dependent_checks {
-        (0, 0, 0)
-    } else {
-        let check_run = super::check::collect_check_run(
-            &workspace,
-            args.all_locales,
-            &[],
-            args.force_run,
-            true,
-            false,
-        );
-        match check_run {
-            Ok(check_run) => {
-                let (validation_errors, validation_warnings) =
-                    count_status_validation_issues(&check_run.issues);
-                (
-                    check_run.crates_checked,
-                    validation_errors,
-                    validation_warnings,
-                )
-            },
-            Err(error) => {
-                setup_errors.push(error.to_string());
-                (0, 1, 0)
-            },
-        }
+    let (crates_checked, validation_errors, validation_warnings) = match &inventory {
+        None => (0, 0, 0),
+        Some(Err(error)) => {
+            setup_errors.push(format!("{error:#}"));
+            (0, 1, 0)
+        },
+        Some(Ok(executor)) => {
+            let check_run = super::check::collect_check_run_with_inventory(
+                &workspace,
+                args.all_locales,
+                &[],
+                args.force_run,
+                true,
+                false,
+                Some(executor),
+            );
+            match check_run {
+                Ok(check_run) => {
+                    let (validation_errors, validation_warnings) =
+                        count_status_validation_issues(&check_run.issues);
+                    (
+                        check_run.crates_checked,
+                        validation_errors,
+                        validation_warnings,
+                    )
+                },
+                Err(error) => {
+                    setup_errors.push(error.to_string());
+                    (0, 1, 0)
+                },
+            }
+        },
     };
 
     setup_errors = normalize_status_setup_errors(setup_errors, &workspace.workspace_info.root_dir);

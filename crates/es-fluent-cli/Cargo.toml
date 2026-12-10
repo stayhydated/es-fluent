@@ -35,6 +35,7 @@ colored = { workspace = true }
 crossbeam-channel = { workspace = true }
 crossterm = { workspace = true }
 es-fluent-build = { workspace = true }
+es-fluent-cli-helpers = { workspace = true }
 es-fluent-generate = { workspace = true }
 es-fluent-runner = { workspace = true }
 es-fluent-shared = { workspace = true }
@@ -54,6 +55,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 similar = { workspace = true }
 syn = { features = [ "full", "visit" ], workspace = true }
+tempfile = { workspace = true }
 terminal-link = { workspace = true }
 thiserror = { workspace = true }
 throbber-widgets-tui = { workspace = true }
@@ -67,7 +69,6 @@ assert_fs = { workspace = true }
 predicates = { workspace = true }
 serial_test = { workspace = true }
 temp-env = { workspace = true }
-tempfile.workspace = true
 
 
 [lints]

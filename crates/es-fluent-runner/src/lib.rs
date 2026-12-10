@@ -275,7 +275,11 @@ impl RunnerMetadataStore {
     ) -> Result<(), RunnerIoError> {
         self.ensure_metadata_dir(package_name)?;
         let json = serde_json::to_string(inventory)?;
-        fs::write(self.inventory_path(package_name), json)?;
+        let path = self.inventory_path(package_name);
+        if fs::read(&path).is_ok_and(|previous| previous == json.as_bytes()) {
+            return Ok(());
+        }
+        fs::write(path, json)?;
         Ok(())
     }
 

@@ -2,6 +2,7 @@
 
 use es_fluent_runner::{ExpectedKey, InventoryData, PackageName, RunnerMetadataStore};
 use es_fluent_shared::fluent::{FluentArgumentName, FluentDomain, FluentMessageKey};
+use es_fluent_shared::inventory::InventoryType;
 use es_fluent_shared::resource::{ModuleResourceSpec, ResourceRoute};
 use es_fluent_shared::source::{SourceFile, SourceLine};
 use std::collections::{BTreeMap, BTreeSet, btree_map::Entry};
@@ -46,16 +47,27 @@ pub fn write_inventory_for_crate_at(
             }
         })?;
         if source_package == package_name {
-            type_infos.push(info);
+            type_infos.push(InventoryType::from(info));
         }
     }
 
-    // Build a map of expected keys with their metadata
+    let data = expected_inventory(&package_name, manifest_dir, &type_infos)?;
+    RunnerMetadataStore::new(Path::new(".")).write_inventory(&package_name, &data)
+}
+
+/// Builds the expected-key inventory used by CLI validation and source links.
+#[doc(hidden)]
+pub fn expected_inventory(
+    package: &PackageName,
+    manifest_dir: &Path,
+    type_infos: &[InventoryType],
+) -> Result<InventoryData, es_fluent_runner::RunnerIoError> {
+    let crate_name = package.as_str();
     let owner = FluentDomain::try_new(crate_name.to_string())
         .map_err(|error| es_fluent_runner::RunnerIoError::Message(error.to_string()))?;
     let mut keys_map: BTreeMap<FluentMessageKey, KeyMeta> = BTreeMap::new();
-    for info in &type_infos {
-        let resource_domain: &str = match info.domain() {
+    for info in type_infos {
+        let resource_domain: &str = match &info.domain {
             Some(domain) => domain.as_str(),
             None => crate_name,
         };
@@ -64,37 +76,37 @@ pub fn write_inventory_for_crate_at(
                 .map_err(|details| {
                     es_fluent_runner::RunnerIoError::Message(format!(
                         "invalid namespace for type '{}': {details}",
-                        info.type_name()
+                        info.name
                     ))
                 })?,
         )
         .resource_spec(resource_domain, true);
-        for variant in info.variants() {
+        for variant in &info.variants {
             let key = FluentMessageKey::new(
                 owner.clone(),
                 resource.key.domain_name(),
-                variant.entry_id(),
+                variant.key.clone(),
             );
-            let vars: BTreeSet<FluentArgumentName> = variant.argument_names().into_iter().collect();
             let source_description = info.source_description_for(variant);
-            let entry = match keys_map.entry(key.clone()) {
-                Entry::Vacant(entry) => entry.insert(KeyMeta {
-                    variables: BTreeSet::new(),
-                    resource: resource.clone(),
-                    source_file: info.source_file(),
-                    source_line: variant.source_line(),
-                    source_description,
-                }),
+            match keys_map.entry(key) {
+                Entry::Vacant(entry) => {
+                    entry.insert(KeyMeta {
+                        variables: variant.arguments.iter().cloned().collect(),
+                        resource: resource.clone(),
+                        source_file: info.file.clone(),
+                        source_line: variant.line,
+                        source_description,
+                    });
+                },
                 Entry::Occupied(entry) => {
                     return Err(es_fluent_runner::RunnerIoError::Message(format!(
                         "duplicate generated FTL key '{}' from {} and {}",
-                        key.id().as_str(),
+                        entry.key().id().as_str(),
                         entry.get().source_description,
                         source_description
                     )));
                 },
-            };
-            entry.variables.extend(vars);
+            }
         }
     }
 
@@ -110,9 +122,7 @@ pub fn write_inventory_for_crate_at(
         })
         .collect();
 
-    let data = InventoryData { expected_keys };
-
-    RunnerMetadataStore::new(Path::new(".")).write_inventory(&package_name, &data)
+    Ok(InventoryData { expected_keys })
 }
 
 #[cfg(test)]
@@ -120,7 +130,7 @@ pub fn write_inventory_for_crate_at(
 mod tests {
     use super::*;
     use es_fluent::registry::{
-        __macro, FtlScope, FtlTypeInfo, FtlVariant, RegisteredFtlType, StaticFluentArgumentName,
+        __macro, __register_ftl_v2, FtlScope, FtlTypeInfo, FtlVariant, StaticFluentArgumentName,
         StaticFluentEntryId,
     };
     use es_fluent_shared::meta::TypeKind;
@@ -156,7 +166,7 @@ mod tests {
     );
 
     es_fluent::__inventory::submit! {
-        RegisteredFtlType(&INFO)
+        __register_ftl_v2(&INFO)
     }
 
     static DUPLICATE_VARIANTS: &[FtlVariant] = &[
@@ -187,7 +197,7 @@ mod tests {
     );
 
     es_fluent::__inventory::submit! {
-        RegisteredFtlType(&DUPLICATE_INFO)
+        __register_ftl_v2(&DUPLICATE_INFO)
     }
 
     static VARIANTS_NO_FILE: &[FtlVariant] = &[FtlVariant::new(
@@ -209,7 +219,7 @@ mod tests {
     );
 
     es_fluent::__inventory::submit! {
-        RegisteredFtlType(&INFO_NO_FILE)
+        __register_ftl_v2(&INFO_NO_FILE)
     }
 
     fn with_temp_cwd<T>(f: impl FnOnce(&std::path::Path) -> T) -> T {

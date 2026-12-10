@@ -2,8 +2,8 @@
 
 [![crates.io: es-fluent-runner][crate-badge]][crate]
 
-Shared request, result, inventory, and filesystem transaction types for the
-temporary runner workspace created by `es-fluent-cli`.
+Shared inventory, filesystem transaction, and runner protocol types
+used by `es-fluent-cli` and its integrations.
 
 Requires Rust 1.99 or newer.
 

@@ -40,7 +40,8 @@ Locale directory names and CLI locale arguments must use canonical BCP-47 tags,
 such as `en`, `fr-FR`, and `zh-CN`. Use canonical
 replacements for deprecated aliases.
 
-The configured asset path must stay inside the package. Existing path
+The configured asset path must stay inside the owning package and outside
+any nested Cargo package. Existing path
 components, locale directories, and discovered FTL paths must have the expected
 file type and must not be symlinks. These checks prevent commands from reading
 or writing outside the configured locale tree.
@@ -79,7 +80,7 @@ assets/locales/
 A custom `[lib] name` or renamed dependency does not change that
 default domain.
 
-Namespaces split a domain into nested files:
+Fixed namespace strings split a domain into nested files:
 
 ~~~text
 assets/locales/en/my-package/ui.ftl

@@ -3,6 +3,7 @@
 pub use es_fluent_runner::FileTransaction;
 use es_fluent_shared::EsFluentResult;
 pub use es_fluent_shared::FluentParseMode;
+use es_fluent_shared::inventory::InventoryType;
 use es_fluent_shared::registry::FtlTypeInfo;
 use std::path::Path;
 
@@ -55,8 +56,28 @@ pub fn plan_generate<P: AsRef<Path>, M: AsRef<Path>, I: AsRef<FtlTypeInfo>>(
     items: &[I],
     mode: FluentParseMode,
 ) -> EsFluentResult<FileTransaction> {
-    let i18n_path = i18n_path.as_ref();
-    let manifest_dir = manifest_dir.as_ref();
+    let inventory = items
+        .iter()
+        .map(|item| InventoryType::from(item.as_ref()))
+        .collect::<Vec<_>>();
+    plan_generate_inventory(
+        crate_name,
+        i18n_path.as_ref(),
+        manifest_dir.as_ref(),
+        &inventory,
+        mode,
+    )
+}
+
+/// Plans generation from owned inventory records.
+#[doc(hidden)]
+pub fn plan_generate_inventory(
+    crate_name: &str,
+    i18n_path: &Path,
+    manifest_dir: &Path,
+    items: &[InventoryType],
+    mode: FluentParseMode,
+) -> EsFluentResult<FileTransaction> {
     let mut transaction = FileTransaction::default();
 
     let operation = OutputOperation::Generate(mode);
@@ -73,4 +94,10 @@ mod tests;
 /// Applies or previews a previously planned FTL transaction.
 pub fn apply_transaction(transaction: &FileTransaction, dry_run: bool) -> EsFluentResult<bool> {
     io::apply_transaction(transaction, dry_run)
+}
+
+/// Renders a planned FTL transaction for a dry-run report.
+#[doc(hidden)]
+pub fn render_transaction_preview(transaction: &FileTransaction) -> String {
+    io::render_transaction_preview(transaction)
 }

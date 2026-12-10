@@ -6,7 +6,9 @@ mod workspace;
 
 pub use command::run_generation_command;
 pub use generation::run_generation_for_crates;
-pub(crate) use generation::run_generation_for_crates_with_transaction;
+pub(crate) use generation::{
+    inventory_error_results, plan_and_commit, run_generation_for_crates_with_transaction,
+};
 #[cfg(test)]
 pub use output::render_generation_results;
 pub use output::{GenerationVerb, OutputFormat, render_generation_results_with_dry_run};

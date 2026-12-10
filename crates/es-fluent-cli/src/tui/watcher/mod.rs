@@ -34,6 +34,7 @@ pub fn watch_all(
     {
         let _runner_lock =
             crate::generation::acquire_monolithic_runner_lock(&runner_workspace.root_dir)?;
+        #[cfg(test)]
         crate::generation::prepare_monolithic_runner_crate(&runner_workspace)?;
     }
 

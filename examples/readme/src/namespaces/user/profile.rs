@@ -1,7 +1,7 @@
 use es_fluent::{EsFluent, EsFluentLabel};
 
 #[derive(EsFluent)]
-#[fluent(namespace = file_relative)]
+#[fluent(namespace = "namespaces/user/profile")]
 pub enum Gender {
     Male,
     Female,
@@ -10,16 +10,16 @@ pub enum Gender {
 }
 
 #[derive(EsFluentLabel)]
-#[fluent(namespace = file_relative)]
+#[fluent(namespace = "namespaces/user/profile")]
 pub struct UserProfile;
 
 #[derive(EsFluentLabel)]
-#[fluent(namespace = folder)]
+#[fluent(namespace = "user")]
 pub enum FolderStatus {
     Active,
     Inactive,
 }
 
 #[derive(EsFluentLabel)]
-#[fluent(namespace = folder_relative)]
+#[fluent(namespace = "namespaces/user")]
 pub struct FolderUserProfile;

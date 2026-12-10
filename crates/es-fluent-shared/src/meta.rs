@@ -1,9 +1,18 @@
 //! This module provides types for representing the kind of a type.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 #[derive(
-    Clone, Copy, Debug, strum::Display, Eq, Hash, strum::IntoStaticStr, PartialEq, Serialize,
+    Clone,
+    Copy,
+    Debug,
+    strum::Display,
+    Eq,
+    Hash,
+    strum::IntoStaticStr,
+    PartialEq,
+    Deserialize,
+    Serialize,
 )]
 #[strum(const_into_str, serialize_all = "snake_case")]
 pub enum TypeKind {

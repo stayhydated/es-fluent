@@ -3,6 +3,8 @@
 
 pub mod error;
 pub mod fluent;
+#[doc(hidden)]
+pub mod inventory;
 pub mod language;
 pub mod meta;
 pub mod mode;

@@ -1,6 +1,7 @@
 #![doc = include_str!("../README.md")]
 #![allow(clippy::needless_doctest_main)]
 
+use es_fluent_shared::inventory::{self, ExportReceipt};
 use es_fluent_shared::resource::{
     BUILD_MANIFEST_ENV, BUILD_MANIFEST_FILE_NAME, BUILD_MANIFEST_HASH_ENV, INVENTORY_RUNNER_ENV,
 };
@@ -39,6 +40,33 @@ pub fn track_i18n_assets() {
         .expect("Failed to read i18n.toml configuration");
 
     println!("cargo::rerun-if-env-changed={INVENTORY_RUNNER_ENV}");
+    println!("cargo::rerun-if-env-changed={}", inventory::COLLECTION_ENV);
+    println!("cargo::rerun-if-env-changed={}", inventory::EXPORT_DIR_ENV);
+    if let Ok(collection) = std::env::var(inventory::COLLECTION_ENV) {
+        let export_path = match std::env::var_os(inventory::EXPORT_DIR_ENV) {
+            Some(dir) => {
+                // Keep exports from different build-script runs separate.
+                let unit = blake3::hash(out_dir.as_os_str().as_encoded_bytes());
+                PathBuf::from(dir).join(format!("{unit}.jsonl"))
+            },
+            None => out_dir.join(inventory::EXPORT_FILE),
+        };
+        let receipt = ExportReceipt {
+            format: inventory::FORMAT,
+            collection,
+            package: package_name.clone(),
+            manifest_dir: PathBuf::from(&manifest_dir),
+        };
+        let mut contents =
+            serde_json::to_vec(&receipt).expect("Failed to encode inventory receipt");
+        contents.push(b'\n');
+        std::fs::write(&export_path, contents).expect("Failed to initialize inventory export");
+        println!(
+            "cargo::rustc-env={}={}",
+            inventory::EXPORT_ENV,
+            export_path.display()
+        );
+    }
     for path in rerun_paths(&layout) {
         println!("cargo::rerun-if-changed={}", path.display());
     }

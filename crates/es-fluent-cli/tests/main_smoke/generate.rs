@@ -1,7 +1,7 @@
 use crate::*;
 
 #[test]
-fn inventory_runner_uses_hidden_inventory_mode() {
+fn inventory_collection_checks_the_workspace_without_a_runner_manifest() {
     let temp = fixtures::create_workspace();
     Command::cargo_bin("cargo-es-fluent")
         .expect("binary exists")
@@ -16,18 +16,14 @@ fn inventory_runner_uses_hidden_inventory_mode() {
         .assert()
         .success();
 
-    let manifest = std::fs::read_to_string(temp.path().join(".es-fluent/Cargo.toml"))
-        .expect("read inventory runner manifest");
-    let manifest: toml::Value = toml::from_str(&manifest).expect("parse runner manifest");
-    let es_fluent = manifest
-        .get("dependencies")
-        .and_then(toml::Value::as_table)
-        .and_then(|dependencies| dependencies.get("es-fluent"))
-        .expect("runner es-fluent dependency");
-    assert!(
-        es_fluent.get("features").is_none(),
-        "inventory runner must use its hidden environment mode: {manifest}"
-    );
+    let snapshot = std::fs::read(temp.path().join(".es-fluent/inventory-snapshot.json"))
+        .expect("read workspace inventory snapshot");
+    let snapshot: Value = serde_json::from_slice(&snapshot).expect("parse snapshot");
+    assert_eq!(snapshot["packages"]["test-app"], serde_json::json!([]));
+    let ignore = std::fs::read_to_string(temp.path().join(".es-fluent/.gitignore"))
+        .expect("read workspace metadata ignore file");
+    assert_eq!(ignore.trim(), "*");
+    assert!(!temp.path().join(".es-fluent/Cargo.toml").exists());
 }
 
 #[test]
