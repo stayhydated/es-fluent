@@ -24,7 +24,6 @@ pkg-fmt = "zip"
 [dependencies]
 anstream = { workspace = true }
 anyhow = { workspace = true }
-askama = { workspace = true }
 blake3 = { workspace = true }
 bon = { workspace = true }
 camino = { workspace = true }
@@ -64,6 +63,7 @@ treelog = { workspace = true }
 walkdir = { workspace = true }
 
 [dev-dependencies]
+askama = { workspace = true }
 assert_cmd = { workspace = true }
 assert_fs = { workspace = true }
 predicates = { workspace = true }
