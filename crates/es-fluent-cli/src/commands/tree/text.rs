@@ -57,7 +57,7 @@ impl<'a> TreeRenderer<'a> {
             crate::ftl::parse_ftl_file_content(abs_path, source.clone()).map_err(|error| {
                 anyhow::anyhow!("failed to parse FTL file '{relative_path}': {error}")
             })?;
-        let source_map = FtlSourceMap::new(&source);
+        let source_map = self.terminal_links.then(|| FtlSourceMap::new(&source));
 
         let entries: Vec<Tree> = resource
             .body
@@ -67,13 +67,13 @@ impl<'a> TreeRenderer<'a> {
                     &msg.id.name,
                     msg,
                     Some(abs_path),
-                    Some(&source_map),
+                    source_map.as_ref(),
                 )),
                 ast::Entry::Term(term) => Some(self.build_term_tree_with_source(
                     &term.id.name,
                     term,
                     Some(abs_path),
-                    Some(&source_map),
+                    source_map.as_ref(),
                 )),
                 ast::Entry::Comment(_) => None,
                 ast::Entry::GroupComment(_) => None,
@@ -98,7 +98,7 @@ impl<'a> TreeRenderer<'a> {
         abs_path: Option<&Path>,
         source_map: Option<&FtlSourceMap<'_>>,
     ) -> Tree {
-        let entry_location = source_map.and_then(|map| map.find_message(id));
+        let entry_location = source_map.and_then(|map| map.find_entry(id));
         let children = self.build_entry_children_with_source(
             Some(id),
             &msg.attributes,
@@ -136,8 +136,8 @@ impl<'a> TreeRenderer<'a> {
         abs_path: Option<&Path>,
         source_map: Option<&FtlSourceMap<'_>>,
     ) -> Tree {
-        let entry_location = source_map.and_then(|map| map.find_term(id));
         let term_key = format!("-{id}");
+        let entry_location = source_map.and_then(|map| map.find_entry(&term_key));
         let children = self.build_entry_children_with_source(
             Some(&term_key),
             &term.attributes,
@@ -146,9 +146,8 @@ impl<'a> TreeRenderer<'a> {
             source_map,
             entry_location,
         );
-        let label = format!("-{}", id);
         let label = self.link_label(
-            label.dimmed().to_string(),
+            term_key.as_str().dimmed().to_string(),
             self.entry_link_target(
                 &term_key,
                 abs_path,

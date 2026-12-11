@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) struct SourcePosition {
     pub(super) line: usize,
@@ -12,8 +14,9 @@ pub(super) struct EntryLocation {
 }
 
 pub(super) struct FtlSourceMap<'a> {
-    pub(super) source: &'a str,
-    pub(super) line_starts: Vec<usize>,
+    source: &'a str,
+    line_starts: Vec<usize>,
+    entries: HashMap<&'a str, EntryLocation>,
 }
 
 impl<'a> FtlSourceMap<'a> {
@@ -25,18 +28,41 @@ impl<'a> FtlSourceMap<'a> {
             }
         }
 
+        // The resource has already parsed. Only unindented definitions start
+        // entries, even when a continuation line looks like another definition.
+        // Walk backwards so each entry ends at the next definition or comment.
+        let mut entries = HashMap::new();
+        let mut end = source.len();
+        for (index, &start) in line_starts.iter().enumerate().rev() {
+            let line = &source[start..line_starts.get(index + 1).copied().unwrap_or(source.len())];
+            if line.starts_with('#') {
+                end = start;
+            } else if line.starts_with(|ch: char| ch.is_ascii_alphabetic() || ch == '-')
+                && let Some((key, _)) = line.split_once('=')
+            {
+                entries.insert(
+                    key.trim_end(),
+                    EntryLocation {
+                        id_position: SourcePosition {
+                            line: index + 1,
+                            column: 1,
+                        },
+                        start,
+                        end,
+                    },
+                );
+                end = start;
+            }
+        }
         Self {
             source,
             line_starts,
+            entries,
         }
     }
 
-    pub(super) fn find_message(&self, id: &str) -> Option<EntryLocation> {
-        self.find_entry(id, EntryKind::Message)
-    }
-
-    pub(super) fn find_term(&self, id: &str) -> Option<EntryLocation> {
-        self.find_entry(id, EntryKind::Term)
+    pub(super) fn find_entry(&self, key: &str) -> Option<EntryLocation> {
+        self.entries.get(key).copied()
     }
 
     pub(super) fn find_attribute(&self, entry: EntryLocation, id: &str) -> Option<SourcePosition> {
@@ -78,59 +104,25 @@ impl<'a> FtlSourceMap<'a> {
         None
     }
 
-    pub(super) fn find_entry(&self, id: &str, kind: EntryKind) -> Option<EntryLocation> {
-        for line_index in 0..self.line_starts.len() {
-            let line = self.line(line_index);
-            let trimmed = line.trim_start();
-            let leading = line.len() - trimmed.len();
-
-            let id_offset = match kind {
-                EntryKind::Message => message_id_offset(trimmed, id),
-                EntryKind::Term => term_id_offset(trimmed, id),
-            };
-
-            if let Some(id_offset) = id_offset {
-                let start = self.line_starts[line_index] + leading;
-                let id_start = start + id_offset;
-                return Some(EntryLocation {
-                    id_position: self.position(id_start),
-                    start,
-                    end: self.entry_end(line_index),
-                });
-            }
-        }
-
-        None
-    }
-
-    pub(super) fn entry_end(&self, start_line: usize) -> usize {
-        for line_index in start_line + 1..self.line_starts.len() {
-            let line = self.line(line_index);
-            let trimmed = line.trim_start();
-            if line.len() == trimmed.len() && top_level_entry_start(trimmed) {
-                return self.line_starts[line_index];
-            }
-        }
-
-        self.source.len()
-    }
-
-    pub(super) fn position(&self, offset: usize) -> SourcePosition {
+    fn position(&self, offset: usize) -> SourcePosition {
         let line_index = self.line_index(offset);
         SourcePosition {
             line: line_index + 1,
-            column: offset.saturating_sub(self.line_starts[line_index]) + 1,
+            column: self.source[self.line_starts[line_index]..offset]
+                .chars()
+                .count()
+                + 1,
         }
     }
 
-    pub(super) fn line_index(&self, offset: usize) -> usize {
+    fn line_index(&self, offset: usize) -> usize {
         match self.line_starts.binary_search(&offset) {
             Ok(index) => index,
             Err(index) => index.saturating_sub(1),
         }
     }
 
-    pub(super) fn line(&self, index: usize) -> &str {
+    fn line(&self, index: usize) -> &str {
         let start = self.line_starts[index];
         let end = self
             .line_starts
@@ -139,7 +131,7 @@ impl<'a> FtlSourceMap<'a> {
         &self.source[start..end]
     }
 
-    pub(super) fn is_variable_boundary(&self, offset: usize) -> bool {
+    fn is_variable_boundary(&self, offset: usize) -> bool {
         self.source[offset..]
             .chars()
             .next()
@@ -147,47 +139,6 @@ impl<'a> FtlSourceMap<'a> {
     }
 }
 
-#[derive(Clone, Copy)]
-pub(super) enum EntryKind {
-    Message,
-    Term,
-}
-
-pub(super) fn message_id_offset(line: &str, id: &str) -> Option<usize> {
-    let rest = line.strip_prefix(id)?;
-    rest.trim_start().starts_with('=').then_some(0)
-}
-
-pub(super) fn term_id_offset(line: &str, id: &str) -> Option<usize> {
-    let rest = line.strip_prefix('-')?.strip_prefix(id)?;
-    rest.trim_start().starts_with('=').then_some(0)
-}
-
-pub(super) fn top_level_entry_start(line: &str) -> bool {
-    if line.is_empty() || line.starts_with('}') {
-        return false;
-    }
-    line.starts_with('#')
-        || term_entry_start(line)
-        || line
-            .chars()
-            .next()
-            .is_some_and(|ch| is_identifier_start(ch) && line.contains('='))
-}
-
-pub(super) fn term_entry_start(line: &str) -> bool {
-    let Some(rest) = line.strip_prefix('-') else {
-        return false;
-    };
-    rest.chars()
-        .next()
-        .is_some_and(|ch| is_identifier_start(ch) && line.contains('='))
-}
-
-pub(super) fn is_identifier_start(ch: char) -> bool {
-    ch.is_ascii_alphabetic()
-}
-
-pub(super) fn is_identifier_continue(ch: char) -> bool {
+fn is_identifier_continue(ch: char) -> bool {
     ch.is_ascii_alphanumeric() || matches!(ch, '_' | '-')
 }

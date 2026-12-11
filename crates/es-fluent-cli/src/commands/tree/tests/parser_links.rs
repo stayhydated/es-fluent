@@ -34,7 +34,7 @@ fn ftl_source_map_finds_entry_attribute_and_variable_positions() {
     let content = "greeting = Hello { $name }\n    .title = Title for { $name }\ncount = { $num ->\n    [one] One\n   *[other] { $num }\n}\n-term = Term { $value }\n";
     let source_map = FtlSourceMap::new(content);
 
-    let greeting = source_map.find_message("greeting").unwrap();
+    let greeting = source_map.find_entry("greeting").unwrap();
     assert_eq!(greeting.id_position, position(1, 1));
     assert_eq!(
         source_map.find_attribute(greeting, "title"),
@@ -45,14 +45,14 @@ fn ftl_source_map_finds_entry_attribute_and_variable_positions() {
         Some(position(1, 20))
     );
 
-    let count = source_map.find_message("count").unwrap();
+    let count = source_map.find_entry("count").unwrap();
     assert_eq!(count.id_position, position(3, 1));
     assert_eq!(
         source_map.find_variable(count, "num"),
         Some(position(3, 11))
     );
 
-    let term = source_map.find_term("term").unwrap();
+    let term = source_map.find_entry("-term").unwrap();
     assert_eq!(term.id_position, position(7, 1));
     assert_eq!(
         source_map.find_variable(term, "value"),

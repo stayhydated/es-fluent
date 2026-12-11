@@ -1,6 +1,44 @@
 use crate::*;
 
 #[test]
+fn binary_tree_links_to_definitions_and_unicode_variable_columns() {
+    let temp = fixtures::create_workspace();
+    let file = temp.path().join("i18n/en/test-app.ftl");
+    std::fs::write(
+        &file,
+        concat!(
+            "sample = Example\r\n",
+            "    greeting = Text\r\n",
+            "    -brand = Text\r\n",
+            "greeting = Café { $name }\r\n",
+            "-brand = Société { $owner }\r\n",
+            "farewell = 再见 { $user }\r\n",
+        ),
+    )
+    .unwrap();
+
+    let output = Command::cargo_bin("cargo-es-fluent")
+        .unwrap()
+        .env_remove("NO_COLOR")
+        .env("CLICOLOR_FORCE", "1")
+        .env("FORCE_HYPERLINK", "1")
+        .args(["tree", "--link-mode", "ftl", "--path"])
+        .arg(temp.path())
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let text = String::from_utf8(output).unwrap();
+    for position in ["4:1", "4:19", "5:1", "5:20", "6:17"] {
+        assert!(
+            text.contains(&format!("test-app.ftl:{position}\x1b")),
+            "missing link at {position} in {text:?}"
+        );
+    }
+}
+
+#[test]
 fn binary_tree_treats_a_closed_stdout_pipe_as_clean_shutdown() {
     let temp = fixtures::create_workspace();
     let mut ftl = String::new();
