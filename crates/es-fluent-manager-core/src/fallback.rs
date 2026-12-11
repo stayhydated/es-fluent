@@ -10,13 +10,6 @@ pub enum FallbackChainAvailability {
     Unavailable,
 }
 
-fn sorted_languages(languages: &[LanguageIdentifier]) -> Vec<LanguageIdentifier> {
-    let mut languages = languages.to_vec();
-    languages.sort_by_key(|lang| lang.to_string());
-    languages.dedup();
-    languages
-}
-
 /// Returns language candidates in fallback order for the requested language.
 ///
 /// This uses ICU4X locale fallback data to produce a CLDR-backed parent chain
@@ -61,11 +54,9 @@ pub fn resolve_fallback_language(
     requested: &LanguageIdentifier,
     available: &[LanguageIdentifier],
 ) -> Option<LanguageIdentifier> {
-    let available = sorted_languages(available);
-
     locale_candidates(requested)
         .into_iter()
-        .find(|candidate| available.iter().any(|lang| lang == candidate))
+        .find(|candidate| available.contains(candidate))
 }
 
 /// Resolves the first matching locale in the fallback chain by availability category.
@@ -81,32 +72,20 @@ pub fn resolve_fallback_chain_availability(
     available: &[LanguageIdentifier],
     blocked: &[LanguageIdentifier],
 ) -> FallbackChainAvailability {
-    let ready = sorted_languages(ready);
-    let available = sorted_languages(available);
-    let blocked = sorted_languages(blocked);
+    // Only the candidate chain determines preference within each category.
+    let candidates = locale_candidates(requested);
+    let first_match = |languages: &[LanguageIdentifier]| {
+        candidates
+            .iter()
+            .find(|candidate| languages.contains(candidate))
+            .cloned()
+    };
 
-    if let Some(candidate) = locale_candidates(requested)
-        .into_iter()
-        .find(|candidate| ready.iter().any(|lang| lang == candidate))
-    {
-        return FallbackChainAvailability::Ready(candidate);
-    }
-
-    if let Some(candidate) = locale_candidates(requested)
-        .into_iter()
-        .find(|candidate| available.iter().any(|lang| lang == candidate))
-    {
-        return FallbackChainAvailability::Available(candidate);
-    }
-
-    if let Some(candidate) = locale_candidates(requested)
-        .into_iter()
-        .find(|candidate| blocked.iter().any(|lang| lang == candidate))
-    {
-        return FallbackChainAvailability::Blocked(candidate);
-    }
-
-    FallbackChainAvailability::Unavailable
+    first_match(ready)
+        .map(FallbackChainAvailability::Ready)
+        .or_else(|| first_match(available).map(FallbackChainAvailability::Available))
+        .or_else(|| first_match(blocked).map(FallbackChainAvailability::Blocked))
+        .unwrap_or(FallbackChainAvailability::Unavailable)
 }
 
 /// Picks the best locale for active use, preferring ready locales over merely available locales.

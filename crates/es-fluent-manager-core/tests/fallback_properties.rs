@@ -1,6 +1,6 @@
 use es_fluent_manager_core::fallback::{
     FallbackChainAvailability, locale_candidates, resolve_fallback_chain_availability,
-    resolve_fallback_language,
+    resolve_fallback_language, resolve_ready_locale,
 };
 use proptest::prelude::*;
 use unic_langid::LanguageIdentifier;
@@ -51,6 +51,10 @@ proptest! {
         let blocked = candidates(chain, &blocked);
         prop_assert_eq!(locale_candidates(&requested), chain.iter().map(|value| language(value)).collect::<Vec<_>>());
         prop_assert_eq!(resolve_fallback_language(&requested, &available), first_match(chain, &available));
+        prop_assert_eq!(
+            resolve_ready_locale(&requested, &ready, &available),
+            first_match(chain, &ready).or_else(|| first_match(chain, &available))
+        );
         let expected = first_match(chain, &ready).map(FallbackChainAvailability::Ready)
             .or_else(|| first_match(chain, &available).map(FallbackChainAvailability::Available))
             .or_else(|| first_match(chain, &blocked).map(FallbackChainAvailability::Blocked))
