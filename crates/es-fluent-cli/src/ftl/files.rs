@@ -112,15 +112,15 @@ pub fn discover_crate_ftl_files_in_locale_dir(
     locale_dir: &Path,
     crate_name: &str,
 ) -> Result<Vec<FtlFileInfo>> {
-    if locale_dir.exists() {
-        ensure_ftl_directory_is_real(locale_dir)?;
+    if locale_dir.try_exists()? {
+        ensure_ftl_directory_is_real(locale_dir, "locale path")?;
     }
 
     let layout = CrateFtlLayout::new(locale_dir.to_path_buf(), crate_name);
     let mut files = Vec::new();
 
     let main_file = layout.main_file();
-    if main_file.exists() {
+    if main_file.try_exists()? {
         ensure_ftl_path_is_file(&main_file)?;
         files.push(FtlFileInfo::new(
             main_file,
@@ -129,17 +129,7 @@ pub fn discover_crate_ftl_files_in_locale_dir(
     }
 
     let crate_subdir = layout.crate_dir();
-    if crate_subdir.exists() {
-        ensure_ftl_directory_is_real(&crate_subdir)?;
-        if !crate_subdir.is_dir() {
-            return Err(anyhow!(
-                "Expected crate namespace path to be a directory: {}",
-                crate_subdir.display()
-            ));
-        }
-
-        files.extend(discover_nested_ftl_files(&crate_subdir, locale_dir)?);
-    }
+    files.extend(discover_nested_ftl_files(&crate_subdir, locale_dir)?);
 
     Ok(files)
 }
@@ -162,10 +152,10 @@ pub fn discover_domain_ftl_files_in_locale_dir(
 pub fn discover_nested_ftl_files(dir: &Path, base_dir: &Path) -> Result<Vec<FtlFileInfo>> {
     let mut files = Vec::new();
 
-    if !dir.exists() {
+    if !dir.try_exists()? {
         return Ok(files);
     }
-    ensure_ftl_directory_is_real(dir)?;
+    ensure_ftl_directory_is_real(dir, "crate namespace path")?;
 
     for entry in fs::read_dir(dir)? {
         let entry = entry?;
@@ -176,7 +166,7 @@ pub fn discover_nested_ftl_files(dir: &Path, base_dir: &Path) -> Result<Vec<FtlF
             if path.extension().is_some_and(|ext| ext == "ftl") {
                 ensure_ftl_path_is_file(&path)?;
             } else if path.is_dir() {
-                ensure_ftl_directory_is_real(&path)?;
+                ensure_ftl_directory_is_real(&path, "crate namespace path")?;
             }
         } else if path.extension().is_some_and(|ext| ext == "ftl") {
             ensure_ftl_path_is_file(&path)?;
@@ -212,7 +202,7 @@ fn ensure_ftl_path_is_file(path: &Path) -> Result<()> {
     ))
 }
 
-fn ensure_ftl_directory_is_real(path: &Path) -> Result<()> {
+fn ensure_ftl_directory_is_real(path: &Path, description: &str) -> Result<()> {
     let metadata = fs::symlink_metadata(path)?;
     if metadata.file_type().is_symlink() {
         return Err(anyhow!(
@@ -221,6 +211,12 @@ fn ensure_ftl_directory_is_real(path: &Path) -> Result<()> {
         ));
     }
 
+    if !metadata.is_dir() {
+        return Err(anyhow!(
+            "Expected {description} to be a directory: {}",
+            path.display()
+        ));
+    }
     Ok(())
 }
 
@@ -229,7 +225,7 @@ pub fn load_ftl_files(files: Vec<FtlFileInfo>) -> Result<Vec<LoadedFtlFile>> {
     let mut loaded_files = Vec::new();
 
     for file_info in files {
-        if file_info.abs_path.exists() {
+        if file_info.abs_path.try_exists()? {
             let resource = crate::ftl::parse_ftl_file(&file_info.abs_path)?;
             let keys = resource
                 .body
@@ -286,6 +282,21 @@ mod tests {
 
         assert_eq!(info.abs_path, abs_path);
         assert_eq!(info.relative_path, relative_path);
+    }
+
+    #[test]
+    fn discovery_distinguishes_missing_locales_from_files() {
+        let temp = TempDir::new().unwrap();
+        let locale = temp.path().join("en");
+        assert!(
+            discover_crate_ftl_files_in_locale_dir(&locale, "demo")
+                .unwrap()
+                .is_empty()
+        );
+        fs::write(&locale, "unexpected file").unwrap();
+        let error = discover_crate_ftl_files_in_locale_dir(&locale, "demo").unwrap_err();
+        assert!(error.to_string().contains("directory"));
+        assert!(error.to_string().contains(&locale.display().to_string()));
     }
 
     #[test]
