@@ -89,8 +89,9 @@ or implementation work.
 ### CLI planning, writes, and watching
 
 - `generate`, `clean`, `fmt`, `sync`, and `add-locale` plan the complete selected
-  change before writing. Runner-backed commands return plans; the CLI host
-  commits only after every selected plan succeeds.
+  change before writing. The CLI collects derive records from Cargo's checked
+  library units, verifies the producer format, and commits only after every
+  selected plan succeeds.
 - Preserve before-state verification and rollback across selected packages,
   locale directories, and files. Keep runner protocol types, transaction tests,
   JSON applied/changed counts, and `status` previews consistent with the actual

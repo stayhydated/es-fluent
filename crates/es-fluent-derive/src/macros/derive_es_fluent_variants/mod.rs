@@ -225,7 +225,7 @@ mod tests {
         assert!(!tokens.contains(".as_str()"));
         assert!(tokens.contains("\"language_variants_label\""));
         assert!(tokens.contains("CARGO_PKG_NAME"));
-        assert!(tokens.contains("RegisteredFtlType"));
+        assert!(tokens.contains("__register_ftl_v2"));
     }
 
     #[test]

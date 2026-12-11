@@ -32,7 +32,7 @@ In `watch`, transient Cargo metadata errors leave the previous build-source
 graph and watches active. Save the corrected manifest to retry discovery in the
 same session. Applicable `.cargo/config.toml` and `.cargo/config` files in the
 workspace hierarchy and Cargo home, their recursive includes, and configured
-lockfile paths invalidate both watch fingerprints and cached derive inventory.
+lockfile paths trigger a derive inventory refresh.
 
 ## Routine workflow
 
@@ -44,16 +44,12 @@ cargo es-fluent status --all-locales
 cargo es-fluent check --all-locales
 ~~~
 
-The CLI inventory runner uses a hidden environment mode so it can collect newly
-derived keys before the application's strict fallback catalog contains them.
-Catalog parsing is deferred to the requested CLI operation so its normal
-validation and transaction diagnostics remain authoritative. The runner does
-not change the package's configured missing-message policy. It mirrors the
-workspace `[profile]` settings without applying `package."*"` overrides to
-workspace members, keeps configured Cargo `rustflags`, never fails on compiler
-warnings, and rebuilds
-cached inventory when any local source Cargo compiled into it changes, so
-`--force-run` is needed only to refresh inventory unconditionally.
+The CLI refreshes inventory with `cargo check --lib`, reusing the workspace
+Cargo cache and preserving the configured missing-message policy. Use matching
+versions of the facade, derive macros, and build helper. Set
+`ES_FLUENT_DISPOSABLE_BUILD_CACHE=1` for a temporary Cargo build directory.
+Collection keeps its verified inventory metadata under `.es-fluent` and
+cleans up the temporary Cargo artifacts on success and failure.
 
 Generation uses conservative mode by default: it adds derived entries and
 updates their variables while preserving existing translations. Preview
@@ -134,6 +130,8 @@ A filter selecting no configured package exits non-zero. Package-scoped runs do
 not analyze unrelated sibling derive inventory.
 
 The Cargo package name is the default package-local domain. Additional
-`domains` remain owned by the declaring package. Namespaces split a
-domain into files; they do not change ownership. The same domain and ID may
-appear in another package.
+`domains` remain owned by the declaring package. Fixed namespace strings split
+a domain into files within that owner. To replace a source-based namespace,
+use the literal matching its current FTL filename or move the Fluent entries
+into the domain's base file in every locale and remove the attribute. The same
+domain and ID may appear in another package.

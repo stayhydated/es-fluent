@@ -17,6 +17,9 @@ keywords = [ "fluent", "i18n", "locale" ]
 # Enables `icu_provider/sync` for thread-safe ICU4X formatter caches.
 ignored = [ "icu_provider" ]
 
+[package.metadata.es-fluent]
+inventory-format = 2
+
 [features]
 default = [ "derive" ]
 derive = [ "dep:es-fluent-derive" ]

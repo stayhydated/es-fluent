@@ -79,12 +79,6 @@ fn copy_shared_root_fixture() -> tempfile::TempDir {
         .replace("path = \"../owner-b\"", "path = \"../owner-a/owner-b\"");
     std::fs::write(host_manifest_path, host_manifest).expect("write host manifest");
 
-    let host_source_path = fixture.path().join("host/src/main.rs");
-    let host_source = std::fs::read_to_string(&host_source_path)
-        .expect("read host source")
-        .replace("Owner B UI greets Mira", "Owner A UI greets Mira");
-    std::fs::write(host_source_path, host_source).expect("write shared-root host source");
-
     fixture
 }
 
@@ -264,44 +258,24 @@ fn multi_crate_clean_planning_failure_leaves_every_package_unchanged() {
 }
 
 #[test]
-fn nested_shared_asset_root_keeps_each_runtime_registration_owner_local() {
+fn nested_package_asset_root_cannot_be_managed_by_another_owner() {
     let fixture = copy_shared_root_fixture();
     let target = fixture.path().join("target");
-    let shared_root = fixture.path().join("owner-a/owner-b/i18n/en");
+    let translation = fixture.path().join("owner-a/owner-b/i18n/en/ui.ftl");
+    let before = std::fs::read(&translation).expect("read nested package translation");
 
-    cli(fixture.path(), &target, "generate")
-        .arg("--force-run")
-        .assert()
-        .success();
+    for command in ["generate", "clean"] {
+        cli(fixture.path(), &target, command)
+            .args(["--package", "owner-a"])
+            .assert()
+            .failure()
+            .stderr(predicate::str::contains("nested Cargo package directories"));
+    }
+    assert_eq!(std::fs::read(translation).unwrap(), before);
+    assert!(!fixture.path().join(".es-fluent").exists());
     cli(fixture.path(), &target, "check")
-        .args(["--all-locales", "--force-run"])
+        .args(["--package", "owner-b", "--all-locales"])
         .assert()
-        .success();
-
-    assert!(shared_root.join("owner-a.ftl").is_file());
-    assert!(shared_root.join("owner-b.ftl").is_file());
-    assert!(shared_root.join("ui.ftl").is_file());
-
-    let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
-    let mut host = std::process::Command::new(cargo);
-    host.env("CARGO_TARGET_DIR", &target).args([
-        "run",
-        "--manifest-path",
-        fixture
-            .path()
-            .join("Cargo.toml")
-            .to_str()
-            .expect("UTF-8 fixture manifest"),
-        "-p",
-        "multi-crate-host",
-        "--quiet",
-    ]);
-    assert_cmd::assert::Assert::new(host.output().expect("run shared-root fixture host"))
         .success()
-        .stdout(predicate::str::contains("owner-a: Owner A greets Ada"))
-        .stdout(predicate::str::contains("owner-b: Owner B greets Grace"))
-        .stdout(predicate::str::contains(
-            "owner-a-ui: Owner A UI greets Lin",
-        ))
-        .stdout(predicate::str::contains("modules: owner-a,owner-b"));
+        .stdout(predicate::str::contains("No issues found"));
 }

@@ -1,5 +1,6 @@
 use es_fluent_runner::FileTransaction;
 use es_fluent_shared::EsFluentResult;
+use es_fluent_shared::inventory::InventoryType;
 use es_fluent_shared::registry::FtlTypeInfo;
 use std::collections::HashSet;
 use std::fs;
@@ -35,7 +36,21 @@ pub fn plan_clean_locales<P: AsRef<Path>, M: AsRef<Path>, I: AsRef<FtlTypeInfo>>
     manifest_dir: M,
     items: &[I],
 ) -> EsFluentResult<FileTransaction> {
-    let manifest_dir = manifest_dir.as_ref();
+    let inventory = items
+        .iter()
+        .map(|item| InventoryType::from(item.as_ref()))
+        .collect::<Vec<_>>();
+    plan_clean_inventory(crate_name, i18n_paths, manifest_dir.as_ref(), &inventory)
+}
+
+/// Plans cleanup from owned inventory records.
+#[doc(hidden)]
+pub fn plan_clean_inventory<P: AsRef<Path>>(
+    crate_name: &str,
+    i18n_paths: impl IntoIterator<Item = P>,
+    manifest_dir: &Path,
+    items: &[InventoryType],
+) -> EsFluentResult<FileTransaction> {
     let owned_domains = owned_domains(crate_name, manifest_dir, items)?;
     let mut transaction = FileTransaction::default();
     for i18n_path in i18n_paths {
@@ -53,15 +68,15 @@ pub fn plan_clean_locales<P: AsRef<Path>, M: AsRef<Path>, I: AsRef<FtlTypeInfo>>
 
 /// Returns the package name, the domains of `items`, and the domains the
 /// package's `i18n.toml` declares.
-fn owned_domains<I: AsRef<FtlTypeInfo>>(
+fn owned_domains(
     crate_name: &str,
     manifest_dir: &Path,
-    items: &[I],
+    items: &[InventoryType],
 ) -> EsFluentResult<Vec<String>> {
     let mut owned_domains = vec![crate_name.to_string()];
     owned_domains.extend(items.iter().filter_map(|item| {
-        item.as_ref()
-            .domain()
+        item.domain
+            .as_ref()
             .map(|domain| domain.as_str().to_string())
     }));
     match es_fluent_toml::I18nConfig::from_manifest_dir(manifest_dir) {
@@ -79,11 +94,11 @@ fn owned_domains<I: AsRef<FtlTypeInfo>>(
     Ok(owned_domains)
 }
 
-fn plan_clean_locale<I: AsRef<FtlTypeInfo>>(
+fn plan_clean_locale(
     crate_name: &str,
     i18n_path: &Path,
     manifest_dir: &Path,
-    items: &[I],
+    items: &[InventoryType],
     owned_domains: &[String],
 ) -> EsFluentResult<FileTransaction> {
     let mut transaction = FileTransaction::default();

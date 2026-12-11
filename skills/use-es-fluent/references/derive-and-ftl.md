@@ -275,7 +275,9 @@ inferred from their generated enum names.
 
 ## Namespaces
 
-Use namespaces to split generated FTL into files. The same `#[fluent(namespace = ...)]` syntax works with `EsFluent`, `EsFluentLabel`, and `EsFluentVariants`.
+Use fixed namespace strings to split a package-local domain into files.
+The same `#[fluent(namespace = "...")]` syntax works with `EsFluent`,
+`EsFluentLabel`, and `EsFluentVariants`.
 
 Use exactly one namespace source for each generated output. When multiple
 derives are combined on one type, either inherit a shared namespace from
@@ -285,24 +287,8 @@ those namespace sources.
 
 ```rust
 #[derive(EsFluent)]
-#[fluent(namespace = "ui")] // -> assets_dir/{locale}/{crate}/ui.ftl
+#[fluent(namespace = "ui")] // -> assets_dir/{locale}/{domain}/ui.ftl
 struct Button;
-
-#[derive(EsFluent)]
-#[fluent(namespace = file)] // -> assets_dir/{locale}/{crate}/{file_stem}.ftl
-struct Dialog;
-
-#[derive(EsFluent)]
-#[fluent(namespace = file_relative)] // -> assets_dir/{locale}/{crate}/ui/button.ftl
-struct Modal;
-
-#[derive(EsFluent)]
-#[fluent(namespace = folder)] // -> assets_dir/{locale}/{crate}/{parent_folder}.ftl
-struct FolderModal;
-
-#[derive(EsFluent)]
-#[fluent(namespace = folder_relative)] // -> assets_dir/{locale}/{crate}/ui.ftl
-struct FolderRelativeModal;
 ```
 
 If `i18n.toml` has `namespaces = [...]`, string namespaces are validated against the allowlist by the compiler and the CLI during `generate` and `watch`.

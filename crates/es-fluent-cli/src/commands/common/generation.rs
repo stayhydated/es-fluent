@@ -1,6 +1,6 @@
 use crate::{
     core::{CrateInfo, GenerateResult, GenerationAction, WorkspaceInfo},
-    generation::MonolithicExecutor,
+    generation::InventoryExecutor,
     utils::ui,
 };
 
@@ -42,33 +42,44 @@ pub(crate) fn run_generation_for_crates_with_transaction(
         crates: crates.to_vec(),
     };
 
-    let _runner_lock =
-        match crate::generation::acquire_monolithic_runner_lock(&runner_workspace.root_dir) {
-            Ok(lock) => lock,
-            Err(e) => {
-                return crates
-                    .iter()
-                    .map(|k| {
-                        GenerateResult::failure(
-                            k.name.clone(),
-                            std::time::Duration::ZERO,
-                            e.to_string(),
-                        )
-                    })
-                    .collect();
-            },
-        };
+    let executor = match InventoryExecutor::prepare(&runner_workspace) {
+        Ok(executor) => executor,
+        Err(error) => return inventory_error_results(crates, &error),
+    };
+    plan_and_commit(
+        &executor,
+        crates,
+        action,
+        force_run,
+        show_progress,
+        additional_transaction,
+    )
+}
 
-    if let Err(e) = crate::generation::prepare_monolithic_runner_crate(&runner_workspace) {
-        return crates
-            .iter()
-            .map(|k| {
-                GenerateResult::failure(k.name.clone(), std::time::Duration::ZERO, e.to_string())
-            })
-            .collect();
-    }
+pub(crate) fn inventory_error_results(
+    crates: &[CrateInfo],
+    error: &anyhow::Error,
+) -> Vec<GenerateResult> {
+    crates
+        .iter()
+        .map(|krate| {
+            GenerateResult::failure(
+                krate.name.clone(),
+                std::time::Duration::ZERO,
+                format!("{error:#}"),
+            )
+        })
+        .collect()
+}
 
-    let executor = MonolithicExecutor::new(&runner_workspace);
+pub(crate) fn plan_and_commit(
+    executor: &InventoryExecutor<'_>,
+    crates: &[CrateInfo],
+    action: &GenerationAction,
+    force_run: bool,
+    show_progress: bool,
+    additional_transaction: es_fluent_runner::FileTransaction,
+) -> Vec<GenerateResult> {
     let pb = if show_progress {
         ui::Ui::create_progress_bar(crates.len() as u64, "Processing crates...")
     } else {

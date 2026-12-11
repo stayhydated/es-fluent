@@ -50,9 +50,20 @@ impl NamespacePathError {
 
 /// A namespace path that has been validated for locale-relative resource use.
 #[derive(
-    Clone, Debug, derive_more::AsRef, derive_more::Display, Eq, Hash, Ord, PartialEq, PartialOrd,
+    Clone,
+    Debug,
+    derive_more::AsRef,
+    derive_more::Display,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    serde::Deserialize,
+    serde::Serialize,
 )]
 #[as_ref(str)]
+#[serde(try_from = "String", into = "String")]
 pub struct ResolvedNamespace(Cow<'static, str>);
 
 impl ResolvedNamespace {
@@ -79,6 +90,20 @@ impl ResolvedNamespace {
     }
 }
 
+impl TryFrom<String> for ResolvedNamespace {
+    type Error = NamespacePathError;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        Self::new(value)
+    }
+}
+
+impl From<ResolvedNamespace> for String {
+    fn from(namespace: ResolvedNamespace) -> Self {
+        namespace.0.into_owned()
+    }
+}
+
 impl PartialEq<&str> for ResolvedNamespace {
     fn eq(&self, other: &&str) -> bool {
         self.as_str() == *other
@@ -98,7 +123,7 @@ impl PartialEq<ResolvedNamespace> for &str {
 }
 
 /// Namespace selection rules for FTL file output.
-#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+#[derive(Clone, Debug, serde::Deserialize, Eq, Hash, PartialEq, serde::Serialize)]
 pub enum NamespaceRule {
     /// A literal namespace string.
     Literal(ResolvedNamespace),

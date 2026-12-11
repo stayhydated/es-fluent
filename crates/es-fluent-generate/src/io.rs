@@ -5,8 +5,14 @@ use fs_err as fs;
 use std::io::{Error, ErrorKind};
 use std::path::{Path, PathBuf};
 
-/// Print a colored line-by-line diff between old and new content.
+#[cfg(test)]
 pub(crate) fn print_diff(old: &str, new: &str) {
+    let mut output = String::new();
+    append_diff(&mut output, old, new);
+    print!("{output}");
+}
+
+fn append_diff(output: &mut String, old: &str, new: &str) {
     use colored::Colorize as _;
     use similar::{ChangeTag, TextDiff};
 
@@ -14,7 +20,8 @@ pub(crate) fn print_diff(old: &str, new: &str) {
 
     for (idx, group) in diff.grouped_ops(3).iter().enumerate() {
         if idx > 0 {
-            println!("{}", "  ...".dimmed());
+            output.push_str(&"  ...".dimmed().to_string());
+            output.push('\n');
         }
         for op in group {
             for change in diff.iter_changes(op) {
@@ -24,11 +31,12 @@ pub(crate) fn print_diff(old: &str, new: &str) {
                     ChangeTag::Equal => " ",
                 };
                 let line = format!("{} {}", sign, change);
-                match change.tag() {
-                    ChangeTag::Delete => print!("{}", line.red()),
-                    ChangeTag::Insert => print!("{}", line.green()),
-                    ChangeTag::Equal => print!("{}", line.dimmed()),
-                }
+                let line = match change.tag() {
+                    ChangeTag::Delete => line.red(),
+                    ChangeTag::Insert => line.green(),
+                    ChangeTag::Equal => line.dimmed(),
+                };
+                output.push_str(&line.to_string());
             }
         }
     }
@@ -162,7 +170,15 @@ pub(crate) fn write_or_preview(
         .plan_write_from(file_path, original, final_content.as_bytes().to_vec())
         .map_err(Error::other)?;
     if dry_run {
-        preview_write(file_path, current_content, final_content, is_empty);
+        let mut output = String::new();
+        preview_write(
+            &mut output,
+            file_path,
+            current_content,
+            final_content,
+            is_empty,
+        );
+        print!("{output}");
     } else {
         transaction.commit().map_err(Error::other)?;
         log_committed_write(file_path, is_empty);
@@ -178,7 +194,7 @@ pub(crate) fn apply_transaction(
         return Ok(false);
     }
     if dry_run {
-        preview_transaction(transaction);
+        print!("{}", render_transaction_preview(transaction));
         return Ok(true);
     }
 
@@ -192,7 +208,8 @@ pub(crate) fn apply_transaction(
     Ok(true)
 }
 
-pub(crate) fn preview_transaction(transaction: &FileTransaction) {
+pub(crate) fn render_transaction_preview(transaction: &FileTransaction) -> String {
+    let mut output = String::new();
     for mutation in transaction.mutations() {
         let current = mutation
             .original()
@@ -202,6 +219,7 @@ pub(crate) fn preview_transaction(transaction: &FileTransaction) {
             Some(replacement) => {
                 let final_content = String::from_utf8_lossy(replacement);
                 preview_write(
+                    &mut output,
                     mutation.path(),
                     &current,
                     &final_content,
@@ -210,15 +228,25 @@ pub(crate) fn preview_transaction(transaction: &FileTransaction) {
             },
             None => {
                 let display_path = canonical_or_owned(mutation.path());
-                println!("Would remove FTL file: {}", display_path.display());
-                print_diff(&current, "");
-                println!();
+                output.push_str(&format!(
+                    "Would remove FTL file: {}\n",
+                    display_path.display()
+                ));
+                append_diff(&mut output, &current, "");
+                output.push('\n');
             },
         }
     }
+    output
 }
 
-fn preview_write(file_path: &Path, current_content: &str, final_content: &str, is_empty: bool) {
+fn preview_write(
+    output: &mut String,
+    file_path: &Path,
+    current_content: &str,
+    final_content: &str,
+    is_empty: bool,
+) {
     let display_path = canonical_or_owned(file_path);
     let msg = match (is_empty, !current_content.trim().is_empty()) {
         (true, true) => format!(
@@ -228,9 +256,10 @@ fn preview_write(file_path: &Path, current_content: &str, final_content: &str, i
         (true, false) => format!("Would write empty FTL file: {}", display_path.display()),
         (false, _) => format!("Would update FTL file: {}", display_path.display()),
     };
-    println!("{}", msg);
-    print_diff(current_content, final_content);
-    println!();
+    output.push_str(&msg);
+    output.push('\n');
+    append_diff(output, current_content, final_content);
+    output.push('\n');
 }
 
 fn log_committed_write(file_path: &Path, is_empty: bool) {

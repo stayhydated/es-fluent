@@ -11,6 +11,8 @@ resolve translations.
 Requires Rust 1.99 or newer. Configured message-owning packages provide
 `i18n.toml`, fallback FTL, and a build script using
 [`es-fluent-build`][build] for compile-time fallback validation.
+Use the derive macros to register messages for generation and cleanup, and
+route them with package-local domains and fixed namespace strings.
 
 ## Features
 

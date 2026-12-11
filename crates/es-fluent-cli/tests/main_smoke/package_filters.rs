@@ -1,6 +1,6 @@
 use crate::*;
 
-fn create_workspace_with_shared_locale_root() -> assert_fs::TempDir {
+fn create_workspace_with_nested_members() -> assert_fs::TempDir {
     let temp = fixtures::tempdir();
     std::fs::write(
         temp.path().join("Cargo.toml"),
@@ -11,6 +11,8 @@ fn create_workspace_with_shared_locale_root() -> assert_fs::TempDir {
     for (name, relative_dir) in [("a", "a"), ("b", "a/b")] {
         let crate_dir = temp.path().join(relative_dir);
         std::fs::create_dir_all(crate_dir.join("src")).expect("create src");
+        std::fs::create_dir_all(crate_dir.join("i18n/en")).expect("create fallback locale");
+        std::fs::create_dir_all(crate_dir.join("i18n/fr")).expect("create target locale");
         std::fs::write(
             crate_dir.join("Cargo.toml"),
             format!(
@@ -19,31 +21,28 @@ fn create_workspace_with_shared_locale_root() -> assert_fs::TempDir {
         )
         .expect("write crate manifest");
         std::fs::write(crate_dir.join("src/lib.rs"), "pub fn marker() {}\n").expect("write lib");
-    }
-
-    std::fs::create_dir_all(temp.path().join("a/b/i18n/en")).expect("create fallback locale");
-    std::fs::create_dir_all(temp.path().join("a/b/i18n/fr")).expect("create target locale");
-    std::fs::write(
-        temp.path().join("a/i18n.toml"),
-        "fallback_language = \"en\"\nassets_dir = \"b/i18n\"\n",
-    )
-    .expect("write a i18n config");
-    std::fs::write(
-        temp.path().join("a/b/i18n.toml"),
-        "fallback_language = \"en\"\nassets_dir = \"i18n\"\n",
-    )
-    .expect("write b i18n config");
-    for (locale, name, key) in [
-        ("en", "a", "hello = Hello\n"),
-        ("en", "b", "bye = Bye\n"),
-        ("fr", "a", "hello = Bonjour\n"),
-        ("fr", "b", "bye = Salut\n"),
-    ] {
         std::fs::write(
-            temp.path().join(format!("a/b/i18n/{locale}/{name}.ftl")),
-            key,
+            crate_dir.join("i18n.toml"),
+            "fallback_language = \"en\"\nassets_dir = \"i18n\"\n",
         )
-        .expect("write shared locale ftl");
+        .expect("write i18n config");
+        std::fs::write(
+            crate_dir.join(format!("i18n/en/{name}.ftl")),
+            "hello = Hello\n",
+        )
+        .expect("write fallback resource");
+        std::fs::write(
+            crate_dir.join(format!("i18n/fr/{name}.ftl")),
+            "hello = Bonjour\n",
+        )
+        .expect("write translated resource");
+        std::fs::create_dir_all(crate_dir.join(format!("i18n/fr/{name}")))
+            .expect("create namespace");
+        std::fs::write(
+            crate_dir.join(format!("i18n/fr/{name}/old.ftl")),
+            "obsolete = Ancien\n",
+        )
+        .expect("write orphan");
     }
 
     temp
@@ -255,8 +254,8 @@ fn binary_member_path_ignores_invalid_i18n_toml_in_unselected_sibling() {
 
 #[test]
 fn binary_clean_orphaned_package_filter_preserves_unselected_sibling_files() {
-    let temp = create_workspace_with_shared_locale_root();
-    let sibling_file = temp.path().join("a/b/i18n/fr/b.ftl");
+    let temp = create_workspace_with_nested_members();
+    let sibling_file = temp.path().join("a/b/i18n/fr/b/old.ftl");
 
     Command::cargo_bin("cargo-es-fluent")
         .expect("binary exists")
@@ -272,7 +271,10 @@ fn binary_clean_orphaned_package_filter_preserves_unselected_sibling_files() {
         ])
         .assert()
         .success()
-        .stdout(predicate::str::contains("Would remove orphaned file: b.ftl").not());
+        .stdout(predicate::str::contains(
+            "Would remove orphaned file: a/i18n/fr/a/old.ftl",
+        ))
+        .stdout(predicate::str::contains("a/b/i18n/fr/b/old.ftl").not());
 
     assert!(
         sibling_file.exists(),

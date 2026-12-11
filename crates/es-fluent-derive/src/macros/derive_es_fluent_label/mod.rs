@@ -216,7 +216,7 @@ mod tests {
 
         assert!(tokens.contains("FluentLabel for UiLabel"), "{tokens}");
         assert!(tokens.contains("\"ui\""));
-        assert!(tokens.contains("RegisteredFtlType"));
+        assert!(tokens.contains("__register_ftl_v2"));
         assert!(tokens.contains("static_domain"));
     }
 }

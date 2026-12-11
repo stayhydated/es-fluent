@@ -60,6 +60,7 @@ dioxus-signals = { default-features = false, version = "0.7.10" }
 dioxus-ssr = { default-features = false, version = "0.7.10" }
 es-fluent = { path = "crates/es-fluent", version = "0.22.0" }
 es-fluent-build = { path = "crates/es-fluent-build", version = "0.22.0" }
+es-fluent-cli-helpers = { path = "crates/es-fluent-cli-helpers", version = "0.22.0" }
 es-fluent-derive = { path = "crates/es-fluent-derive", version = "0.22.0" }
 es-fluent-derive-core = { path = "crates/es-fluent-derive-core", version = "0.22.0" }
 es-fluent-generate = { path = "crates/es-fluent-generate", version = "0.22.0" }
@@ -103,7 +104,7 @@ quote = "1.0.47"
 ratatui = "0.30.2"
 rstest = "0.28.0"
 serde = "1.0.229"
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 serial_test = "4.0.1"
 similar = "3.2.1"
 stayhydated-dioxus = { git = "https://github.com/stayhydated/shared", rev = "80f892468145d54e0d89bb71e14a81f71a156fdb" }

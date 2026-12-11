@@ -15,7 +15,7 @@ pub use fallback::{
     fallback_validation_for_derive,
 };
 pub use package_inputs::{ManifestReadError, PackageInputs, current_package_config};
-pub use source_file::registry_source_file_tokens;
+pub use source_file::{manifest_relative_source_file, registry_source_file_tokens};
 pub use tokens::{
     core_error_to_compile_error, static_argument_name_tokens, static_domain_tokens,
     static_entry_id_tokens, static_message_key_tokens, static_variant_key_tokens,

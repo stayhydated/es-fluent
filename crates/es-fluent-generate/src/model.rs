@@ -1,7 +1,7 @@
 use crate::formatting;
 use es_fluent_shared::fluent::{FluentArgumentName, FluentEntryId};
+use es_fluent_shared::inventory::{InventoryType, InventoryVariant};
 use es_fluent_shared::namer::FluentKey;
-use es_fluent_shared::registry::{FtlTypeInfo, FtlVariant};
 use es_fluent_shared::{EsFluentError, EsFluentResult};
 
 /// Internal owned variant model used during merge and generation.
@@ -39,12 +39,12 @@ impl OwnedVariant {
         })
     }
 
-    pub(crate) fn from_ftl_variant(variant: &FtlVariant) -> EsFluentResult<Self> {
-        Ok(Self {
-            name: variant.name().to_string(),
-            ftl_key: variant.entry_id(),
-            args: variant.argument_names(),
-        })
+    fn from_inventory(variant: &InventoryVariant) -> Self {
+        Self {
+            name: variant.name.clone(),
+            ftl_key: variant.key.clone(),
+            args: variant.arguments.clone(),
+        }
     }
 
     pub(crate) fn entry_id(&self) -> &FluentEntryId {
@@ -64,15 +64,15 @@ pub(crate) struct OwnedTypeInfo {
 }
 
 impl OwnedTypeInfo {
-    pub(crate) fn from_ftl_type_info(info: &FtlTypeInfo) -> EsFluentResult<Self> {
-        Ok(Self {
-            type_name: info.type_name().to_string(),
+    pub(crate) fn from_inventory(info: &InventoryType) -> Self {
+        Self {
+            type_name: info.name.clone(),
             variants: info
-                .variants()
+                .variants
                 .iter()
-                .map(OwnedVariant::from_ftl_variant)
-                .collect::<EsFluentResult<Vec<_>>>()?,
-        })
+                .map(OwnedVariant::from_inventory)
+                .collect(),
+        }
     }
 }
 
@@ -84,23 +84,25 @@ pub(crate) fn compare_type_infos(a: &OwnedTypeInfo, b: &OwnedTypeInfo) -> std::c
     formatting::compare_with_label_priority(a_is_label, &a.type_name, b_is_label, &b.type_name)
 }
 
-pub(crate) fn validate_no_duplicate_ftl_keys(items: &[&FtlTypeInfo]) -> EsFluentResult<()> {
-    use std::collections::BTreeMap;
+pub(crate) fn validate_no_duplicate_ftl_keys(items: &[&InventoryType]) -> EsFluentResult<()> {
+    use std::collections::{BTreeMap, btree_map::Entry};
 
-    let mut seen: BTreeMap<FluentEntryId, (&FtlTypeInfo, &FtlVariant)> = BTreeMap::new();
-
-    for info in items {
-        for variant in info.variants() {
-            let key = variant.entry_id();
-            if let Some((first_info, first_variant)) = seen.get(&key) {
-                return Err(EsFluentError::duplicate_generated_ftl_key(
-                    key.as_str(),
-                    first_info.source_description_for(first_variant),
-                    info.source_description_for(variant),
-                ));
+    let mut seen = BTreeMap::new();
+    for &info in items {
+        for variant in &info.variants {
+            match seen.entry(&variant.key) {
+                Entry::Vacant(entry) => {
+                    entry.insert((info, variant));
+                },
+                Entry::Occupied(entry) => {
+                    let (first_info, first_variant) = entry.get();
+                    return Err(EsFluentError::duplicate_generated_ftl_key(
+                        entry.key().as_str(),
+                        first_info.source_description_for(first_variant),
+                        info.source_description_for(variant),
+                    ));
+                },
             }
-
-            seen.insert(key, (*info, variant));
         }
     }
 
@@ -109,14 +111,18 @@ pub(crate) fn validate_no_duplicate_ftl_keys(items: &[&FtlTypeInfo]) -> EsFluent
 
 pub(crate) fn validate_no_duplicate_ftl_keys_per_domain(
     crate_name: &str,
-    items: &[&FtlTypeInfo],
+    items: &[&InventoryType],
 ) -> EsFluentResult<()> {
     use std::collections::BTreeMap;
 
-    let mut domains: BTreeMap<&str, Vec<&FtlTypeInfo>> = BTreeMap::new();
+    let mut domains: BTreeMap<&str, Vec<&InventoryType>> = BTreeMap::new();
     for item in items {
         domains
-            .entry(item.domain().map_or(crate_name, |domain| domain.as_str()))
+            .entry(
+                item.domain
+                    .as_ref()
+                    .map_or(crate_name, |domain| domain.as_str()),
+            )
             .or_default()
             .push(*item);
     }
@@ -126,8 +132,8 @@ pub(crate) fn validate_no_duplicate_ftl_keys_per_domain(
     Ok(())
 }
 
-/// Merge duplicate `FtlTypeInfo` entries into a stable owned representation.
-pub(crate) fn merge_ftl_type_infos(items: &[&FtlTypeInfo]) -> EsFluentResult<Vec<OwnedTypeInfo>> {
+/// Merge duplicate `InventoryType` entries into a stable owned representation.
+pub(crate) fn merge_ftl_type_infos(items: &[&InventoryType]) -> EsFluentResult<Vec<OwnedTypeInfo>> {
     use std::collections::BTreeMap;
 
     validate_no_duplicate_ftl_keys(items)?;
@@ -135,7 +141,7 @@ pub(crate) fn merge_ftl_type_infos(items: &[&FtlTypeInfo]) -> EsFluentResult<Vec
     let mut grouped: BTreeMap<String, Vec<OwnedVariant>> = BTreeMap::new();
 
     for item in items {
-        let owned = OwnedTypeInfo::from_ftl_type_info(item)?;
+        let owned = OwnedTypeInfo::from_inventory(item);
         grouped
             .entry(owned.type_name)
             .or_default()

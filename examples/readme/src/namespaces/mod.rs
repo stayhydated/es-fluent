@@ -1,5 +1,4 @@
-//! Namespace-focused examples are split by declaration file layout so
-//! `namespace = file|folder` directives demonstrate realistic paths.
+//! Examples of fixed namespace routes within a package-local domain.
 
 pub mod file_examples;
 pub mod literals;

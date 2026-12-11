@@ -33,7 +33,7 @@ description: Add, debug, review, or document es-fluent localization in Rust appl
 - Use canonical BCP-47 locale directory names.
 - Treat the Cargo package name as the implicit package-local FTL domain.
   Additional `domains` do not reference another crate.
-- Use namespaces to split one domain into files, not to establish ownership.
+- Use fixed namespace strings to split files within a package-local domain.
 - Add `es-fluent-build` under `[build-dependencies]` for configured crates so
   locale changes rebuild and derives can compile-check the fallback catalog.
 - Keep the package-local `missing_message_policy` strict by default. Set it to

@@ -1,12 +1,10 @@
 use super::GeneratorError;
-use es_fluent::registry::FtlTypeInfo;
 use es_fluent_runner::{PackageName, RunnerIoError};
+use es_fluent_shared::inventory::InventoryType;
 use es_fluent_toml::ResolvedI18nLayout;
 use std::path::Path;
 
-pub(super) fn collect_type_infos(
-    crate_name: &str,
-) -> Result<Vec<&'static FtlTypeInfo>, RunnerIoError> {
+pub(super) fn collect_type_infos(crate_name: &str) -> Result<Vec<InventoryType>, RunnerIoError> {
     let package_name = PackageName::try_new(crate_name)?;
     let mut type_infos = Vec::new();
 
@@ -19,7 +17,7 @@ pub(super) fn collect_type_infos(
             }
         })?;
         if source_package == package_name {
-            type_infos.push(info);
+            type_infos.push(InventoryType::from(info));
         }
     }
 
@@ -27,7 +25,7 @@ pub(super) fn collect_type_infos(
 }
 
 pub(super) fn validate_namespaces(
-    type_infos: &[&'static FtlTypeInfo],
+    type_infos: &[InventoryType],
     manifest_dir: &Path,
     layout: Option<&ResolvedI18nLayout>,
 ) -> Result<(), GeneratorError> {
@@ -40,7 +38,7 @@ pub(super) fn validate_namespaces(
                 namespace: info
                     .resolved_namespace(manifest_dir)
                     .unwrap_or_else(|| "<none>".to_string()),
-                type_name: info.type_name().to_string(),
+                type_name: info.name.clone(),
                 details,
             })?
         else {
@@ -54,7 +52,7 @@ pub(super) fn validate_namespaces(
         {
             return Err(GeneratorError::InvalidNamespace {
                 namespace: ns.to_string(),
-                type_name: info.type_name().to_string(),
+                type_name: info.name.clone(),
                 allowed: allowed_namespaces
                     .iter()
                     .map(|namespace| namespace.as_str().to_string())

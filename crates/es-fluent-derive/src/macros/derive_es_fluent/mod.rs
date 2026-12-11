@@ -297,7 +297,7 @@ mod tests {
         });
         assert!(tokens.contains("\"ui\""), "{tokens}");
         assert!(tokens.contains("\"ui_greeting-Greeting\""), "{tokens}");
-        assert!(tokens.contains("RegisteredFtlType"));
+        assert!(tokens.contains("__register_ftl_v2"));
         assert_snapshot!(
             "expand_es_fluent_uses_explicit_domain_for_generated_inventory",
             tokens

@@ -1,8 +1,10 @@
 use crate::core::{CrateInfo, GenerateResult, GenerationAction, WorkspaceInfo};
+#[cfg(not(test))]
+use anyhow::Context as _;
 use anyhow::{Result, bail};
-use es_fluent_runner::{
-    FileTransaction, I18nTomlPath, RunnerMetadataStore, RunnerRequest, RunnerResult,
-};
+#[cfg(test)]
+use es_fluent_runner::RunnerResult;
+use es_fluent_runner::{FileTransaction, I18nTomlPath, RunnerMetadataStore, RunnerRequest};
 use std::time::Instant;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -48,7 +50,7 @@ impl CrateInfo {
     fn ensure_inventory_library_target(&self) -> Result<()> {
         if !self.has_lib_rs {
             bail!(
-                "Crate '{}' has no library target - inventory requires a library target for linking",
+                "Crate '{}' has no library target. Inventory collection requires a library target",
                 self.name
             );
         }
@@ -57,19 +59,51 @@ impl CrateInfo {
     }
 }
 
-pub struct MonolithicExecutor<'a> {
+pub struct InventoryExecutor<'a> {
     workspace: &'a WorkspaceInfo,
     metadata_store: RunnerMetadataStore,
+    #[cfg(not(test))]
+    snapshot: super::runner::inventory_export::Snapshot,
+    _lock: Option<super::runner::MonolithicRunnerLock>,
 }
 
-impl<'a> MonolithicExecutor<'a> {
+impl<'a> InventoryExecutor<'a> {
+    #[cfg(test)]
     pub(crate) fn new(workspace: &'a WorkspaceInfo) -> Self {
         Self {
             workspace,
             metadata_store: RunnerMetadataStore::temp_for_workspace(&workspace.root_dir),
+            _lock: None,
         }
     }
 
+    pub(crate) fn prepare(workspace: &'a WorkspaceInfo) -> Result<Self> {
+        let lock = super::runner::acquire_monolithic_runner_lock(&workspace.root_dir)?;
+        #[cfg(test)]
+        {
+            super::runner::prepare_monolithic_runner_crate(workspace)?;
+            Ok(Self {
+                _lock: Some(lock),
+                ..Self::new(workspace)
+            })
+        }
+        #[cfg(not(test))]
+        {
+            let metadata_store = RunnerMetadataStore::temp_for_workspace(&workspace.root_dir);
+            let snapshot = super::runner::inventory_export::collect_for_cli(
+                workspace,
+                &metadata_store.base_dir().join("inventory-snapshot.json"),
+            )?;
+            Ok(Self {
+                workspace,
+                metadata_store,
+                snapshot,
+                _lock: Some(lock),
+            })
+        }
+    }
+
+    #[cfg(test)]
     pub(crate) fn execute_request(
         &self,
         request: &RunnerRequest,
@@ -89,6 +123,68 @@ impl<'a> MonolithicExecutor<'a> {
             output,
             changed: result.changed,
             transaction: result.transaction,
+        })
+    }
+
+    #[cfg(not(test))]
+    pub(crate) fn execute_request(
+        &self,
+        request: &RunnerRequest,
+        _force_run: bool,
+    ) -> Result<RunnerExecution> {
+        use es_fluent_cli_helpers::{EsFluentGenerator, expected_inventory};
+
+        let crate_name = request.crate_name();
+        let entries = self
+            .snapshot
+            .packages
+            .get(crate_name)
+            .with_context(|| format!("missing inventory for {crate_name}"))?;
+        let krate = self
+            .workspace
+            .crates
+            .iter()
+            .find(|krate| &krate.name == crate_name)
+            .with_context(|| format!("package {crate_name} was not selected"))?;
+        let generator = |mode| {
+            EsFluentGenerator::builder()
+                .crate_name(crate_name.as_str())
+                .manifest_dir(krate.manifest_dir.to_path_buf())
+                .output_path(krate.ftl_output_dir.to_path_buf())
+                .mode(mode)
+                .build()
+        };
+        let (transaction, dry_run) = match request {
+            RunnerRequest::Generate { mode, dry_run, .. } => (
+                generator(*mode).plan_generate_from_inventory(entries)?,
+                *dry_run,
+            ),
+            RunnerRequest::Clean {
+                all_locales,
+                dry_run,
+                ..
+            } => (
+                generator(crate::core::FluentParseMode::default())
+                    .plan_clean_from_inventory(*all_locales, entries)?,
+                *dry_run,
+            ),
+            RunnerRequest::Check { manifest_dir, .. } => {
+                let inventory = expected_inventory(crate_name, manifest_dir, entries)?;
+                self.metadata_store
+                    .write_inventory(crate_name, &inventory)?;
+                (FileTransaction::default(), false)
+            },
+        };
+        let output = if dry_run {
+            es_fluent_generate::render_transaction_preview(&transaction)
+        } else {
+            String::new()
+        };
+
+        Ok(RunnerExecution {
+            output,
+            changed: !transaction.is_empty(),
+            transaction,
         })
     }
 
@@ -297,7 +393,7 @@ mod tests {
             mode: FluentParseMode::default(),
             dry_run: false,
         };
-        let executor = MonolithicExecutor::new(&workspace);
+        let executor = InventoryExecutor::new(&workspace);
 
         let result = executor.execute_generation_action(&krate, &action, false);
         assert_eq!(result.name, "test-crate");
@@ -307,7 +403,7 @@ mod tests {
                 .error
                 .as_ref()
                 .expect("missing-lib error")
-                .contains("inventory requires a library target for linking")
+                .contains("Inventory collection requires a library target")
         );
     }
 
