@@ -1,3 +1,4 @@
+pub(crate) use crate::ftl::group_comment_name;
 use crate::model::OwnedTypeInfo;
 use es_fluent_shared::EsFluentResult;
 use es_fluent_shared::namer::FluentKey;
@@ -47,31 +48,17 @@ pub(crate) fn smart_merge(
         match entry {
             ast::Entry::GroupComment(ref comment) => {
                 new_body.append(&mut pending_comments);
-                if let Some(ref old_group) = current_group_name
-                    && let Some(info) = item_map.get_mut(old_group)
-                {
-                    if matches!(behavior, MergeBehavior::Append) {
-                        if let Some(entries) = relocated_by_group.shift_remove(old_group) {
-                            new_body.extend(entries);
-                        }
-                        if !info.variants.is_empty() {
-                            for variant in &info.variants {
-                                if !existing_keys.contains(variant.entry_id().as_str()) {
-                                    seen_keys.insert(variant.entry_id().as_str().to_string());
-                                    new_body.push(crate::ast_build::create_message_entry(variant));
-                                }
-                            }
-                        }
-                    }
-                    info.variants.clear();
+                if !cleanup && let Some(old_group) = current_group_name.as_deref() {
+                    finish_group(
+                        old_group,
+                        &mut item_map,
+                        &mut relocated_by_group,
+                        &existing_keys,
+                        &mut new_body,
+                    );
                 }
 
-                current_group_name = comment
-                    .content
-                    .first()
-                    .map(|content| content.trim())
-                    .filter(|content| !content.is_empty())
-                    .map(ToOwned::to_owned);
+                current_group_name = group_comment_name(comment);
 
                 let keep_group = if let Some(ref group_name) = current_group_name {
                     !cleanup || item_map.contains_key(group_name)
@@ -94,9 +81,11 @@ pub(crate) fn smart_merge(
                 let key = msg.id.name.clone();
                 if matches!(behavior, MergeBehavior::Append)
                     && msg.value.is_none()
-                    && let Some(variant) = item_map
-                        .values()
-                        .flat_map(|info| &info.variants)
+                    && let Some(group) = key_to_group.get(&key)
+                    && let Some(info) = item_map.get(group)
+                    && let Some(variant) = info
+                        .variants
+                        .iter()
                         .find(|variant| variant.entry_id().as_str() == key)
                     && let ast::Entry::Message(generated) =
                         crate::ast_build::create_message_entry(variant)
@@ -150,26 +139,17 @@ pub(crate) fn smart_merge(
 
     new_body.append(&mut pending_comments);
 
-    if let Some(ref last_group) = current_group_name
-        && let Some(info) = item_map.get_mut(last_group)
-    {
-        if matches!(behavior, MergeBehavior::Append) {
-            if let Some(entries) = relocated_by_group.shift_remove(last_group) {
-                new_body.extend(entries);
-            }
-            if !info.variants.is_empty() {
-                for variant in &info.variants {
-                    if !existing_keys.contains(variant.entry_id().as_str()) {
-                        seen_keys.insert(variant.entry_id().as_str().to_string());
-                        new_body.push(crate::ast_build::create_message_entry(variant));
-                    }
-                }
-            }
+    if !cleanup {
+        if let Some(last_group) = current_group_name.as_deref() {
+            finish_group(
+                last_group,
+                &mut item_map,
+                &mut relocated_by_group,
+                &existing_keys,
+                &mut new_body,
+            );
         }
-        info.variants.clear();
-    }
 
-    if matches!(behavior, MergeBehavior::Append) {
         let mut remaining_groups: Vec<_> = item_map.into_iter().collect();
         remaining_groups.sort_by(|(_, a), (_, b)| crate::model::compare_type_infos(a, b));
 
@@ -186,7 +166,6 @@ pub(crate) fn smart_merge(
                 }
                 for variant in info.variants {
                     if !existing_keys.contains(variant.entry_id().as_str()) {
-                        seen_keys.insert(variant.entry_id().as_str().to_string());
                         new_body.push(crate::ast_build::create_message_entry(&variant));
                     }
                 }
@@ -204,6 +183,30 @@ pub(crate) fn smart_merge(
     } else {
         Ok(resource)
     }
+}
+
+fn finish_group(
+    group: &str,
+    item_map: &mut IndexMap<String, OwnedTypeInfo>,
+    relocated_by_group: &mut IndexMap<String, Vec<ast::Entry<String>>>,
+    existing_keys: &HashSet<String>,
+    body: &mut Vec<ast::Entry<String>>,
+) {
+    let Some(info) = item_map.get_mut(group) else {
+        return;
+    };
+    if let Some(entries) = relocated_by_group.shift_remove(group) {
+        body.extend(entries);
+    }
+    // Entries already processed were removed from this group. Keep definitions
+    // for entries later in the file so we can repair them during relocation.
+    info.variants.retain(|variant| {
+        if existing_keys.contains(variant.entry_id().as_str()) {
+            return true;
+        }
+        body.push(crate::ast_build::create_message_entry(variant));
+        false
+    });
 }
 
 fn process_keyed_bundle(
@@ -226,7 +229,7 @@ fn process_keyed_bundle(
         remove_variant_from_group(context.item_map, &expected_group, &key);
         true
     } else {
-        remove_variant_from_any_group(context.item_map, &key)
+        false
     };
 
     if let Some(group_name) = relocate_to {
@@ -267,7 +270,7 @@ fn remove_variant_from_group(
     item_map: &mut IndexMap<String, OwnedTypeInfo>,
     group_name: &str,
     key: &str,
-) -> bool {
+) {
     if let Some(info) = item_map.get_mut(group_name)
         && let Some(idx) = info
             .variants
@@ -275,37 +278,7 @@ fn remove_variant_from_group(
             .position(|variant| variant.entry_id().as_str() == key)
     {
         info.variants.remove(idx);
-        return true;
     }
-
-    false
-}
-
-fn remove_variant_from_any_group(
-    item_map: &mut IndexMap<String, OwnedTypeInfo>,
-    key: &str,
-) -> bool {
-    for info in item_map.values_mut() {
-        if let Some(idx) = info
-            .variants
-            .iter()
-            .position(|variant| variant.entry_id().as_str() == key)
-        {
-            info.variants.remove(idx);
-            return true;
-        }
-    }
-
-    false
-}
-
-pub(crate) fn group_comment_name(comment: &ast::Comment<String>) -> Option<String> {
-    comment
-        .content
-        .first()
-        .map(|line| line.trim())
-        .filter(|line| !line.is_empty())
-        .map(|line| line.to_string())
 }
 
 pub(crate) fn collect_existing_keys(resource: &ast::Resource<String>) -> HashSet<String> {
