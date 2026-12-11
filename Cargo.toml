@@ -104,7 +104,7 @@ quote = "1.0.47"
 ratatui = "0.30.2"
 rstest = "0.28.0"
 serde = "1.0.229"
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 serial_test = "4.0.1"
 similar = "3.2.1"
 stayhydated-dioxus = { git = "https://github.com/stayhydated/shared", rev = "80f892468145d54e0d89bb71e14a81f71a156fdb" }
