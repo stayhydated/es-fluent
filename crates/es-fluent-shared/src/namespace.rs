@@ -123,7 +123,7 @@ impl PartialEq<ResolvedNamespace> for &str {
 }
 
 /// Namespace selection rules for FTL file output.
-#[derive(Clone, Debug, Eq, Hash, PartialEq, serde::Deserialize, serde::Serialize)]
+#[derive(Clone, Debug, serde::Deserialize, Eq, Hash, PartialEq, serde::Serialize)]
 pub enum NamespaceRule {
     /// A literal namespace string.
     Literal(ResolvedNamespace),
