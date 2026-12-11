@@ -262,9 +262,10 @@ fn run_check(
 
     #[cfg(test)]
     if let CheckKind::Runner(ref runner_dir) = kind {
+        let runner_manifest = runner_dir.join("Cargo.toml");
         ensure!(
             artifacts.iter().any(|artifact| {
-                artifact.manifest_path.as_std_path() == runner_dir.join("Cargo.toml")
+                paths_match(artifact.manifest_path.as_std_path(), &runner_manifest)
                     && artifact.target.name == "es-fluent-runner"
                     && artifact.executable.is_none()
             }),

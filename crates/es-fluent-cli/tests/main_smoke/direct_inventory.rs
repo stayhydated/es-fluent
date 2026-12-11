@@ -1,12 +1,13 @@
 use crate::*;
+use path_slash::PathExt as _;
 use std::fs;
 use std::path::Path;
 
 fn workspace() -> assert_fs::TempDir {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../..")
-        .canonicalize()
-        .unwrap();
+        .ancestors()
+        .nth(2)
+        .expect("CLI crate is inside the workspace crates directory");
     let source = repo.join("tests/fixtures/multi-crate");
     let temp = fixtures::tempdir();
     for entry in walkdir::WalkDir::new(&source).min_depth(1) {
@@ -24,7 +25,10 @@ fn workspace() -> assert_fs::TempDir {
     let text = fs::read_to_string(&manifest).unwrap();
     fs::write(
         manifest,
-        text.replace("../../../crates/", &format!("{}/crates/", repo.display())),
+        text.replace(
+            "../../../crates/",
+            &format!("{}/crates/", repo.to_slash_lossy()),
+        ),
     )
     .unwrap();
     fs::copy(repo.join("Cargo.lock"), temp.path().join("Cargo.lock")).unwrap();

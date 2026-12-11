@@ -4,13 +4,16 @@ use crate::utils::{DiscoveryScope, discover_workspace_scoped};
 use es_fluent_cli_helpers::{EsFluentGenerator, expected_inventory};
 use es_fluent_runner::{FileTransaction, RunnerMetadataStore, RunnerRequest};
 use es_fluent_shared::source::SourceLine;
+use path_slash::PathExt as _;
 use std::fs;
 use std::path::PathBuf;
 use std::time::Instant;
 
 fn fixture() -> tempfile::TempDir {
-    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let repo = repo.canonicalize().expect("resolve repository");
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .ancestors()
+        .nth(2)
+        .expect("CLI crate is inside the workspace crates directory");
     let source = repo.join("tests/fixtures/multi-crate");
     let copy = tempfile::tempdir().expect("create fixture directory");
     for entry in walkdir::WalkDir::new(&source).min_depth(1) {
@@ -32,7 +35,10 @@ fn fixture() -> tempfile::TempDir {
     let contents = fs::read_to_string(&manifest).expect("read fixture manifest");
     fs::write(
         &manifest,
-        contents.replace("../../../crates/", &format!("{}/crates/", repo.display())),
+        contents.replace(
+            "../../../crates/",
+            &format!("{}/crates/", repo.to_slash_lossy()),
+        ),
     )
     .expect("use local es-fluent crates");
     copy
@@ -476,7 +482,11 @@ fn main() {
         CargoBuildCache::default(),
     )?;
     let shared_out = PathBuf::from(fs::read_to_string(&observed)?);
-    assert!(shared_out.starts_with(root.join("app-build")));
+    assert!(
+        shared_out
+            .canonicalize()?
+            .starts_with(root.join("app-build"))
+    );
     assert!(shared_out.is_dir());
     assert!(!shared_out.join(inventory::EXPORT_FILE).exists());
     assert_eq!(
