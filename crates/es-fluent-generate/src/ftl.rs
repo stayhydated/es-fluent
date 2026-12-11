@@ -52,7 +52,7 @@ pub fn parse_ftl_file_with_errors(
     ast::Resource<String>,
     Vec<fluent_syntax::parser::ParserError>,
 )> {
-    if !ftl_path.exists() {
+    if !ftl_path.try_exists()? {
         return Ok((empty_resource(), Vec::new()));
     }
 
@@ -245,6 +245,18 @@ mod tests {
         let err = parse_ftl_file(&file_path).expect_err("expected parse error");
         assert!(err.to_string().contains("Refusing to use"));
         assert!(err.to_string().contains("Fluent parse errors"));
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn parse_ftl_file_propagates_invalid_parent_errors() {
+        let temp = tempfile::tempdir().unwrap();
+        let parent = temp.path().join("file");
+        std::fs::write(&parent, "").unwrap();
+        let path = parent.join("messages.ftl");
+
+        let err = parse_ftl_file(&path).expect_err("a file cannot contain a resource");
+        assert_eq!(err.kind(), ErrorKind::NotADirectory);
     }
 
     #[test]
