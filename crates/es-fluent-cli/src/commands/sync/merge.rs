@@ -124,7 +124,9 @@ fn collect_missing_entry_bundles(
                         .or_default()
                         .push(bundle);
                 } else {
-                    fallback_comments.clear();
+                    // Ordinary notes belong to the skipped entry. A new group heading
+                    // belongs to the first entry we actually copy from this group.
+                    fallback_comments.retain(|entry| matches!(entry, ast::Entry::GroupComment(_)));
                 }
             },
             EntryKind::Other => {},
@@ -290,6 +292,25 @@ mod tests {
         assert!(added.contains(&"-new_term".to_string()));
         assert!(content.contains("new = New"));
         assert!(content.contains("-new_term = New Term"));
+    }
+
+    #[test]
+    fn partial_group_sync_keeps_the_heading_for_the_first_missing_entry() {
+        let existing = parser::parse("## Other\nhello = Hola\n".to_owned()).unwrap();
+        let fallback = parser::parse(
+            "## Greetings\n# Skip this note\n\nhello = Hello\n# Keep this note\n-brand = Brand\nbye = Bye\n".to_owned(),
+        ).unwrap();
+        let brand = "-brand".to_owned();
+        let bye = "bye".to_owned();
+        let mut added = Vec::new();
+        let merged = merge_missing_keys(&existing, &fallback, &[&brand, &bye], &mut added);
+        let content = serializer::serialize(&merged);
+
+        assert_eq!(added, ["-brand", "bye"]);
+        assert_eq!(content.matches("## Greetings").count(), 1, "{content}");
+        assert!(content.find("hello = Hola").unwrap() < content.find("## Greetings").unwrap());
+        assert!(content.find("## Greetings").unwrap() < content.find("# Keep this note").unwrap());
+        assert!(!content.contains("Skip this note"));
     }
 
     #[test]
