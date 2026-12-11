@@ -173,7 +173,11 @@ fn extract_variables_from_inline(
         ast::InlineExpression::VariableReference { id } => {
             variables.insert(id.name.clone());
         },
-        ast::InlineExpression::FunctionReference { arguments, .. } => {
+        ast::InlineExpression::FunctionReference { arguments, .. }
+        | ast::InlineExpression::TermReference {
+            arguments: Some(arguments),
+            ..
+        } => {
             for arg in &arguments.positional {
                 extract_variables_from_inline(arg, variables);
             }
@@ -268,6 +272,21 @@ mod tests {
         let err = parse_ftl_file(&dir_path).expect_err("expected io error");
         assert!(
             err.to_string().contains("Is a directory") || err.to_string().contains("directory")
+        );
+    }
+
+    #[test]
+    fn variables_inside_term_calls_are_included() {
+        let resource = parser::parse(
+            "message = { -brand($direct) }\n    .title = { -brand(NUMBER($count)) }\n".to_owned(),
+        )
+        .unwrap();
+        let ast::Entry::Message(message) = &resource.body[0] else {
+            panic!("expected a message");
+        };
+        assert_eq!(
+            extract_variables_from_message(message),
+            HashSet::from(["direct".to_owned(), "count".to_owned()])
         );
     }
 
