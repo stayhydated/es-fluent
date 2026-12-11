@@ -14,7 +14,7 @@ pub fn format_parse_errors(errors: &[fluent_syntax::parser::ParserError]) -> Str
     let preview: Vec<String> = errors
         .iter()
         .take(3)
-        .map(|error| format!("{error:?}"))
+        .map(|error| format!("at byte {}: {error}", error.pos.start))
         .collect();
 
     if errors.len() > preview.len() {
@@ -238,6 +238,18 @@ mod tests {
         let (partial, errors) = parse_ftl_content("hello = { $name\nworld = World\n".to_string());
         assert!(!partial.body.is_empty());
         assert!(!errors.is_empty());
+    }
+
+    #[test]
+    fn parse_error_preview_reports_byte_offsets_and_limits_details() {
+        let (_, errors) = parse_ftl_content("ok = Café\nbad! = broken\n".to_owned());
+        assert_eq!(errors.len(), 1);
+        let preview = format_parse_errors(&vec![errors[0].clone(); 5]);
+        let detail = "at byte 14: Expected a token starting with \"=\"";
+        assert_eq!(
+            preview,
+            format!("{detail}; {detail}; {detail}; ... and 2 more")
+        );
     }
 
     #[test]
