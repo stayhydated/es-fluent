@@ -1,9 +1,17 @@
 //! FTL file layout and discovery utilities.
 use anyhow::{Result, anyhow};
+use es_fluent_shared::fluent::FluentDomain;
 use fluent_syntax::ast;
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
+
+/// The main file and all its namespace files belong to the same domain.
+pub(crate) fn domain_from_locale_relative_path(path: &Path) -> Option<FluentDomain> {
+    let first = path.components().next()?.as_os_str().to_str()?;
+    let domain = first.strip_suffix(".ftl").unwrap_or(first);
+    FluentDomain::try_new(domain.to_string()).ok()
+}
 
 /// Build the path to the main FTL file for a crate in a locale.
 pub fn main_ftl_path(assets_dir: &Path, locale: &str, crate_name: &str) -> PathBuf {

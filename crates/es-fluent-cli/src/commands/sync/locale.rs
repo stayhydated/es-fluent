@@ -1,9 +1,11 @@
 use super::super::dry_run::DryRunDiff;
 use crate::core::CrateInfo;
-use crate::ftl::LocaleContext;
+use crate::ftl::{LoadedFtlFile, LocaleContext, domain_from_locale_relative_path};
 use anyhow::{Result, bail};
+use es_fluent_shared::fluent::FluentDomain;
+use es_fluent_shared::resource::FallbackCatalog;
 use fluent_syntax::{ast, serializer};
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
@@ -32,7 +34,7 @@ struct SyncLocalePlan {
 }
 
 struct SyncLayoutPlan {
-    fallback_files: Vec<crate::ftl::LoadedFtlFile>,
+    fallback_files: Vec<LoadedFtlFile>,
     locale_plans: Vec<SyncLocalePlan>,
 }
 
@@ -107,6 +109,37 @@ fn build_sync_layout_plan(
     })
 }
 
+fn catalog_resource(
+    catalog: &mut FallbackCatalog,
+    path: &Path,
+    relative_path: &Path,
+    resource: &ast::Resource<String>,
+) -> Result<FluentDomain> {
+    let domain = domain_from_locale_relative_path(relative_path)
+        .ok_or_else(|| anyhow::anyhow!("Invalid Fluent domain for '{}'", path.display()))?;
+    catalog
+        .insert_resource(&domain, resource)
+        .map_err(|error| {
+            anyhow::anyhow!("Invalid Fluent catalog at '{}': {error}", path.display())
+        })?;
+    Ok(domain)
+}
+
+fn validate_fallback_domains(files: &[LoadedFtlFile]) -> Result<Vec<String>> {
+    let mut catalog = FallbackCatalog::default();
+    let mut domains = BTreeSet::new();
+    for file in files {
+        let domain = catalog_resource(
+            &mut catalog,
+            &file.abs_path,
+            &file.relative_path,
+            &file.resource,
+        )?;
+        domains.insert(domain.into_string());
+    }
+    Ok(domains.into_iter().collect())
+}
+
 pub(crate) fn plan_sync_crate(
     krate: &CrateInfo,
     target_locales: Option<&HashSet<String>>,
@@ -119,6 +152,11 @@ pub(crate) fn plan_sync_crate(
         locale_plans,
     } = build_sync_layout_plan(krate, target_locales, create_missing)?;
 
+    let domains = validate_fallback_domains(&fallback_files)?;
+    let fallback_paths: HashSet<_> = fallback_files
+        .iter()
+        .map(|file| &file.relative_path)
+        .collect();
     let mut results = Vec::new();
     for plan in locale_plans {
         let locale_created =
@@ -138,14 +176,23 @@ pub(crate) fn plan_sync_crate(
             continue;
         }
 
+        // Target-only resources remain in the bundle even though sync never writes them.
+        let mut catalog = FallbackCatalog::default();
+        for file in crate::ftl::discover_domain_ftl_files_in_locale_dir(&plan.locale_dir, &domains)?
+        {
+            if !fallback_paths.contains(&file.relative_path) {
+                let resource = crate::ftl::parse_ftl_file(&file.abs_path)?;
+                catalog_resource(&mut catalog, &file.abs_path, &file.relative_path, &resource)?;
+            }
+        }
+
         // Sync each FTL file (main + namespaced)
         for (index, ftl_info) in fallback_files.iter().enumerate() {
             let mut result = plan_sync_locale_file(
                 &plan.locale_dir,
-                &ftl_info.relative_path,
                 &plan.locale,
-                &ftl_info.resource,
-                &ftl_info.keys,
+                ftl_info,
+                &mut catalog,
                 include_diff,
                 transaction,
             )?;
@@ -184,7 +231,7 @@ pub(crate) fn sync_crate(
 /// Target contents are parsed while planning; the transaction is committed
 /// only after every target plans, so a parse error still writes nothing.
 fn preflight_sync_target_paths(
-    fallback_files: &[crate::ftl::LoadedFtlFile],
+    fallback_files: &[LoadedFtlFile],
     plans: &[SyncLocalePlan],
 ) -> Result<()> {
     for plan in plans {
@@ -259,14 +306,13 @@ fn extract_sync_keys(resource: &ast::Resource<String>) -> HashSet<String> {
 /// Plan syncing a single FTL file (main or namespaced) from the fallback.
 fn plan_sync_locale_file(
     locale_dir: &Path,
-    relative_ftl_path: &Path,
     locale: &str,
-    fallback_resource: &ast::Resource<String>,
-    fallback_keys: &HashSet<String>,
+    fallback: &LoadedFtlFile,
+    catalog: &mut FallbackCatalog,
     include_diff: bool,
     transaction: &mut es_fluent_runner::FileTransaction,
 ) -> Result<SyncLocaleResult> {
-    let ftl_file = locale_dir.join(relative_ftl_path);
+    let ftl_file = locale_dir.join(&fallback.relative_path);
     validate_sync_target_path(locale_dir, &ftl_file)?;
 
     // Parse existing locale file
@@ -291,12 +337,27 @@ fn plan_sync_locale_file(
     let existing_keys = extract_sync_keys(&existing_resource);
 
     // Find missing keys
-    let missing_keys: Vec<&String> = fallback_keys
+    let missing_keys: Vec<&String> = fallback
+        .keys
         .iter()
         .filter(|k| !existing_keys.contains(*k))
         .collect();
 
-    if missing_keys.is_empty() {
+    // Both unchanged files and merged files contribute IDs to the same bundle.
+    let mut added_keys = Vec::new();
+    let merged = if missing_keys.is_empty() {
+        existing_resource
+    } else {
+        super::merge::merge_missing_keys(
+            &existing_resource,
+            &fallback.resource,
+            &missing_keys,
+            &mut added_keys,
+        )
+    };
+    catalog_resource(catalog, &ftl_file, &fallback.relative_path, &merged)?;
+
+    if added_keys.is_empty() {
         return Ok(SyncLocaleResult {
             locale: locale.to_string(),
             path: Some(ftl_file),
@@ -307,15 +368,6 @@ fn plan_sync_locale_file(
         });
     }
 
-    // Build the merged resource
-    let mut added_keys: Vec<String> = Vec::new();
-
-    let merged = super::merge::merge_missing_keys(
-        &existing_resource,
-        fallback_resource,
-        &missing_keys,
-        &mut added_keys,
-    );
     // Serialize and write
     let content = serializer::serialize(&merged);
     let final_content = format!("{}\n", content.trim_end());
@@ -391,10 +443,14 @@ mod tests {
         let mut transaction = es_fluent_runner::FileTransaction::default();
         let result = plan_sync_locale_file(
             locale_dir,
-            relative_ftl_path,
             locale,
-            fallback_resource,
-            fallback_keys,
+            &LoadedFtlFile {
+                abs_path: relative_ftl_path.to_path_buf(),
+                relative_path: relative_ftl_path.to_path_buf(),
+                resource: fallback_resource.clone(),
+                keys: fallback_keys.clone(),
+            },
+            &mut FallbackCatalog::default(),
             dry_run,
             &mut transaction,
         )?;

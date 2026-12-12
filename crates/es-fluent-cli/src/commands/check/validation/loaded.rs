@@ -1,6 +1,6 @@
 use super::context::ValidationContext;
 use crate::core::ValidationIssue;
-use crate::ftl::LoadedFtlFile;
+use crate::ftl::{LoadedFtlFile, domain_from_locale_relative_path};
 use es_fluent_shared::fluent::{FluentArgumentName, FluentDomain, FluentEntryId, FluentMessageKey};
 use es_fluent_shared::resource::classify_fluent_entry;
 use fluent_syntax::ast;
@@ -260,12 +260,6 @@ fn collect_actual_keys(
     }
 
     actual_keys
-}
-
-fn domain_from_locale_relative_path(path: &std::path::Path) -> Option<FluentDomain> {
-    let first = path.components().next()?.as_os_str().to_str()?;
-    let domain = first.strip_suffix(".ftl").unwrap_or(first);
-    FluentDomain::try_new(domain.to_string()).ok()
 }
 
 fn collect_actual_variables(

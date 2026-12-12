@@ -7,6 +7,7 @@ mod files;
 mod locale;
 mod parse;
 
+pub(crate) use files::domain_from_locale_relative_path;
 pub use files::{
     FtlFileInfo, LoadedFtlFile, discover_and_load_domain_ftl_files,
     discover_domain_ftl_files_in_locale_dir, discover_locale_ftl_files, main_ftl_path,
