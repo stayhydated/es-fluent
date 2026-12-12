@@ -294,7 +294,7 @@ fn has_same_as_fallback_marker(comment: &ast::Comment<String>) -> bool {
     comment
         .content
         .iter()
-        .any(|line| line.contains(SAME_AS_FALLBACK_MARKER))
+        .any(|line| line.trim() == SAME_AS_FALLBACK_MARKER)
 }
 
 fn message_translation_fingerprint(msg: &ast::Message<String>) -> String {

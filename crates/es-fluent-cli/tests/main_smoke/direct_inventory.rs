@@ -59,6 +59,37 @@ fn cli(root: &Path, command: &str) -> Command {
 }
 
 #[test]
+fn check_all_locales_only_exempts_explicit_fallback_copy_markers() {
+    let temp = workspace();
+    let root = temp.path();
+    resolve_lock(root);
+    let assets = root.join("owner-a/i18n");
+    fs::create_dir(assets.join("fr")).unwrap();
+    for (file, comment) in [
+        ("owner-a.ftl", "# Do not add es-fluent: same-as-fallback"),
+        ("ui.ftl", "# Product name\n# es-fluent: same-as-fallback"),
+    ] {
+        let fallback = fs::read_to_string(assets.join("en").join(file)).unwrap();
+        fs::write(
+            assets.join("fr").join(file),
+            format!("{comment}\n{fallback}"),
+        )
+        .unwrap();
+    }
+
+    let output = cli(root, "check")
+        .args(["--all-locales", "--output", "json"])
+        .assert()
+        .failure();
+    let report: Value = serde_json::from_slice(&output.get_output().stdout).unwrap();
+    assert_eq!(report["error_count"], 0);
+    assert_eq!(report["warning_count"], 1);
+    assert_eq!(report["issues"][0]["kind"], "untranslated_message");
+    assert_eq!(report["issues"][0]["key"], "owner_a_greeting");
+    assert_eq!(report["issues"][0]["locale"], "fr");
+}
+
+#[test]
 fn repeated_checks_keep_the_same_metadata_files_and_skip_unchanged_writes() {
     let temp = workspace();
     let root = temp.path();

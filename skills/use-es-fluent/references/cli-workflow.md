@@ -79,7 +79,7 @@ files in the affected domain, including target-only files. Messages and terms
 share one ID space within each package, domain, and locale.
 
 All-locale validation warns when translated text still matches fallback text.
-Mark intentionally invariant entries:
+For intentionally invariant entries, put the marker on its own comment line.
 
 ~~~ftl
 # es-fluent: same-as-fallback

@@ -331,12 +331,21 @@ fn fallback_copy_detection_ignores_notes_but_honors_attached_markers() {
         )
     };
 
-    let issues = validate("# Translator note\nhello = Hello\n    .title = Greeting\n");
-    assert!(matches!(
-        issues.as_slice(),
-        [ValidationIssue::UntranslatedMessage(_)]
-    ));
+    for comment in [
+        "# Translator note\n",
+        "# es-fluent: same-as-fallback-disabled\n\n",
+    ] {
+        let issues = validate(&format!("{comment}hello = Hello\n    .title = Greeting\n"));
+        assert!(matches!(
+            issues.as_slice(),
+            [ValidationIssue::UntranslatedMessage(_)]
+        ));
+    }
     assert!(validate(fallback).is_empty());
+    assert!(
+        validate("#   es-fluent: same-as-fallback  \nhello = Hello\n    .title = Greeting\n")
+            .is_empty()
+    );
     assert!(validate("hello = Hello\n    .title = Salutation\n").is_empty());
 }
 

@@ -146,8 +146,8 @@ cargo es-fluent status --all-locales
 derived keys and arguments, canonical locale names, package-local ID
 uniqueness, non-fallback coverage, and orphaned non-fallback files.
 
-When translated text intentionally matches the fallback value, place this
-marker before the message:
+When translated text intentionally matches the fallback value, put the
+marker on its own comment line before the message.
 
 ~~~ftl
 # es-fluent: same-as-fallback
