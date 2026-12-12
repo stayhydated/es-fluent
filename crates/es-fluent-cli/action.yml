@@ -26,7 +26,7 @@ inputs:
     required: false
     default: "false"
   force_run:
-    description: Run the generated runner through Cargo, ignoring the staleness cache. Must be true or false.
+    description: Pass --force-run to bypass the runner cache on older CLI releases. The direct collector always checks inventory through Cargo. Must be true or false.
     required: false
     default: "false"
   toolchain:

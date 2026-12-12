@@ -40,7 +40,7 @@ pub struct CheckArgs {
     #[arg(long, value_delimiter = ',')]
     pub ignore: Vec<String>,
 
-    /// Refresh derive inventory through Cargo.
+    /// Accepted for compatibility. The CLI already refreshes inventory through Cargo.
     #[arg(long)]
     pub force_run: bool,
 

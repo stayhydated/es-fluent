@@ -94,6 +94,12 @@ Run the repository-owned action from a workflow step:
 Set `no_fallback_copy_check` to `true` only when all-locale validation should
 allow translations that match the fallback text.
 
+Set `force_run` to `true` to pass `--force-run` to the CLI. Older releases use
+this flag to bypass the generated runner's staleness check. The direct collector
+always runs `cargo check --lib` and can reuse Cargo artifacts with either setting.
+For a temporary build directory, set `ES_FLUENT_DISPOSABLE_BUILD_CACHE: "1"`
+in the action step's `env` with a CLI that uses the direct collector.
+
 The action uses the latest stable Rust toolchain by default. Its `toolchain` input
 selects another compatible toolchain when the checked workspace requires it.
 
