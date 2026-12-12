@@ -12,37 +12,37 @@ one source checkout.
 
 ### Published crates
 
-For the `0.21` release line, add these dependencies to `Cargo.toml`.
+For the `0.23` release line, add these dependencies to `Cargo.toml`.
 
 ~~~toml
 [dependencies]
-es-fluent = "0.21"
-es-fluent-manager-embedded = "0.21"
+es-fluent = "0.23"
+es-fluent-manager-embedded = "0.23"
 unic-langid = "0.9"
 
 [build-dependencies]
-es-fluent-build = "0.21"
+es-fluent-build = "0.23"
 ~~~
 
 Install the matching CLI from crates.io.
 
 ~~~sh
-cargo install es-fluent-cli --version 0.21.2 --locked
+cargo install es-fluent-cli --version 0.23.0 --locked
 ~~~
 
 Alternatively, install a prebuilt binary with
 [cargo-binstall](https://github.com/cargo-bins/cargo-binstall).
 
 ~~~sh
-cargo binstall es-fluent-cli --version '=0.21.2'
+cargo binstall es-fluent-cli --version '=0.23.0'
 ~~~
 
-### Working from source
+The 0.23 CLI requires inventory format 2 from `es-fluent`, `es-fluent-derive`
+and `es-fluent-build`. The `0.21.2` and `0.22.0` crates predate that format.
+If you see `unsupported inventory producer`, use the same release line for
+the CLI and all three crates. Your FTL files can stay as they are.
 
-The CLI in this checkout requires inventory format 2. The published `0.21.2`
-and `0.22.0` crates predate that format. If you see
-`unsupported inventory producer`, check that the CLI and application use the
-same source. Your FTL files can stay as they are.
+### Working from source
 
 If the checkout is next to your application at `../es-fluent`, use these
 dependencies in place of the registry example.

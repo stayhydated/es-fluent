@@ -9,8 +9,8 @@ Use for general Rust applications:
 
 ~~~toml
 [dependencies]
-es-fluent = "0.21"
-es-fluent-manager-embedded = "0.21"
+es-fluent = "0.23"
+es-fluent-manager-embedded = "0.23"
 unic-langid = "0.9"
 ~~~
 
@@ -33,11 +33,11 @@ Use `try_new_with_language_strict(...)` or
 `select_language_strict(...)` only when every linked application
 module must serve the locale. Clones share language state.
 
-For a source checkout with independent request languages, discover once with
+For independent request languages in 0.23, discover once with
 `EmbeddedModules::try_discover()?` and call `modules.for_language(locale)?`
 or `modules.for_language_strict(locale)?` per request. Accept
 `&ReadyEmbeddedI18n` in render functions to require successful selection.
-These handles keep a fixed language. This API is unavailable in 0.21.
+These handles keep a fixed language.
 
 ## Dioxus
 
@@ -46,13 +46,13 @@ Enable exactly the runtime surfaces used by the application:
 ~~~toml
 [dependencies]
 dioxus = "0.7"
-es-fluent-manager-dioxus = { version = "0.21", features = ["client"] }
+es-fluent-manager-dioxus = { version = "0.23", features = ["client"] }
 
 # SSR:
-# es-fluent-manager-dioxus = { version = "0.21", features = ["ssr"] }
+# es-fluent-manager-dioxus = { version = "0.23", features = ["ssr"] }
 
 # Client and SSR:
-# es-fluent-manager-dioxus = { version = "0.21", features = ["client", "ssr"] }
+# es-fluent-manager-dioxus = { version = "0.23", features = ["client", "ssr"] }
 ~~~
 
 Register assets from a library module:
@@ -84,8 +84,8 @@ Dioxus hooks.
 ~~~toml
 [dependencies]
 bevy = "0.20"
-es-fluent = "0.21"
-es-fluent-manager-bevy = "0.21"
+es-fluent = "0.23"
+es-fluent-manager-bevy = "0.23"
 ~~~
 
 ~~~rust
