@@ -304,6 +304,52 @@ fn validate_loaded_ftl_files_reports_non_fallback_copy_as_untranslated() {
 }
 
 #[test]
+fn fallback_copy_detection_ignores_notes_but_honors_attached_markers() {
+    let temp = tempfile::tempdir().unwrap();
+    let expected_keys = IndexMap::from([(expected_key("hello"), key_info(&[], None, None))]);
+    let ctx = ValidationContext {
+        owner: "test-app",
+        expected_keys: &expected_keys,
+        workspace_root: temp.path(),
+        manifest_dir: temp.path(),
+    };
+    let file = |locale: &str, source: &str| LoadedFtlFile {
+        abs_path: temp.path().join(format!("i18n/{locale}/test-app.ftl")),
+        relative_path: PathBuf::from("test-app.ftl"),
+        resource: fluent_syntax::parser::parse(source.to_owned()).unwrap(),
+        keys: std::iter::once("hello".to_owned()).collect(),
+    };
+    let fallback = "# es-fluent: same-as-fallback\nhello = Hello\n    .title = Greeting\n";
+    let keys = super::loaded::collect_fallback_keys(&ctx, &[file("en", fallback)]);
+    let validate = |source: &str| {
+        super::loaded::validate_loaded_ftl_files(
+            &ctx,
+            vec![file("fr", source)],
+            "fr",
+            "en",
+            Some(&keys),
+        )
+    };
+
+    for comment in [
+        "# Translator note\n",
+        "# es-fluent: same-as-fallback-disabled\n\n",
+    ] {
+        let issues = validate(&format!("{comment}hello = Hello\n    .title = Greeting\n"));
+        assert!(matches!(
+            issues.as_slice(),
+            [ValidationIssue::UntranslatedMessage(_)]
+        ));
+    }
+    assert!(validate(fallback).is_empty());
+    assert!(
+        validate("#   es-fluent: same-as-fallback  \nhello = Hello\n    .title = Greeting\n")
+            .is_empty()
+    );
+    assert!(validate("hello = Hello\n    .title = Salutation\n").is_empty());
+}
+
+#[test]
 fn validate_loaded_ftl_files_allows_marked_same_as_fallback_message() {
     let temp = tempfile::tempdir().unwrap();
     let fallback_path = temp.path().join("i18n/en/test-app.ftl");

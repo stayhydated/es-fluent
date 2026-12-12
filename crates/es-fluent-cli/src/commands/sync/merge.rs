@@ -39,6 +39,15 @@ fn classify_entry(entry: &ast::Entry<String>) -> EntryKind<'_> {
     EntryKind::Other
 }
 
+// The display name is only the first line. Distinct sections can share it.
+fn group_key(comment: &ast::Comment<String>) -> Option<String> {
+    if comment.content.len() > 1 {
+        Some(comment.content.join("\n"))
+    } else {
+        es_fluent_generate::ftl::group_comment_name(comment)
+    }
+}
+
 /// Merge missing keys from the fallback into the existing resource.
 pub(super) fn merge_missing_keys(
     existing: &ast::Resource<String>,
@@ -62,7 +71,7 @@ pub(super) fn merge_missing_keys(
     for entry in &existing.body {
         if let ast::Entry::GroupComment(comment) = entry {
             extend_group_bundles(&mut body, &mut pending_by_group, current_group.take());
-            current_group = es_fluent_generate::ftl::group_comment_name(comment);
+            current_group = group_key(comment);
         }
 
         body.push(entry.clone());
@@ -86,7 +95,6 @@ fn collect_missing_entry_bundles(
     added_keys: &mut Vec<String>,
 ) -> IndexMap<Option<String>, Vec<EntryBundle>> {
     let mut bundles_by_group: IndexMap<Option<String>, Vec<EntryBundle>> = IndexMap::new();
-    let mut inserted_groups: HashSet<String> = HashSet::new();
     let mut fallback_comments: Vec<ast::Entry<String>> = Vec::new();
     let mut current_group: Option<String> = None;
 
@@ -94,10 +102,11 @@ fn collect_missing_entry_bundles(
         match classify_entry(entry) {
             EntryKind::SectionComment => {
                 if let ast::Entry::GroupComment(comment) = entry {
-                    current_group = es_fluent_generate::ftl::group_comment_name(comment);
+                    current_group = group_key(comment);
                     fallback_comments.clear();
                     let keep_group = current_group.as_ref().is_none_or(|name| {
-                        !existing_groups.contains(name) && !inserted_groups.contains(name)
+                        !existing_groups.contains(name)
+                            && !bundles_by_group.contains_key(&current_group)
                     });
                     if keep_group {
                         fallback_comments.push(entry.clone());
@@ -112,19 +121,14 @@ fn collect_missing_entry_bundles(
                     added_keys.push(key.to_string());
                     let mut bundle = std::mem::take(&mut fallback_comments);
                     bundle.push(entry.clone());
-                    for bundle_entry in &bundle {
-                        if let ast::Entry::GroupComment(comment) = bundle_entry
-                            && let Some(name) = es_fluent_generate::ftl::group_comment_name(comment)
-                        {
-                            inserted_groups.insert(name);
-                        }
-                    }
                     bundles_by_group
                         .entry(current_group.clone())
                         .or_default()
                         .push(bundle);
                 } else {
-                    fallback_comments.clear();
+                    // Ordinary notes belong to the skipped entry. A new group heading
+                    // belongs to the first entry we actually copy from this group.
+                    fallback_comments.retain(|entry| matches!(entry, ast::Entry::GroupComment(_)));
                 }
             },
             EntryKind::Other => {},
@@ -150,7 +154,7 @@ fn collect_group_comments(resource: &ast::Resource<String>) -> HashSet<String> {
     let mut groups = HashSet::new();
     for entry in &resource.body {
         if let ast::Entry::GroupComment(comment) = entry
-            && let Some(name) = es_fluent_generate::ftl::group_comment_name(comment)
+            && let Some(name) = group_key(comment)
         {
             groups.insert(name);
         }
@@ -290,6 +294,25 @@ mod tests {
         assert!(added.contains(&"-new_term".to_string()));
         assert!(content.contains("new = New"));
         assert!(content.contains("-new_term = New Term"));
+    }
+
+    #[test]
+    fn partial_group_sync_keeps_the_heading_for_the_first_missing_entry() {
+        let existing = parser::parse("## Other\nhello = Hola\n".to_owned()).unwrap();
+        let fallback = parser::parse(
+            "## Greetings\n# Skip this note\n\nhello = Hello\n# Keep this note\n-brand = Brand\nbye = Bye\n".to_owned(),
+        ).unwrap();
+        let brand = "-brand".to_owned();
+        let bye = "bye".to_owned();
+        let mut added = Vec::new();
+        let merged = merge_missing_keys(&existing, &fallback, &[&brand, &bye], &mut added);
+        let content = serializer::serialize(&merged);
+
+        assert_eq!(added, ["-brand", "bye"]);
+        assert_eq!(content.matches("## Greetings").count(), 1, "{content}");
+        assert!(content.find("hello = Hola").unwrap() < content.find("## Greetings").unwrap());
+        assert!(content.find("## Greetings").unwrap() < content.find("# Keep this note").unwrap());
+        assert!(!content.contains("Skip this note"));
     }
 
     #[test]

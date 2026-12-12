@@ -41,11 +41,6 @@ pub fn sort_ftl_resource(resource: &ast::Resource<String>) -> String {
     let mut current_section = Section::default();
     let mut current_comments: Vec<ast::Entry<String>> = Vec::new();
 
-    // Helper to extract text from a GroupComment for sorting
-    let get_group_name = |comment: &ast::Comment<String>| -> String {
-        comment.content.iter().map(|s| s.trim()).collect::<String>()
-    };
-
     // Helper to normalize strings for matching (remove non-alphanumeric, lowercase)
     let normalize = |s: &str| -> String {
         s.chars()
@@ -62,7 +57,8 @@ pub fn sort_ftl_resource(resource: &ast::Resource<String>) -> String {
 
                 // Start new section with this header
                 current_section.header.push(entry.clone());
-                let name = get_group_name(comment);
+                // Match the same first-line group name used by generation and sync.
+                let name = crate::ftl::group_comment_name(comment).unwrap_or_default();
                 let name_snake = name.to_snake_case();
                 let full_matcher_key = normalize(&name_snake);
                 let fallback_matcher_key = name_snake

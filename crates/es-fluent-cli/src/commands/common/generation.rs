@@ -4,13 +4,10 @@ use crate::{
     utils::ui,
 };
 
-/// Run generation-like work using the monolithic temp crate approach.
+/// Collect inventory for the selected crates and commit their plans together.
 ///
-/// This prepares a single temp crate at workspace root that links the requested
-/// crates, then runs the binary sequentially for each crate. Much faster on
-/// subsequent runs.
-///
-/// If `force_run` is true, the staleness check is skipped and the runner is always rebuilt.
+/// The direct collector always checks through Cargo. Only the legacy runner
+/// used by tests consults `force_run` to skip its staleness check.
 pub fn run_generation_for_crates(
     workspace: &WorkspaceInfo,
     crates: &[CrateInfo],

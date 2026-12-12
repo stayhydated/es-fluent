@@ -16,14 +16,14 @@ pub(super) use fluent_syntax::{ast, parser};
 pub(super) use std::{fs, path::Path};
 pub(super) use treelog::Tree;
 
-pub(super) fn parse_ftl(content: &str) -> ast::Resource<String> {
-    parser::parse(content.to_string()).unwrap()
+pub(super) fn parse_ftl(content: &str) -> ast::Resource<&str> {
+    parser::parse(content).unwrap()
 }
 
-pub(super) fn get_message<'a>(
-    resource: &'a ast::Resource<String>,
+pub(super) fn get_message<'a, 's>(
+    resource: &'a ast::Resource<&'s str>,
     id: &str,
-) -> Option<&'a ast::Message<String>> {
+) -> Option<&'a ast::Message<&'s str>> {
     resource.body.iter().find_map(|entry| {
         if let ast::Entry::Message(msg) = entry
             && msg.id.name == id

@@ -146,8 +146,8 @@ cargo es-fluent status --all-locales
 derived keys and arguments, canonical locale names, package-local ID
 uniqueness, non-fallback coverage, and orphaned non-fallback files.
 
-When translated text intentionally matches the fallback value, place this
-marker before the message:
+When translated text intentionally matches the fallback value, put the
+marker on its own comment line before the message.
 
 ~~~ftl
 # es-fluent: same-as-fallback
@@ -185,6 +185,12 @@ cargo es-fluent sync --locale fr-FR --dry-run
 Use `sync --create --locale <LANG>` when scripts need explicit locale
 creation, including JSON output. `--all-locales` processes existing
 locale directories and cannot be combined with `--create`.
+
+`sync` and `add-locale` validate the fallback catalog and the proposed
+translations, including files found only in the target locale. A message
+`brand` and a term `-brand` share one ID within a package-local domain.
+If they would coexist in one locale, both preview and write fail before
+any files or directories change.
 
 Commands that write locale files plan the selected workspace change before
 committing it. A failed write restores earlier changes from that command.

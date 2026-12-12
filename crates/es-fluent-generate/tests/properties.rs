@@ -72,8 +72,10 @@ fn append_entry(source: &mut String, index: usize, group: usize, term: bool, lab
 }
 
 #[test]
-fn colliding_headers_keep_separate_groups_and_stable_ownership() {
+fn overlapping_and_annotated_headers_keep_separate_groups_and_stable_ownership() {
     for source in [
+        "## Account\naccount-name = Account\n\n## AccountSettings\n## Settings for a user\naccount_settings-name = Name\n",
+        "## AB\n## Notes\nab_x = X\n\n## A-B\nab_y = Y\n",
         "## AB\nab_x = X\n\n## A-B\n",
         "## AB\nab_x = X\n\n## A-B\nab_y = Y\n",
         "## ABVariants\nab_x = X\n\n## A-BVariants\n",

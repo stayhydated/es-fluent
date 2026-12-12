@@ -686,3 +686,49 @@ fn binary_sync_deduplicates_explicit_locale_targets() {
     );
     assert!(!temp.path().join("i18n/fr-FR").exists());
 }
+
+#[test]
+fn binary_sync_preserves_distinct_multiline_headings_with_the_same_first_line() {
+    let temp = fixtures::create_workspace();
+    let assets = temp.path().join("i18n");
+    std::fs::write(
+        assets.join("en/test-app.ftl"),
+        concat!(
+            "## Settings\n## Account\nname = Name\nemail = Email\n\n",
+            "## Settings\n## Display\ntheme = Theme\n\n",
+            "## Settings\n## Language\nlocale = Locale\n",
+        ),
+    )
+    .unwrap();
+    std::fs::create_dir(assets.join("fr")).unwrap();
+    let target = assets.join("fr/test-app.ftl");
+    std::fs::write(&target, "## Settings\n## Account\nname = Nom\n").unwrap();
+
+    let mut cmd = Command::cargo_bin("cargo-es-fluent").unwrap();
+    cmd.args(["es-fluent", "sync", "--path"])
+        .arg(temp.path())
+        .args(["--locale", "fr"]);
+    cmd.assert().success();
+    let synced = std::fs::read_to_string(&target).unwrap();
+    assert_eq!(
+        synced
+            .lines()
+            .filter(|line| !line.is_empty())
+            .collect::<Vec<_>>(),
+        [
+            "## Settings",
+            "## Account",
+            "name = Nom",
+            "email = Email",
+            "## Settings",
+            "## Display",
+            "theme = Theme",
+            "## Settings",
+            "## Language",
+            "locale = Locale",
+        ]
+    );
+
+    cmd.assert().success();
+    assert_eq!(std::fs::read_to_string(target).unwrap(), synced);
+}

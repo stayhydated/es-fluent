@@ -127,6 +127,45 @@ fn test_generate_conservative_mode_preserves_existing() {
 }
 
 #[test]
+fn conservative_generation_repairs_late_attribute_only_message_in_one_pass() {
+    let temp = TempDir::new().unwrap();
+    let path = temp.path().join("test_crate.ftl");
+    fs::write(
+        &path,
+        "## Greeting\ngreeting-Bye = Au revoir\n\n## Other\n# Translator note\ngreeting-Hello =\n    .title = Bonjour\n",
+    )
+    .unwrap();
+    let items = [common::enum_type(
+        "Greeting",
+        vec![
+            common::variant("Bye", "greeting-Bye"),
+            common::variant_with_args("Hello", "greeting-Hello", vec!["name"]),
+        ],
+    )];
+    let generate = || {
+        es_fluent_generate::generate(
+            "test_crate",
+            temp.path(),
+            temp.path(),
+            &items,
+            FluentParseMode::Conservative,
+            false,
+        )
+        .unwrap()
+    };
+
+    assert!(generate());
+    let content = read_ftl(&path);
+    assert!(content.contains("greeting-Bye = Au revoir"));
+    assert!(
+        content
+            .contains("# Translator note\ngreeting-Hello = Hello { $name }\n    .title = Bonjour"),
+        "{content}"
+    );
+    assert!(!generate(), "the second pass should be a no-op");
+}
+
+#[test]
 fn test_generate_conservative_mode_repairs_attribute_only_message() {
     let temp_dir = TempDir::new().expect("tempdir");
     let i18n_path = temp_dir.path().join("i18n");

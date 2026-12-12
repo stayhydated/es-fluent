@@ -24,7 +24,7 @@ pub struct CleanArgs {
     #[arg(long)]
     pub dry_run: bool,
 
-    /// Refresh derive inventory through Cargo.
+    /// Accepted for compatibility. The CLI already refreshes inventory through Cargo.
     #[arg(long)]
     pub force_run: bool,
 

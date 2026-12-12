@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from unittest.mock import patch
+
 import pytest
 
 import run_check
@@ -91,3 +93,15 @@ def test_check_args_rejects_invalid_bool():
             no_fallback_copy_check="false",
             force_run="false",
         )
+
+
+@pytest.mark.parametrize(
+    ("force_run", "flags"), [("true", ["--force-run"]), ("false", [])]
+)
+def test_main_forwards_force_run_from_action(force_run, flags):
+    with (
+        patch.dict("os.environ", {"ES_FLUENT_FORCE_RUN": force_run}, clear=True),
+        patch.object(run_check.subprocess, "call", return_value=1) as call,
+    ):
+        assert run_check.main() == 1
+    call.assert_called_once_with(["cargo", "es-fluent", "check", *flags])

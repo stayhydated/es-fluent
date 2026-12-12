@@ -2,12 +2,17 @@
 
 This tutorial creates a Rust binary that generates a fallback Fluent resource
 and prints a typed localized message. Run the commands from a Cargo package
-with both `src/lib.rs` and `src/main.rs`; the CLI discovers
-localizable types through library targets.
+with both `src/lib.rs` and `src/main.rs`. The CLI discovers localizable types
+through library targets.
 
 ## Install dependencies
 
-Add the facade, embedded manager, locale identifier, and build helper:
+Use the CLI and crates from the same release line, or build all of them from
+one source checkout.
+
+### Published crates
+
+For the `0.21` release line, add these dependencies to `Cargo.toml`.
 
 ~~~toml
 [dependencies]
@@ -19,17 +24,49 @@ unic-langid = "0.9"
 es-fluent-build = "0.21"
 ~~~
 
-Install the Cargo subcommand:
+Install the matching CLI from crates.io.
 
 ~~~sh
-cargo install es-fluent-cli --locked
+cargo install es-fluent-cli --version 0.21.2 --locked
 ~~~
 
-Or install a prebuilt binary with
-[cargo-binstall](https://github.com/cargo-bins/cargo-binstall):
+Alternatively, install a prebuilt binary with
+[cargo-binstall](https://github.com/cargo-bins/cargo-binstall).
 
 ~~~sh
-cargo binstall es-fluent-cli
+cargo binstall es-fluent-cli --version '=0.21.2'
+~~~
+
+### Working from source
+
+The CLI in this checkout requires inventory format 2. The published `0.21.2`
+and `0.22.0` crates predate that format. If you see
+`unsupported inventory producer`, check that the CLI and application use the
+same source. Your FTL files can stay as they are.
+
+If the checkout is next to your application at `../es-fluent`, use these
+dependencies in place of the registry example.
+
+~~~toml
+[dependencies]
+es-fluent = { path = "../es-fluent/crates/es-fluent" }
+es-fluent-manager-embedded = { path = "../es-fluent/crates/es-fluent-manager-embedded" }
+unic-langid = "0.9"
+
+[build-dependencies]
+es-fluent-build = { path = "../es-fluent/crates/es-fluent-build" }
+~~~
+
+Run the CLI from the same checkout without replacing your installed command.
+In the application directory, define this shell function and use
+`es_fluent_local` wherever the rest of the tutorial uses `cargo es-fluent`.
+
+~~~sh
+es_fluent_local() {
+    cargo run --locked --manifest-path ../es-fluent/crates/es-fluent-cli/Cargo.toml \
+        -- es-fluent "$@"
+}
+es_fluent_local --version
 ~~~
 
 ## Configure locale assets

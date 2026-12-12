@@ -1,6 +1,6 @@
 use super::context::ValidationContext;
 use crate::core::ValidationIssue;
-use crate::ftl::LoadedFtlFile;
+use crate::ftl::{LoadedFtlFile, domain_from_locale_relative_path};
 use es_fluent_shared::fluent::{FluentArgumentName, FluentDomain, FluentEntryId, FluentMessageKey};
 use es_fluent_shared::resource::classify_fluent_entry;
 use fluent_syntax::ast;
@@ -164,10 +164,7 @@ fn collect_actual_keys(
         for entry in &file.resource.body {
             match entry {
                 ast::Entry::Comment(comment) => {
-                    allow_same_as_fallback |= comment
-                        .content
-                        .iter()
-                        .any(|line| line.contains(SAME_AS_FALLBACK_MARKER));
+                    allow_same_as_fallback |= has_same_as_fallback_marker(comment);
                 },
                 ast::Entry::Message(msg) => {
                     let entry = match classify_fluent_entry(entry) {
@@ -218,7 +215,11 @@ fn collect_actual_keys(
                             ),
                             header_link: header_link.clone(),
                             translation_fingerprint: message_translation_fingerprint(msg),
-                            allow_same_as_fallback,
+                            allow_same_as_fallback: allow_same_as_fallback
+                                || msg
+                                    .comment
+                                    .as_ref()
+                                    .is_some_and(has_same_as_fallback_marker),
                         },
                     );
                     allow_same_as_fallback = false;
@@ -261,12 +262,6 @@ fn collect_actual_keys(
     actual_keys
 }
 
-fn domain_from_locale_relative_path(path: &std::path::Path) -> Option<FluentDomain> {
-    let first = path.components().next()?.as_os_str().to_str()?;
-    let domain = first.strip_suffix(".ftl").unwrap_or(first);
-    FluentDomain::try_new(domain.to_string()).ok()
-}
-
 fn collect_actual_variables(
     ctx: &ValidationContext<'_>,
     msg: &ast::Message<String>,
@@ -295,9 +290,20 @@ fn collect_actual_variables(
         .collect()
 }
 
+fn has_same_as_fallback_marker(comment: &ast::Comment<String>) -> bool {
+    comment
+        .content
+        .iter()
+        .any(|line| line.trim() == SAME_AS_FALLBACK_MARKER)
+}
+
 fn message_translation_fingerprint(msg: &ast::Message<String>) -> String {
+    // Fluent attaches adjacent translator comments to the message. Only the
+    // value and attributes should affect whether a translation is a copy.
+    let mut message = msg.clone();
+    message.comment = None;
     let resource = ast::Resource {
-        body: vec![ast::Entry::Message(msg.clone())],
+        body: vec![ast::Entry::Message(message)],
     };
     fluent_syntax::serializer::serialize(&resource)
 }

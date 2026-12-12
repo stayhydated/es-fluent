@@ -2,10 +2,11 @@ use fluent_syntax::{ast, parser};
 use std::borrow::Cow;
 use std::collections::HashSet;
 use std::fs;
+use std::hash::Hash;
 use std::io::{Error, ErrorKind};
 use std::path::Path;
 
-fn empty_resource() -> ast::Resource<String> {
+fn empty_resource<S>() -> ast::Resource<S> {
     ast::Resource { body: Vec::new() }
 }
 
@@ -14,7 +15,7 @@ pub fn format_parse_errors(errors: &[fluent_syntax::parser::ParserError]) -> Str
     let preview: Vec<String> = errors
         .iter()
         .take(3)
-        .map(|error| format!("{error:?}"))
+        .map(|error| format!("at byte {}: {error}", error.pos.start))
         .collect();
 
     if errors.len() > preview.len() {
@@ -35,7 +36,13 @@ pub fn parse_ftl_content(
     ast::Resource<String>,
     Vec<fluent_syntax::parser::ParserError>,
 ) {
-    if content.trim().is_empty() {
+    parse_content(content)
+}
+
+fn parse_content<'a, S: parser::Slice<'a>>(
+    content: S,
+) -> (ast::Resource<S>, Vec<parser::ParserError>) {
+    if content.as_ref().trim().is_empty() {
         return (empty_resource(), Vec::new());
     }
 
@@ -52,7 +59,7 @@ pub fn parse_ftl_file_with_errors(
     ast::Resource<String>,
     Vec<fluent_syntax::parser::ParserError>,
 )> {
-    if !ftl_path.exists() {
+    if !ftl_path.try_exists()? {
         return Ok((empty_resource(), Vec::new()));
     }
 
@@ -85,11 +92,20 @@ pub fn parse_ftl_file_content(
     reject_parse_errors(ftl_path, resource, errors)
 }
 
-fn reject_parse_errors(
+/// Parse an already-read file while keeping identifier slices in the source.
+pub fn parse_borrowed_ftl_file_content<'a>(
     ftl_path: &Path,
-    resource: ast::Resource<String>,
+    content: &'a str,
+) -> std::io::Result<ast::Resource<&'a str>> {
+    let (resource, errors) = parse_content(content);
+    reject_parse_errors(ftl_path, resource, errors)
+}
+
+fn reject_parse_errors<S>(
+    ftl_path: &Path,
+    resource: ast::Resource<S>,
     errors: Vec<fluent_syntax::parser::ParserError>,
-) -> std::io::Result<ast::Resource<String>> {
+) -> std::io::Result<ast::Resource<S>> {
     if errors.is_empty() {
         Ok(resource)
     } else {
@@ -126,12 +142,20 @@ pub fn extract_variables_from_value_and_attributes(
     value: Option<&ast::Pattern<String>>,
     attributes: &[ast::Attribute<String>],
 ) -> HashSet<String> {
+    extract_variable_references(value, attributes)
+}
+
+/// Collect the first occurrence of each variable, preserving borrowed source slices.
+pub fn extract_variable_references<S: Clone + Eq + Hash>(
+    value: Option<&ast::Pattern<S>>,
+    attributes: &[ast::Attribute<S>],
+) -> HashSet<S> {
     let mut variables = HashSet::new();
     if let Some(pattern) = value {
-        extract_variables_from_pattern(pattern, &mut variables);
+        collect_pattern_variables(pattern, &mut variables);
     }
     for attr in attributes {
-        extract_variables_from_pattern(&attr.value, &mut variables);
+        collect_pattern_variables(&attr.value, &mut variables);
     }
     variables
 }
@@ -141,6 +165,13 @@ pub fn extract_variables_from_pattern(
     pattern: &ast::Pattern<String>,
     variables: &mut HashSet<String>,
 ) {
+    collect_pattern_variables(pattern, variables);
+}
+
+fn collect_pattern_variables<S: Clone + Eq + Hash>(
+    pattern: &ast::Pattern<S>,
+    variables: &mut HashSet<S>,
+) {
     for element in &pattern.elements {
         if let ast::PatternElement::Placeable { expression } = element {
             extract_variables_from_expression(expression, variables);
@@ -148,9 +179,9 @@ pub fn extract_variables_from_pattern(
     }
 }
 
-fn extract_variables_from_expression(
-    expression: &ast::Expression<String>,
-    variables: &mut HashSet<String>,
+fn extract_variables_from_expression<S: Clone + Eq + Hash>(
+    expression: &ast::Expression<S>,
+    variables: &mut HashSet<S>,
 ) {
     match expression {
         ast::Expression::Inline(inline) => {
@@ -159,21 +190,25 @@ fn extract_variables_from_expression(
         ast::Expression::Select { selector, variants } => {
             extract_variables_from_inline(selector, variables);
             for variant in variants {
-                extract_variables_from_pattern(&variant.value, variables);
+                collect_pattern_variables(&variant.value, variables);
             }
         },
     }
 }
 
-fn extract_variables_from_inline(
-    inline: &ast::InlineExpression<String>,
-    variables: &mut HashSet<String>,
+fn extract_variables_from_inline<S: Clone + Eq + Hash>(
+    inline: &ast::InlineExpression<S>,
+    variables: &mut HashSet<S>,
 ) {
     match inline {
         ast::InlineExpression::VariableReference { id } => {
             variables.insert(id.name.clone());
         },
-        ast::InlineExpression::FunctionReference { arguments, .. } => {
+        ast::InlineExpression::FunctionReference { arguments, .. }
+        | ast::InlineExpression::TermReference {
+            arguments: Some(arguments),
+            ..
+        } => {
             for arg in &arguments.positional {
                 extract_variables_from_inline(arg, variables);
             }
@@ -237,6 +272,18 @@ mod tests {
     }
 
     #[test]
+    fn parse_error_preview_reports_byte_offsets_and_limits_details() {
+        let (_, errors) = parse_ftl_content("ok = Café\nbad! = broken\n".to_owned());
+        assert_eq!(errors.len(), 1);
+        let preview = format_parse_errors(&vec![errors[0].clone(); 5]);
+        let detail = "at byte 14: Expected a token starting with \"=\"";
+        assert_eq!(
+            preview,
+            format!("{detail}; {detail}; {detail}; ... and 2 more")
+        );
+    }
+
+    #[test]
     fn parse_ftl_file_rejects_parse_errors() {
         let temp = tempfile::tempdir().expect("tempdir");
         let file_path = temp.path().join("invalid.ftl");
@@ -248,6 +295,18 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
+    fn parse_ftl_file_propagates_invalid_parent_errors() {
+        let temp = tempfile::tempdir().unwrap();
+        let parent = temp.path().join("file");
+        std::fs::write(&parent, "").unwrap();
+        let path = parent.join("messages.ftl");
+
+        let err = parse_ftl_file(&path).expect_err("a file cannot contain a resource");
+        assert_eq!(err.kind(), ErrorKind::NotADirectory);
+    }
+
+    #[test]
     fn parse_ftl_file_errors_when_path_is_directory() {
         let temp = tempfile::tempdir().expect("tempdir");
         let dir_path = temp.path().join("not-a-file");
@@ -256,6 +315,21 @@ mod tests {
         let err = parse_ftl_file(&dir_path).expect_err("expected io error");
         assert!(
             err.to_string().contains("Is a directory") || err.to_string().contains("directory")
+        );
+    }
+
+    #[test]
+    fn variables_inside_term_calls_are_included() {
+        let resource = parser::parse(
+            "message = { -brand($direct) }\n    .title = { -brand(NUMBER($count)) }\n".to_owned(),
+        )
+        .unwrap();
+        let ast::Entry::Message(message) = &resource.body[0] else {
+            panic!("expected a message");
+        };
+        assert_eq!(
+            extract_variables_from_message(message),
+            HashSet::from(["direct".to_owned(), "count".to_owned()])
         );
     }
 
