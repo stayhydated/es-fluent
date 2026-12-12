@@ -5,8 +5,9 @@
 
 Embedded localization for general Rust applications, including CLIs, TUIs,
 desktop apps, and services. Depend on this concrete manager alongside the
-[`es-fluent`][facade] message facade; retain a cloneable `EmbeddedI18n` handle in
-application state.
+[`es-fluent`][facade] message facade. Keep an `EmbeddedI18n` in application
+state for shared locale switching, or use `EmbeddedModules` to prepare
+independent renderers for individual languages.
 
 Requires Rust 1.99 or newer. The registration macro compiles the configured
 locale files into the binary in every profile and target.
@@ -23,10 +24,10 @@ The default feature set enables `macros` and its implicit
 
 ## Example
 
-The [complete executable][example-runtime] supplies the
-[`WelcomeMessage` type][example-types], locale configuration, fallback catalog,
-and [library module registration][example-assets]. This adapted excerpt uses the
-public manager directly inside a function returning `Result<(), es_fluent_manager_embedded::EmbeddedInitError>`:
+The example provides a [`WelcomeMessage` type][example-types], locale
+configuration, fallback catalog, and [library module registration][example-assets].
+For a shared locale, initialize the manager inside a function returning
+`Result<(), es_fluent_manager_embedded::EmbeddedInitError>`.
 
 ~~~rust,ignore
 use es_fluent_manager_embedded::EmbeddedI18n;
@@ -47,6 +48,33 @@ Clones share locale state. Use strict initialization or selection when every
 linked application module must support the requested locale; failed selections
 preserve the previous state. See the [public API][api] for selection semantics
 and the [facade][facade] for package-local missing-message policy.
+
+## Render in one language
+
+The [complete executable][example-runtime] discovers modules once and prepares
+a renderer for each language. A function that takes `&ReadyEmbeddedI18n`
+can only be called after successful selection.
+
+~~~rust,no_run
+use es_fluent::FluentMessage;
+use es_fluent_manager_embedded::{EmbeddedModules, ReadyEmbeddedI18n};
+use unic_langid::langid;
+
+fn render(i18n: &ReadyEmbeddedI18n, message: &dyn FluentMessage) -> String {
+    i18n.localize_message(message)
+}
+
+fn example(message: &dyn FluentMessage) -> Result<(), Box<dyn std::error::Error>> {
+    let modules = EmbeddedModules::try_discover()?;
+    let english = modules.for_language(langid!("en"))?;
+    println!("{}", render(&english, message));
+    Ok(())
+}
+~~~
+
+Each call to `for_language` builds independent localizers. Clones of a ready
+handle keep the same language. Use `for_language_strict` to require support
+from every runtime module. You can retry either method on the same modules.
 
 [facade]: https://github.com/stayhydated/es-fluent/blob/master/crates/es-fluent/README.md
 [api]: https://docs.rs/es-fluent-manager-embedded/latest/es_fluent_manager_embedded/struct.EmbeddedI18n.html

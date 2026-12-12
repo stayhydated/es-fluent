@@ -84,3 +84,33 @@ manager when independent locale state is required.
 `define_i18n_module!` compiles the planned locale files into the binary in
 every profile and target, so a built binary runs without its source checkout.
 Locale file and `i18n.toml` changes rebuild the registering package.
+
+## Render independent requests
+
+The source checkout also provides `EmbeddedModules` and `ReadyEmbeddedI18n`.
+These types are unavailable in the 0.21 dependencies above. Use this path
+when a function should only run after language selection. With the
+`Greeting` type from the earlier example, a request handler can pass a
+fixed-language renderer to the view.
+
+~~~rust
+use es_fluent_manager_embedded::{EmbeddedModules, ReadyEmbeddedI18n};
+use unic_langid::langid;
+
+fn greet(i18n: &ReadyEmbeddedI18n) -> String {
+    i18n.localize_message(&Greeting { name: "Ada" })
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let modules = EmbeddedModules::try_discover()?;
+    let english = modules.for_language(langid!("en"))?;
+    println!("{}", greet(&english));
+    Ok(())
+}
+~~~
+
+Reuse the discovered modules across requests. Each selection builds fresh
+localizers, so preparing another language or retrying a failed selection
+leaves existing handles unchanged. Use `for_language_strict` when every
+runtime module must accept the request. Missing keys still follow the
+owning package's policy.

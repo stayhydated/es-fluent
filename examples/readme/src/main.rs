@@ -1,17 +1,22 @@
 use es_fluent::FluentLabel as _;
+use es_fluent_manager_embedded::{EmbeddedModules, ReadyEmbeddedI18n};
 use example_shared_lib::Languages;
 use readme::*;
 use std::time::{Duration, UNIX_EPOCH};
 use strum::IntoEnumIterator as _;
 
 fn main() {
-    let i18n = i18n::try_new_with_language(Languages::default()).expect("i18n should initialize");
-    Languages::iter().for_each(|language| run(&i18n, language));
+    let modules = EmbeddedModules::try_discover().expect("i18n modules should be valid");
+    for locale in Languages::iter() {
+        let i18n = modules
+            .for_language(locale)
+            .expect("locale should be supported");
+        println!("=== Locale: {locale:?} ===");
+        run(&i18n);
+    }
 }
 
-fn run(i18n: &i18n::I18n, locale: Languages) {
-    i18n::change_locale(i18n, locale).unwrap();
-    println!("=== Locale: {locale:?} ===");
+fn run(i18n: &ReadyEmbeddedI18n) {
     println!("=== Deriving Messages ===");
     println!(
         "InvalidPassword: {}",
