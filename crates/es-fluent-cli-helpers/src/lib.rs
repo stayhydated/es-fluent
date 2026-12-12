@@ -10,6 +10,8 @@ use es_fluent_toml::ResolvedI18nLayout;
 #[cfg(test)]
 use std::path::Path;
 
+#[doc(hidden)]
+pub use cli::expected_inventory;
 pub use cli::write_inventory_for_crate;
 pub use es_fluent_runner::{ExpectedKey, InventoryData};
 pub use generate::{EsFluentGenerator, FluentParseMode, GeneratorArgs, GeneratorError};

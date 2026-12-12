@@ -697,25 +697,24 @@ fn validate_existing_assets_dir_components_are_real(
     let mut current = base.to_path_buf();
 
     for component in assets_dir.components() {
-        current.push(component.as_os_str());
-        match fs::symlink_metadata(&current) {
-            Ok(metadata) if metadata.file_type().is_symlink() => {
-                return Err(I18nConfigError::InvalidAssetsDir {
-                    path: raw_path.to_string(),
-                    reason: "existing path components must be real directories, not symlinks",
-                });
-            },
-            Ok(_) => {},
-            Err(error)
-                if matches!(
-                    error.kind(),
-                    std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory
-                ) =>
-            {
-                return Ok(());
-            },
-            Err(_) => return Ok(()),
-        }
+        let Component::Normal(component) = component else {
+            continue;
+        };
+        current.push(component);
+        let Ok(metadata) = fs::symlink_metadata(&current) else {
+            break;
+        };
+        let reason = if metadata.file_type().is_symlink() {
+            "existing path components must be real directories, not symlinks"
+        } else if metadata.is_dir() && current.join("Cargo.toml").is_file() {
+            "must stay outside nested Cargo package directories"
+        } else {
+            continue;
+        };
+        return Err(I18nConfigError::InvalidAssetsDir {
+            path: raw_path.to_string(),
+            reason,
+        });
     }
 
     Ok(())

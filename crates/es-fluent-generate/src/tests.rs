@@ -103,7 +103,7 @@ fn owned_type_info_and_entry_helpers_work() {
         vec![test_variant("HelloName", "greeter-hello_name", &["name"])],
     );
 
-    let owned = OwnedTypeInfo::from_ftl_type_info(&info).expect("owned type info");
+    let owned = OwnedTypeInfo::from_inventory(&InventoryType::from(&info));
     assert_eq!(owned.type_name, "Greeter");
     assert_eq!(owned.variants.len(), 1);
     assert_eq!(owned.variants[0].entry_id().as_str(), "greeter-hello_name");
@@ -576,12 +576,12 @@ fn insert_late_relocated_handles_empty_groups_and_duplicate_names() {
 fn smart_merge_moves_leading_comments_with_relocated_messages_and_preserves_terms() {
     let group_a = test_type("GroupA", vec![test_variant("A1", "group_a-A1", &[])]);
     let group_b = test_type("GroupB", vec![test_variant("B1", "group_b-B1", &[])]);
-    let items = vec![&group_a, &group_b];
+    let items = [&group_a, &group_b].map(InventoryType::from);
 
     let existing = parse_resource_allowing_errors(
         "## GroupA\n# move-with-message\ngroup_b-B1 = wrong-group\n\n## GroupB\n# move-with-term\n-group_a-term = wrong-group\n",
     );
-    let merged = smart_merge(existing, &items, MergeBehavior::Append).expect("merge");
+    let merged = smart_merge(existing, &items.each_ref(), MergeBehavior::Append).expect("merge");
     let content = fluent_syntax::serializer::serialize(&merged);
 
     let group_b_pos = content.find("## GroupB").expect("group b");
@@ -602,13 +602,13 @@ fn smart_merge_moves_leading_comments_with_relocated_messages_and_preserves_term
 fn smart_merge_covers_relocation_junk_and_cleanup_modes() {
     let group_a = test_type("GroupA", vec![test_variant("A1", "group_a-A1", &[])]);
     let group_b = test_type("GroupB", vec![test_variant("B1", "group_b-B1", &[])]);
-    let items = vec![&group_a, &group_b];
+    let items = [&group_a, &group_b].map(InventoryType::from);
 
     let existing_append = parse_resource_allowing_errors(
         "## GroupA\ngroup_b-B1 = wrong-group\n\n## GroupB\n-shared_term = shared\nbroken = {\n",
     );
-    let merged_append =
-        smart_merge(existing_append, &items, MergeBehavior::Append).expect("append merge");
+    let merged_append = smart_merge(existing_append, &items.each_ref(), MergeBehavior::Append)
+        .expect("append merge");
     let merged_append_text = formatting::sort_ftl_resource(&merged_append);
     assert!(merged_append_text.contains("## GroupA"));
     assert!(merged_append_text.contains("## GroupB"));
@@ -619,7 +619,7 @@ fn smart_merge_covers_relocation_junk_and_cleanup_modes() {
         "## GroupA\ngroup_b-B1 = wrong-group\n\n## GroupB\n-shared_term = shared\nbroken = {\n",
     );
     let merged_clean =
-        smart_merge(existing_clean, &items, MergeBehavior::Clean).expect("clean merge");
+        smart_merge(existing_clean, &items.each_ref(), MergeBehavior::Clean).expect("clean merge");
     let merged_clean_text = formatting::sort_ftl_resource(&merged_clean);
     assert!(!merged_clean_text.contains("-shared_term = shared"));
     assert!(merged_clean_text.contains("group_b-B1 = wrong-group"));
@@ -629,7 +629,7 @@ fn smart_merge_covers_relocation_junk_and_cleanup_modes() {
 #[test]
 fn smart_merge_handles_duplicates_empty_group_headers_and_comment_entries() {
     let group_a = test_type("GroupA", vec![test_variant("A1", "dup-key", &[])]);
-    let items = vec![&group_a];
+    let items = [&group_a].map(InventoryType::from);
 
     let mut existing = parse_resource_allowing_errors(
         "## GroupA\ndup-key = first\ndup-key = second\n-dup-term = one\n-dup-term = two\n",
@@ -641,7 +641,7 @@ fn smart_merge_handles_duplicates_empty_group_headers_and_comment_entries() {
         .body
         .push(ast::Entry::GroupComment(ast::Comment { content: vec![] }));
 
-    let merged = smart_merge(existing, &items, MergeBehavior::Append).expect("merge");
+    let merged = smart_merge(existing, &items.each_ref(), MergeBehavior::Append).expect("merge");
     let merged_text = formatting::sort_ftl_resource(&merged);
     assert_eq!(merged_text.matches("dup-key =").count(), 1);
     assert_eq!(merged_text.matches("-dup-term =").count(), 1);
@@ -660,12 +660,12 @@ fn smart_merge_appends_relocated_entries_for_group_switch_and_missing_group_head
     );
     let group_b = test_type("GroupB", vec![test_variant("B1", "group_b-B1", &[])]);
     let group_c = test_type("GroupC", vec![test_variant("C1", "group_c-C1", &[])]);
-    let items = vec![&group_x, &group_a, &group_b, &group_c];
+    let items = [&group_x, &group_a, &group_b, &group_c].map(InventoryType::from);
 
     let existing = parse_resource_allowing_errors(
         "## GroupX\ngroup_a-A1 = moved-to-a\ngroup_b-B1 = moved-to-b\n\n## GroupA\ngroup_a-A2 = keep-a2\n\n## GroupC\ngroup_c-C1 = keep-c1\n",
     );
-    let merged = smart_merge(existing, &items, MergeBehavior::Append).expect("merge");
+    let merged = smart_merge(existing, &items.each_ref(), MergeBehavior::Append).expect("merge");
     let merged_text = formatting::sort_ftl_resource(&merged);
 
     assert!(merged_text.contains("group_a-A1 = moved-to-a"));
@@ -722,6 +722,10 @@ fn plan_outputs_uses_canonical_resource_specs_for_paths() {
         test_type_with_domain("UiType", vec![test_variant("Ui", "ui_type-Ui", &[])], "ui");
     let items = vec![&base, &namespaced, &custom_domain];
 
+    let items = items
+        .into_iter()
+        .map(InventoryType::from)
+        .collect::<Vec<_>>();
     let outputs = crate::pipeline::plan_outputs("crate-name", &i18n_root, temp.path(), &items)
         .expect("planned outputs");
     let base_output = outputs

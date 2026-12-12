@@ -3,8 +3,8 @@ use crate::formatting;
 use crate::merge::MergeBehavior;
 use es_fluent_runner::FileTransaction;
 use es_fluent_shared::EsFluentResult;
+use es_fluent_shared::inventory::InventoryType;
 use es_fluent_shared::namespace::ResolvedNamespace;
-use es_fluent_shared::registry::FtlTypeInfo;
 use es_fluent_shared::resource::ResourceRoute;
 use fluent_syntax::{ast, serializer};
 use indexmap::IndexMap;
@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 pub(crate) struct PlannedOutput<'a> {
     pub(crate) route: ResourceRoute,
     pub(crate) file_path: PathBuf,
-    pub(crate) items: Vec<&'a FtlTypeInfo>,
+    pub(crate) items: Vec<&'a InventoryType>,
 }
 
 pub(crate) enum OutputOperation {
@@ -26,7 +26,7 @@ impl OutputOperation {
     fn render_resource(
         &self,
         existing_resource: ast::Resource<String>,
-        items: &[&FtlTypeInfo],
+        items: &[&InventoryType],
     ) -> EsFluentResult<ast::Resource<String>> {
         match self {
             Self::Generate(FluentParseMode::Aggressive) => {
@@ -49,19 +49,17 @@ impl OutputOperation {
     }
 }
 
-pub(crate) fn plan_outputs<'a, I: AsRef<FtlTypeInfo>>(
+pub(crate) fn plan_outputs<'a>(
     crate_name: &str,
     i18n_path: &Path,
     manifest_dir: &Path,
-    items: &'a [I],
+    items: &'a [InventoryType],
 ) -> EsFluentResult<Vec<PlannedOutput<'a>>> {
-    let items_ref: Vec<&'a FtlTypeInfo> = items.iter().map(|item| item.as_ref()).collect();
+    let items_ref: Vec<&'a InventoryType> = items.iter().collect();
     crate::model::validate_no_duplicate_ftl_keys_per_domain(crate_name, &items_ref)?;
 
-    let mut routed: IndexMap<
-        (Option<&'static str>, Option<ResolvedNamespace>),
-        Vec<&'a FtlTypeInfo>,
-    > = IndexMap::new();
+    let mut routed: IndexMap<(Option<&'a str>, Option<ResolvedNamespace>), Vec<&'a InventoryType>> =
+        IndexMap::new();
     for item in &items_ref {
         let namespace = item
             .try_resolved_namespace(manifest_dir)
@@ -73,12 +71,15 @@ pub(crate) fn plan_outputs<'a, I: AsRef<FtlTypeInfo>>(
                     ErrorKind::InvalidInput,
                     format!(
                         "Invalid namespace '{namespace}' for type '{}': {reason}",
-                        item.type_name()
+                        item.name
                     ),
                 )
             })?;
         routed
-            .entry((item.domain().map(|domain| domain.as_str()), namespace))
+            .entry((
+                item.domain.as_ref().map(|domain| domain.as_str()),
+                namespace,
+            ))
             .or_default()
             .push(item);
     }

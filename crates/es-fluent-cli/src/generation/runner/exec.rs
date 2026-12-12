@@ -1,7 +1,11 @@
+#[cfg(test)]
 use anyhow::{Context as _, Result, bail};
+#[cfg(test)]
 use es_fluent_shared::resource::INVENTORY_RUNNER_ENV;
+#[cfg(test)]
 use fs_err as fs;
 use std::env;
+#[cfg(test)]
 use std::path::{Path, PathBuf};
 use std::process::Command;
 #[cfg(test)]
@@ -23,7 +27,7 @@ const CARGO_ENCODED_RUSTFLAGS_ENV: &str = "CARGO_ENCODED_RUSTFLAGS";
 /// `RUSTFLAGS="-D warnings"`, `-A warnings` is appended to those flags. The
 /// environment already replaces configured rustflags in that case, so
 /// configured flags are unaffected.
-fn allow_compiler_warnings(cmd: &mut Command) {
+pub(super) fn allow_compiler_warnings(cmd: &mut Command) {
     cmd.env(CARGO_BUILD_WARNINGS_ENV, "allow");
     let encoded = env::var(CARGO_ENCODED_RUSTFLAGS_ENV).ok();
     let plain = env::var(RUSTFLAGS_ENV).ok();
@@ -67,10 +71,12 @@ fn denies_warnings<'a>(flags: impl Iterator<Item = &'a str>) -> bool {
     false
 }
 
+#[cfg(test)]
 pub(super) struct RunnerCrate<'a> {
     temp_dir: &'a Path,
 }
 
+#[cfg(test)]
 impl RunnerCrate<'_> {
     pub(super) fn new(temp_dir: &Path) -> RunnerCrate<'_> {
         RunnerCrate { temp_dir }

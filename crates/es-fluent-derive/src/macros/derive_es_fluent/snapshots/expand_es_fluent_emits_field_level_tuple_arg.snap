@@ -59,6 +59,6 @@ mod __es_fluent_inventory_LoginError {
         None,
     );
     ::es_fluent::__inventory::submit!(
-        ::es_fluent::registry::RegisteredFtlType(& TYPE_INFO)
+        ::es_fluent::registry::__register_ftl_v2(& TYPE_INFO)
     );
 }

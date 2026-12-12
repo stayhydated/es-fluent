@@ -50,7 +50,7 @@ static CLEAN_INFO: FtlTypeInfo = FtlTypeInfo::new(
     None,
 );
 es_fluent::__inventory::submit! {
-    es_fluent::registry::RegisteredFtlType(&CLEAN_INFO)
+    es_fluent::registry::__register_ftl_v2(&CLEAN_INFO)
 }
 
 fn with_env_var<T>(key: &str, value: Option<&str>, f: impl FnOnce() -> T) -> T {
@@ -315,12 +315,15 @@ fn validate_namespaces_allows_configured_namespaces_only() {
     write_basic_i18n_config(temp.path());
     let layout = ResolvedI18nLayout::from_manifest_dir(temp.path()).expect("layout");
 
-    super::inventory::validate_namespaces(&[&ALLOWED_INFO], temp.path(), Some(&layout))
+    super::inventory::validate_namespaces(&[(&ALLOWED_INFO).into()], temp.path(), Some(&layout))
         .expect("allowed namespace should pass");
 
-    let err =
-        super::inventory::validate_namespaces(&[&DISALLOWED_INFO], temp.path(), Some(&layout))
-            .expect_err("disallowed namespace should fail");
+    let err = super::inventory::validate_namespaces(
+        &[(&DISALLOWED_INFO).into()],
+        temp.path(),
+        Some(&layout),
+    )
+    .expect_err("disallowed namespace should fail");
     assert!(matches!(
         err,
         GeneratorError::InvalidNamespace {
@@ -335,8 +338,12 @@ fn validate_namespaces_allows_configured_namespaces_only() {
 fn validate_namespaces_rejects_malformed_namespace_paths() {
     let temp = tempfile::tempdir().expect("tempdir");
 
-    let err = super::inventory::validate_namespaces(&[&INVALID_NAMESPACE_INFO], temp.path(), None)
-        .expect_err("malformed namespace should fail");
+    let err = super::inventory::validate_namespaces(
+        &[(&INVALID_NAMESPACE_INFO).into()],
+        temp.path(),
+        None,
+    )
+    .expect_err("malformed namespace should fail");
 
     assert!(matches!(
         err,

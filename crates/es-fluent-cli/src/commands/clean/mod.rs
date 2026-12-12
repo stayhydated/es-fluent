@@ -24,7 +24,7 @@ pub struct CleanArgs {
     #[arg(long)]
     pub dry_run: bool,
 
-    /// Run the generated runner through Cargo, ignoring the staleness cache.
+    /// Refresh derive inventory through Cargo.
     #[arg(long)]
     pub force_run: bool,
 

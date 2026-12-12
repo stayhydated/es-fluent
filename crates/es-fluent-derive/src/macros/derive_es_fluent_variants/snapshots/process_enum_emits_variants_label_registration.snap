@@ -89,7 +89,7 @@ mod __es_fluent_inventory_StatusVariants {
         Some(::es_fluent::registry::__macro::namespace_literal("ui")),
     );
     ::es_fluent::__inventory::submit!(
-        ::es_fluent::registry::RegisteredFtlType(& TYPE_INFO)
+        ::es_fluent::registry::__register_ftl_v2(& TYPE_INFO)
     );
 }
 #[doc(hidden)]
@@ -115,7 +115,7 @@ mod __es_fluent_label_inventory_StatusVariants {
         Some(::es_fluent::registry::__macro::namespace_literal("ui")),
     );
     ::es_fluent::__inventory::submit!(
-        ::es_fluent::registry::RegisteredFtlType(& TYPE_INFO)
+        ::es_fluent::registry::__register_ftl_v2(& TYPE_INFO)
     );
 }
 impl ::es_fluent::FluentLabel for StatusVariants {

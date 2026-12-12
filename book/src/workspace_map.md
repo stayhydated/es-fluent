@@ -71,8 +71,8 @@ operation you need:
 | Generate, merge, clean, or format FTL outside the CLI | `es-fluent-generate` |
 | Consume typed metadata, names, locales, and asset paths without proc-macro code | `es-fluent-shared` |
 | Reuse derive parsing and validation in a proc-macro integration | `es-fluent-derive-core` |
-| Exchange requests, inventory, results, and filesystem plans with a compatible runner | `es-fluent-runner` |
-| Collect derive inventory and plan operations inside a compatible runner | `es-fluent-cli-helpers` |
+| Work with typed inventory, requests, results, and filesystem transactions | `es-fluent-runner` |
+| Plan Fluent changes and build expected-key data from derive inventory | `es-fluent-cli-helpers` |
 
 Use `ResolvedI18nLayout::from_manifest_dir` from `es-fluent-toml` when a tool
 needs a validated layout for one package. Its input is the package directory,

@@ -76,6 +76,12 @@ enum Commands {
 
 #[doc(hidden)]
 pub fn run_cli() -> MietteResult<()> {
+    if let Some(result) = generation::run_inventory_rustc_wrapper() {
+        match result {
+            Ok(code) => std::process::exit(code),
+            Err(error) => return Err(miette::miette!("{error:#}")),
+        }
+    }
     // Parse first to check for e2e flag before setting up miette/logging.
     let cli = Cli::parse_from(normalized_cli_args());
     let CargoCommand::EsFluent { command, e2e } = cli.command;

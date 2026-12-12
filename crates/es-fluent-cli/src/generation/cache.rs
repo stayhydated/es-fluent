@@ -6,12 +6,16 @@
 
 mod cargo;
 mod inputs;
+#[cfg(test)]
 mod metadata;
+#[cfg(test)]
 mod runner;
 
 pub(crate) use cargo::{cargo_inputs, configured_cargo_home};
 pub use inputs::{compute_crate_inputs_hash, compute_workspace_inputs_hash};
+#[cfg(test)]
 pub use metadata::{MetadataCache, WorkspaceMember};
+#[cfg(test)]
 pub use runner::RunnerCache;
 
 #[cfg(test)]

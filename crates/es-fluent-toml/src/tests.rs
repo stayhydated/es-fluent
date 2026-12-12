@@ -265,6 +265,32 @@ fn test_read_from_path_rejects_assets_dir_outside_crate() {
 }
 
 #[test]
+fn test_assets_dir_stays_in_its_own_package() {
+    let temp_dir = TempDir::new().expect("create outer package directory");
+    let root = temp_dir.path();
+    fs::create_dir(root.join("nested")).expect("create nested package directory");
+    for (manifest, name) in [("Cargo.toml", "outer"), ("nested/Cargo.toml", "nested")] {
+        fs::write(
+            root.join(manifest),
+            format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\n"),
+        )
+        .expect("write package manifest");
+    }
+
+    i18n_config("en", ".")
+        .assets_dir_from_base(Some(root))
+        .expect("allow assets at the owning package root");
+    let error = i18n_config("en", "nested/i18n")
+        .assets_dir_from_base(Some(root))
+        .expect_err("reject assets inside a nested package");
+    assert!(matches!(
+        error,
+        I18nConfigError::InvalidAssetsDir { path, reason }
+            if path == "nested/i18n" && reason.contains("nested Cargo package")
+    ));
+}
+
+#[test]
 fn test_assets_dir_from_base_rejects_programmatic_escape() {
     let temp_dir = TempDir::new().unwrap();
     let escaping = i18n_config("en", "../outside/i18n");

@@ -25,6 +25,8 @@ mod add_locale;
 mod check;
 #[path = "main_smoke/clean.rs"]
 mod clean;
+#[path = "main_smoke/direct_inventory.rs"]
+mod direct_inventory;
 #[path = "main_smoke/doctor/mod.rs"]
 mod doctor;
 #[path = "main_smoke/fmt.rs"]

@@ -1,8 +1,8 @@
 pub(crate) use crate::ftl::group_comment_name;
 use crate::model::OwnedTypeInfo;
 use es_fluent_shared::EsFluentResult;
+use es_fluent_shared::inventory::InventoryType;
 use es_fluent_shared::namer::FluentKey;
-use es_fluent_shared::registry::FtlTypeInfo;
 use fluent_syntax::ast;
 use indexmap::IndexMap;
 use std::collections::HashSet;
@@ -17,7 +17,7 @@ pub(crate) enum MergeBehavior {
 
 pub(crate) fn smart_merge(
     existing: ast::Resource<String>,
-    items: &[&FtlTypeInfo],
+    items: &[&InventoryType],
     behavior: MergeBehavior,
 ) -> EsFluentResult<ast::Resource<String>> {
     let mut pending_items = crate::model::merge_ftl_type_infos(items)?;
