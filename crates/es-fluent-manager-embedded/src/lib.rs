@@ -1,5 +1,9 @@
 #![doc = include_str!("../README.md")]
 
+mod ready;
+
+pub use ready::{EmbeddedModules, ReadyEmbeddedI18n};
+
 use es_fluent::{
     FluentArgs, FluentLocalizer, FluentLocalizerExt, FluentLocalizerLookup, FluentMessage,
     registry::StaticFluentMessageKey,
@@ -226,13 +230,14 @@ mod tests {
     use es_fluent_manager_core::{
         I18nModule, I18nModuleDescriptor, I18nModuleRegistration, Localizer, ModuleData,
     };
-    use std::cell::RefCell;
+    use std::cell::{Cell, RefCell};
     use std::sync::{Once, mpsc};
     use std::time::Duration;
     use unic_langid::langid;
 
     thread_local! {
         static AFTER_MANAGER_SELECTION: RefCell<Option<Box<dyn FnOnce()>>> = RefCell::new(None);
+        static FAIL_NEXT_LOCALIZER: Cell<bool> = const { Cell::new(false) };
     }
 
     pub(super) fn after_manager_selection() {
@@ -270,6 +275,9 @@ mod tests {
             &self,
             lang: &LanguageIdentifier,
         ) -> Result<Box<dyn Localizer>, LocalizationError> {
+            if FAIL_NEXT_LOCALIZER.replace(false) {
+                return Err(std::io::Error::other("temporary failure").into());
+            }
             if !TEST_SUPPORTED_LANGUAGES.contains(lang) {
                 return Err(LocalizationError::LanguageNotSupported(lang.clone()));
             }
@@ -418,6 +426,52 @@ mod tests {
             );
             assert_eq!(i18n.localize_message(&TestMessage), "Hello");
             assert_eq!(*i18n.active_selection.read().unwrap(), initial);
+        }
+    }
+
+    #[test]
+    fn repeated_selection_retries_the_same_language_after_a_runtime_error() {
+        force_inventory_link();
+        let modules = EmbeddedModules::try_discover().unwrap();
+        let original = modules.for_language(langid!("fr")).unwrap();
+
+        FAIL_NEXT_LOCALIZER.set(true);
+        std::assert_matches!(
+            modules.for_language(langid!("fr")).err(),
+            Some(LocalizationError::IoError(_))
+        );
+        let retry = modules.for_language(langid!("fr")).unwrap();
+        assert_eq!(original.localize_message(&TestMessage), "Bonjour");
+        assert_eq!(retry.localize_message(&TestMessage), "Bonjour");
+    }
+
+    #[test]
+    fn ready_handles_keep_their_language_across_shared_switches() {
+        force_inventory_link();
+        let modules = EmbeddedModules::try_discover().unwrap();
+        let english = modules.for_language(langid!("en-US")).unwrap();
+        let cloned = english.clone();
+        let shared = EmbeddedI18n::try_new_with_language(langid!("en-US")).unwrap();
+        assert_eq!(
+            english.localize_message(&TestMessage),
+            shared.localize_message(&TestMessage)
+        );
+
+        for _ in 0..2 {
+            std::assert_matches!(
+                modules.for_language(langid!("de")).err(),
+                Some(LocalizationError::LanguageNotSupported(lang)) if lang == langid!("de")
+            );
+            let french = modules.for_language_strict(langid!("fr")).unwrap();
+            shared.select_language(langid!("fr")).unwrap();
+            assert_eq!(french.localize_message(&TestMessage), "Bonjour");
+            assert_eq!(
+                french.try_localize_message(&TestMessage),
+                shared.try_localize_message(&TestMessage)
+            );
+            assert_eq!(french.localize(static_key("unknown"), None), None);
+            assert_eq!(english.localize_message(&TestMessage), "Hello");
+            assert_eq!(cloned.localize_message(&TestMessage), "Hello");
         }
     }
 

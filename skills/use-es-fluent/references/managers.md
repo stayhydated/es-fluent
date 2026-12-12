@@ -33,6 +33,12 @@ Use `try_new_with_language_strict(...)` or
 `select_language_strict(...)` only when every linked application
 module must serve the locale. Clones share language state.
 
+For a source checkout with independent request languages, discover once with
+`EmbeddedModules::try_discover()?` and call `modules.for_language(locale)?`
+or `modules.for_language_strict(locale)?` per request. Accept
+`&ReadyEmbeddedI18n` in render functions to require successful selection.
+These handles keep a fixed language. This API is unavailable in 0.21.
+
 ## Dioxus
 
 Enable exactly the runtime surfaces used by the application:
