@@ -13,6 +13,9 @@ fn binary_tree_links_to_definitions_and_unicode_variable_columns() {
             "greeting = Café { $name }\r\n",
             "-brand = Société { $owner }\r\n",
             "farewell = 再见 { $user }\r\n",
+            "welcome = $guest { \"$guest\" } Café { $guest } { $guest }\r\n",
+            "-item = $price\r\n",
+            "    .title = { NUMBER($price) }\r\n",
         ),
     )
     .unwrap();
@@ -30,7 +33,7 @@ fn binary_tree_links_to_definitions_and_unicode_variable_columns() {
         .stdout
         .clone();
     let text = String::from_utf8(output).unwrap();
-    for position in ["4:1", "4:19", "5:1", "5:20", "6:17"] {
+    for position in ["4:1", "4:19", "5:1", "5:20", "6:17", "7:38", "9:23"] {
         assert!(
             text.contains(&format!("test-app.ftl:{position}\x1b")),
             "missing link at {position} in {text:?}"

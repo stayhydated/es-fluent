@@ -1,6 +1,6 @@
 use super::{
     links::{RustLinkIndex, TreeLinkMode, file_url},
-    source_map::{EntryLocation, FtlSourceMap, SourcePosition},
+    source_map::{FtlSourceMap, SourcePosition},
     validation::{validate_tree_locale_dir, validate_tree_locale_setup},
 };
 
@@ -54,7 +54,7 @@ impl<'a> TreeRenderer<'a> {
             anyhow::anyhow!("failed to read FTL file '{relative_path}': {error}")
         })?;
         let resource =
-            crate::ftl::parse_ftl_file_content(abs_path, source.clone()).map_err(|error| {
+            crate::ftl::parse_borrowed_ftl_file_content(abs_path, &source).map_err(|error| {
                 anyhow::anyhow!("failed to parse FTL file '{relative_path}': {error}")
             })?;
         let source_map = self.terminal_links.then(|| FtlSourceMap::new(&source));
@@ -64,13 +64,13 @@ impl<'a> TreeRenderer<'a> {
             .iter()
             .filter_map(|entry| match entry {
                 ast::Entry::Message(msg) => Some(self.build_message_tree_with_source(
-                    &msg.id.name,
+                    msg.id.name,
                     msg,
                     Some(abs_path),
                     source_map.as_ref(),
                 )),
                 ast::Entry::Term(term) => Some(self.build_term_tree_with_source(
-                    &term.id.name,
+                    term.id.name,
                     term,
                     Some(abs_path),
                     source_map.as_ref(),
@@ -87,32 +87,30 @@ impl<'a> TreeRenderer<'a> {
 
     /// Build a tree for a message entry.
     #[cfg(test)]
-    pub(super) fn build_message_tree(&self, id: &str, msg: &ast::Message<String>) -> Tree {
+    pub(super) fn build_message_tree(&self, id: &str, msg: &ast::Message<&str>) -> Tree {
         self.build_message_tree_with_source(id, msg, None, None)
     }
 
     pub(super) fn build_message_tree_with_source(
         &self,
         id: &str,
-        msg: &ast::Message<String>,
+        msg: &ast::Message<&str>,
         abs_path: Option<&Path>,
         source_map: Option<&FtlSourceMap<'_>>,
     ) -> Tree {
-        let entry_location = source_map.and_then(|map| map.find_entry(id));
         let children = self.build_entry_children_with_source(
             Some(id),
             &msg.attributes,
             msg.value.as_ref(),
             abs_path,
             source_map,
-            entry_location,
         );
         let label = self.link_label(
             id.to_string(),
             self.entry_link_target(
                 id,
                 abs_path,
-                entry_location.map(|location| location.id_position),
+                source_map.and_then(|map| map.identifier_position(id)),
             ),
         );
 
@@ -125,33 +123,31 @@ impl<'a> TreeRenderer<'a> {
 
     /// Build a tree for a term entry.
     #[cfg(test)]
-    pub(super) fn build_term_tree(&self, id: &str, term: &ast::Term<String>) -> Tree {
+    pub(super) fn build_term_tree(&self, id: &str, term: &ast::Term<&str>) -> Tree {
         self.build_term_tree_with_source(id, term, None, None)
     }
 
     pub(super) fn build_term_tree_with_source(
         &self,
         id: &str,
-        term: &ast::Term<String>,
+        term: &ast::Term<&str>,
         abs_path: Option<&Path>,
         source_map: Option<&FtlSourceMap<'_>>,
     ) -> Tree {
         let term_key = format!("-{id}");
-        let entry_location = source_map.and_then(|map| map.find_entry(&term_key));
         let children = self.build_entry_children_with_source(
             Some(&term_key),
             &term.attributes,
             Some(&term.value),
             abs_path,
             source_map,
-            entry_location,
         );
         let label = self.link_label(
             term_key.as_str().dimmed().to_string(),
             self.entry_link_target(
                 &term_key,
                 abs_path,
-                entry_location.map(|location| location.id_position),
+                source_map.and_then(|map| map.prefixed_position(id)),
             ),
         );
 
@@ -166,29 +162,26 @@ impl<'a> TreeRenderer<'a> {
     #[cfg(test)]
     pub(super) fn build_entry_children(
         &self,
-        attributes: &[ast::Attribute<String>],
-        value: Option<&ast::Pattern<String>>,
+        attributes: &[ast::Attribute<&str>],
+        value: Option<&ast::Pattern<&str>>,
     ) -> Vec<Tree> {
-        self.build_entry_children_with_source(None, attributes, value, None, None, None)
+        self.build_entry_children_with_source(None, attributes, value, None, None)
     }
 
     pub(super) fn build_entry_children_with_source(
         &self,
         current_key: Option<&str>,
-        attributes: &[ast::Attribute<String>],
-        value: Option<&ast::Pattern<String>>,
+        attributes: &[ast::Attribute<&str>],
+        value: Option<&ast::Pattern<&str>>,
         abs_path: Option<&Path>,
         source_map: Option<&FtlSourceMap<'_>>,
-        entry_location: Option<EntryLocation>,
     ) -> Vec<Tree> {
         let mut children: Vec<Tree> = Vec::new();
 
         if self.show_attributes {
             for attr in attributes {
                 let attr_label = format!("@{}", attr.id.name);
-                let position = source_map.and_then(|map| {
-                    entry_location.and_then(|location| map.find_attribute(location, &attr.id.name))
-                });
+                let position = source_map.and_then(|map| map.prefixed_position(attr.id.name));
                 let attr_label = self.link_label(
                     attr_label.dimmed().to_string(),
                     self.ftl_link_target(abs_path, position),
@@ -204,7 +197,7 @@ impl<'a> TreeRenderer<'a> {
                 &[]
             };
             let mut variables: Vec<_> =
-                crate::ftl::extract_variables_from_value_and_attributes(value, variable_attributes)
+                crate::ftl::extract_variable_references(value, variable_attributes)
                     .into_iter()
                     .collect();
 
@@ -213,9 +206,7 @@ impl<'a> TreeRenderer<'a> {
                 let vars_str = variables
                     .iter()
                     .map(|v| {
-                        let position = source_map.and_then(|map| {
-                            entry_location.and_then(|location| map.find_variable(location, v))
-                        });
+                        let position = source_map.and_then(|map| map.prefixed_position(v));
                         self.link_label(
                             format!("${v}").magenta().to_string(),
                             self.variable_link_target(current_key, v, abs_path, position),

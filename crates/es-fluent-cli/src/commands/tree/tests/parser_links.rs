@@ -34,28 +34,45 @@ fn ftl_source_map_finds_entry_attribute_and_variable_positions() {
     let content = "greeting = Hello { $name }\n    .title = Title for { $name }\ncount = { $num ->\n    [one] One\n   *[other] { $num }\n}\n-term = Term { $value }\n";
     let source_map = FtlSourceMap::new(content);
 
-    let greeting = source_map.find_entry("greeting").unwrap();
-    assert_eq!(greeting.id_position, position(1, 1));
+    let resource = parse_ftl(content);
+    let greeting = get_message(&resource, "greeting").unwrap();
     assert_eq!(
-        source_map.find_attribute(greeting, "title"),
-        Some(position(2, 5))
+        source_map.identifier_position(greeting.id.name),
+        Some(position(1, 1))
     );
     assert_eq!(
-        source_map.find_variable(greeting, "name"),
+        source_map.prefixed_position(greeting.attributes[0].id.name),
+        Some(position(2, 5))
+    );
+    let variables =
+        crate::ftl::extract_variable_references(greeting.value.as_ref(), &greeting.attributes);
+    assert_eq!(
+        source_map.prefixed_position(variables.get("name").unwrap()),
         Some(position(1, 20))
     );
 
-    let count = source_map.find_entry("count").unwrap();
-    assert_eq!(count.id_position, position(3, 1));
+    let count = get_message(&resource, "count").unwrap();
+    let variables =
+        crate::ftl::extract_variable_references(count.value.as_ref(), &count.attributes);
     assert_eq!(
-        source_map.find_variable(count, "num"),
+        source_map.identifier_position(count.id.name),
+        Some(position(3, 1))
+    );
+    assert_eq!(
+        source_map.prefixed_position(variables.get("num").unwrap()),
         Some(position(3, 11))
     );
 
-    let term = source_map.find_entry("-term").unwrap();
-    assert_eq!(term.id_position, position(7, 1));
+    let ast::Entry::Term(term) = &resource.body[2] else {
+        panic!("expected a term")
+    };
+    let variables = crate::ftl::extract_variable_references(Some(&term.value), &term.attributes);
     assert_eq!(
-        source_map.find_variable(term, "value"),
+        source_map.prefixed_position(term.id.name),
+        Some(position(7, 1))
+    );
+    assert_eq!(
+        source_map.prefixed_position(variables.get("value").unwrap()),
         Some(position(7, 16))
     );
 }
@@ -66,12 +83,10 @@ fn test_extract_variables_simple() {
     let resource = parse_ftl(content);
     let msg = get_message(&resource, "hello").unwrap();
 
-    let mut variables: Vec<_> = crate::ftl::extract_variables_from_value_and_attributes(
-        msg.value.as_ref(),
-        &msg.attributes,
-    )
-    .into_iter()
-    .collect();
+    let mut variables: Vec<_> =
+        crate::ftl::extract_variable_references(msg.value.as_ref(), &msg.attributes)
+            .into_iter()
+            .collect();
     variables.sort();
 
     assert_eq!(variables, vec!["name"]);
@@ -83,12 +98,10 @@ fn test_extract_variables_multiple() {
     let resource = parse_ftl(content);
     let msg = get_message(&resource, "greeting").unwrap();
 
-    let mut variables: Vec<_> = crate::ftl::extract_variables_from_value_and_attributes(
-        msg.value.as_ref(),
-        &msg.attributes,
-    )
-    .into_iter()
-    .collect();
+    let mut variables: Vec<_> =
+        crate::ftl::extract_variable_references(msg.value.as_ref(), &msg.attributes)
+            .into_iter()
+            .collect();
     variables.sort();
 
     assert_eq!(variables, vec!["count", "name"]);
@@ -100,12 +113,10 @@ fn test_extract_variables_select() {
     let resource = parse_ftl(content);
     let msg = get_message(&resource, "count").unwrap();
 
-    let mut variables: Vec<_> = crate::ftl::extract_variables_from_value_and_attributes(
-        msg.value.as_ref(),
-        &msg.attributes,
-    )
-    .into_iter()
-    .collect();
+    let mut variables: Vec<_> =
+        crate::ftl::extract_variable_references(msg.value.as_ref(), &msg.attributes)
+            .into_iter()
+            .collect();
     variables.sort();
 
     assert_eq!(variables, vec!["num"]);
@@ -117,12 +128,10 @@ fn test_extract_variables_nested() {
     let resource = parse_ftl(content);
     let msg = get_message(&resource, "message").unwrap();
 
-    let mut variables: Vec<_> = crate::ftl::extract_variables_from_value_and_attributes(
-        msg.value.as_ref(),
-        &msg.attributes,
-    )
-    .into_iter()
-    .collect();
+    let mut variables: Vec<_> =
+        crate::ftl::extract_variable_references(msg.value.as_ref(), &msg.attributes)
+            .into_iter()
+            .collect();
     variables.sort();
 
     assert_eq!(variables, vec!["date", "user"]);
@@ -342,7 +351,7 @@ fn test_build_term_tree_and_print_crate_tree() {
             _ => None,
         })
         .expect("term exists");
-    let tree = renderer(false, false).build_term_tree(&term.id.name, term);
+    let tree = renderer(false, false).build_term_tree(term.id.name, term);
     match tree {
         Tree::Leaf(lines) => assert!(lines[0].contains("-term")),
         _ => panic!("expected leaf term tree"),

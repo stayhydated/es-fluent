@@ -2,10 +2,11 @@ use fluent_syntax::{ast, parser};
 use std::borrow::Cow;
 use std::collections::HashSet;
 use std::fs;
+use std::hash::Hash;
 use std::io::{Error, ErrorKind};
 use std::path::Path;
 
-fn empty_resource() -> ast::Resource<String> {
+fn empty_resource<S>() -> ast::Resource<S> {
     ast::Resource { body: Vec::new() }
 }
 
@@ -35,7 +36,13 @@ pub fn parse_ftl_content(
     ast::Resource<String>,
     Vec<fluent_syntax::parser::ParserError>,
 ) {
-    if content.trim().is_empty() {
+    parse_content(content)
+}
+
+fn parse_content<'a, S: parser::Slice<'a>>(
+    content: S,
+) -> (ast::Resource<S>, Vec<parser::ParserError>) {
+    if content.as_ref().trim().is_empty() {
         return (empty_resource(), Vec::new());
     }
 
@@ -85,11 +92,20 @@ pub fn parse_ftl_file_content(
     reject_parse_errors(ftl_path, resource, errors)
 }
 
-fn reject_parse_errors(
+/// Parse an already-read file while keeping identifier slices in the source.
+pub fn parse_borrowed_ftl_file_content<'a>(
     ftl_path: &Path,
-    resource: ast::Resource<String>,
+    content: &'a str,
+) -> std::io::Result<ast::Resource<&'a str>> {
+    let (resource, errors) = parse_content(content);
+    reject_parse_errors(ftl_path, resource, errors)
+}
+
+fn reject_parse_errors<S>(
+    ftl_path: &Path,
+    resource: ast::Resource<S>,
     errors: Vec<fluent_syntax::parser::ParserError>,
-) -> std::io::Result<ast::Resource<String>> {
+) -> std::io::Result<ast::Resource<S>> {
     if errors.is_empty() {
         Ok(resource)
     } else {
@@ -126,12 +142,20 @@ pub fn extract_variables_from_value_and_attributes(
     value: Option<&ast::Pattern<String>>,
     attributes: &[ast::Attribute<String>],
 ) -> HashSet<String> {
+    extract_variable_references(value, attributes)
+}
+
+/// Collect the first occurrence of each variable, preserving borrowed source slices.
+pub fn extract_variable_references<S: Clone + Eq + Hash>(
+    value: Option<&ast::Pattern<S>>,
+    attributes: &[ast::Attribute<S>],
+) -> HashSet<S> {
     let mut variables = HashSet::new();
     if let Some(pattern) = value {
-        extract_variables_from_pattern(pattern, &mut variables);
+        collect_pattern_variables(pattern, &mut variables);
     }
     for attr in attributes {
-        extract_variables_from_pattern(&attr.value, &mut variables);
+        collect_pattern_variables(&attr.value, &mut variables);
     }
     variables
 }
@@ -141,6 +165,13 @@ pub fn extract_variables_from_pattern(
     pattern: &ast::Pattern<String>,
     variables: &mut HashSet<String>,
 ) {
+    collect_pattern_variables(pattern, variables);
+}
+
+fn collect_pattern_variables<S: Clone + Eq + Hash>(
+    pattern: &ast::Pattern<S>,
+    variables: &mut HashSet<S>,
+) {
     for element in &pattern.elements {
         if let ast::PatternElement::Placeable { expression } = element {
             extract_variables_from_expression(expression, variables);
@@ -148,9 +179,9 @@ pub fn extract_variables_from_pattern(
     }
 }
 
-fn extract_variables_from_expression(
-    expression: &ast::Expression<String>,
-    variables: &mut HashSet<String>,
+fn extract_variables_from_expression<S: Clone + Eq + Hash>(
+    expression: &ast::Expression<S>,
+    variables: &mut HashSet<S>,
 ) {
     match expression {
         ast::Expression::Inline(inline) => {
@@ -159,15 +190,15 @@ fn extract_variables_from_expression(
         ast::Expression::Select { selector, variants } => {
             extract_variables_from_inline(selector, variables);
             for variant in variants {
-                extract_variables_from_pattern(&variant.value, variables);
+                collect_pattern_variables(&variant.value, variables);
             }
         },
     }
 }
 
-fn extract_variables_from_inline(
-    inline: &ast::InlineExpression<String>,
-    variables: &mut HashSet<String>,
+fn extract_variables_from_inline<S: Clone + Eq + Hash>(
+    inline: &ast::InlineExpression<S>,
+    variables: &mut HashSet<S>,
 ) {
     match inline {
         ast::InlineExpression::VariableReference { id } => {
