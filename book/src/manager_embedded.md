@@ -9,8 +9,8 @@ handle.
 
 ~~~toml
 [dependencies]
-es-fluent = "0.21"
-es-fluent-manager-embedded = "0.21"
+es-fluent = "0.23"
+es-fluent-manager-embedded = "0.23"
 unic-langid = "0.9"
 ~~~
 
@@ -87,9 +87,8 @@ Locale file and `i18n.toml` changes rebuild the registering package.
 
 ## Render independent requests
 
-The source checkout also provides `EmbeddedModules` and `ReadyEmbeddedI18n`.
-These types are unavailable in the 0.21 dependencies above. Use this path
-when a function should only run after language selection. With the
+Use `EmbeddedModules` and `ReadyEmbeddedI18n` in 0.23 when a function
+should only run after language selection. With the
 `Greeting` type from the earlier example, a request handler can pass a
 fixed-language renderer to the view.
 
