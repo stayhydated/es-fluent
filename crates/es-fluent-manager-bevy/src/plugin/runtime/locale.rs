@@ -6,7 +6,6 @@ use crate::{
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use es_fluent_manager_core::FallbackChainAvailability;
-use std::collections::HashSet;
 use unic_langid::LanguageIdentifier;
 
 pub(super) fn apply_selected_language(
@@ -62,21 +61,12 @@ fn resolve_requested_language(
     i18n_assets: &I18nAssets,
     bundle_build_failures: &BundleBuildFailures,
 ) -> RequestedLanguageResolution {
-    let ready_languages = i18n_bundle.languages().cloned().collect::<HashSet<_>>();
-    let blocked_languages = bundle_build_failures
-        .0
-        .keys()
-        .filter(|language| !ready_languages.contains(*language))
-        .cloned()
-        .collect::<HashSet<_>>();
-    let available_languages = i18n_assets
-        .available_languages()
-        .into_iter()
-        .filter(|language| !blocked_languages.contains(language))
-        .collect::<HashSet<_>>();
-    let ready_candidates = ready_languages.iter().cloned().collect::<Vec<_>>();
-    let available_candidates = available_languages.iter().cloned().collect::<Vec<_>>();
-    let blocked_candidates = blocked_languages.iter().cloned().collect::<Vec<_>>();
+    let ready_candidates = i18n_bundle.languages().cloned().collect::<Vec<_>>();
+    let blocked_candidates = bundle_build_failures.0.keys().cloned().collect::<Vec<_>>();
+    let mut available_candidates = i18n_assets.available_languages();
+    // Failed builds cannot be pending. The resolver checks ready bundles first,
+    // so a failed rebuild never masks a locale's last good cache.
+    available_candidates.retain(|language| !bundle_build_failures.0.contains_key(language));
 
     match es_fluent_manager_core::resolve_fallback_chain_availability(
         requested_language,
@@ -358,6 +348,46 @@ mod tests {
             },
             _ => panic!("expected the last ready cache to remain selectable"),
         }
+    }
+
+    #[test]
+    fn resolve_requested_language_preserves_chain_order_across_overlapping_states() {
+        let requested = langid!("hi-Latn-IN");
+        let mut assets = I18nAssets::new();
+        for language in [langid!("en"), langid!("en-001"), requested.clone()] {
+            assets.add_asset(language, "app".to_owned(), Handle::default());
+        }
+        let mut failures = BundleBuildFailures::default();
+        failures
+            .0
+            .insert(requested.clone(), vec!["failed rebuild".to_owned()]);
+        let mut ready = I18nReadyLocales::default();
+
+        // The failed exact locale is registered, but the nearer available parent wins.
+        let RequestedLanguageResolution::Pending(selection) =
+            resolve_requested_language(&requested, &ready, &assets, &failures)
+        else {
+            panic!("expected an available parent");
+        };
+        assert_eq!(selection.resolved, langid!("en-001"));
+
+        // A ready parent outranks a nearer pending locale.
+        insert_ready_bundle(&mut ready, langid!("en"));
+        let RequestedLanguageResolution::Ready(selection) =
+            resolve_requested_language(&requested, &ready, &assets, &failures)
+        else {
+            panic!("expected a ready parent");
+        };
+        assert_eq!(selection.resolved, langid!("en"));
+
+        // A failed rebuild must not hide the exact locale's last good bundle.
+        insert_ready_bundle(&mut ready, requested.clone());
+        let RequestedLanguageResolution::Ready(selection) =
+            resolve_requested_language(&requested, &ready, &assets, &failures)
+        else {
+            panic!("expected the cached exact locale");
+        };
+        assert_eq!(selection.resolved, requested);
     }
 
     #[test]
