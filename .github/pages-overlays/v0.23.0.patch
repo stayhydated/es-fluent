@@ -1,5 +1,5 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index d2081d1..49127cb 100644
+index d2081d1..873a787 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -718,7 +718,7 @@ version = "0.23.0"
@@ -600,7 +600,7 @@ index d2081d1..49127cb 100644
 -version = "0.2.1"
 -source = "git+https://github.com/stayhydated/shared?rev=dff72ff515a396952ecca2375547f759a0e97b2c#dff72ff515a396952ecca2375547f759a0e97b2c"
 +version = "0.3.0"
-+source = "git+https://github.com/stayhydated/shared?rev=8cd11f264f0b8058953f0c3331188eb59ea6cdcd#8cd11f264f0b8058953f0c3331188eb59ea6cdcd"
++source = "git+https://github.com/stayhydated/shared?rev=6dcae555a82c218bd82301947c76f3584eb4471f#6dcae555a82c218bd82301947c76f3584eb4471f"
  dependencies = [
   "bon",
   "dioxus",
@@ -619,7 +619,7 @@ index d2081d1..49127cb 100644
 -version = "0.2.1"
 -source = "git+https://github.com/stayhydated/shared?rev=dff72ff515a396952ecca2375547f759a0e97b2c#dff72ff515a396952ecca2375547f759a0e97b2c"
 +version = "0.3.0"
-+source = "git+https://github.com/stayhydated/shared?rev=8cd11f264f0b8058953f0c3331188eb59ea6cdcd#8cd11f264f0b8058953f0c3331188eb59ea6cdcd"
++source = "git+https://github.com/stayhydated/shared?rev=6dcae555a82c218bd82301947c76f3584eb4471f#6dcae555a82c218bd82301947c76f3584eb4471f"
  dependencies = [
   "bytemuck",
   "derive_more",
@@ -636,7 +636,7 @@ index d2081d1..49127cb 100644
 -version = "0.2.1"
 -source = "git+https://github.com/stayhydated/shared?rev=dff72ff515a396952ecca2375547f759a0e97b2c#dff72ff515a396952ecca2375547f759a0e97b2c"
 +version = "0.3.0"
-+source = "git+https://github.com/stayhydated/shared?rev=8cd11f264f0b8058953f0c3331188eb59ea6cdcd#8cd11f264f0b8058953f0c3331188eb59ea6cdcd"
++source = "git+https://github.com/stayhydated/shared?rev=6dcae555a82c218bd82301947c76f3584eb4471f#6dcae555a82c218bd82301947c76f3584eb4471f"
 +dependencies = [
 + "dioxus",
 + "stayhydated-site-data",
@@ -645,7 +645,7 @@ index d2081d1..49127cb 100644
 +[[package]]
 +name = "stayhydated-site-data"
 +version = "0.3.0"
-+source = "git+https://github.com/stayhydated/shared?rev=8cd11f264f0b8058953f0c3331188eb59ea6cdcd#8cd11f264f0b8058953f0c3331188eb59ea6cdcd"
++source = "git+https://github.com/stayhydated/shared?rev=6dcae555a82c218bd82301947c76f3584eb4471f#6dcae555a82c218bd82301947c76f3584eb4471f"
  dependencies = [
   "derive_more",
   "dioxus",
@@ -656,7 +656,7 @@ index d2081d1..49127cb 100644
 -version = "0.2.1"
 -source = "git+https://github.com/stayhydated/shared?rev=dff72ff515a396952ecca2375547f759a0e97b2c#dff72ff515a396952ecca2375547f759a0e97b2c"
 +version = "0.3.0"
-+source = "git+https://github.com/stayhydated/shared?rev=8cd11f264f0b8058953f0c3331188eb59ea6cdcd#8cd11f264f0b8058953f0c3331188eb59ea6cdcd"
++source = "git+https://github.com/stayhydated/shared?rev=6dcae555a82c218bd82301947c76f3584eb4471f#6dcae555a82c218bd82301947c76f3584eb4471f"
  dependencies = [
   "anyhow",
   "bon",
@@ -984,7 +984,7 @@ index d2081d1..49127cb 100644
  name = "wgsl-parse"
  version = "0.6.0"
 diff --git a/Cargo.toml b/Cargo.toml
-index 844b2c5..fd7c849 100644
+index 844b2c5..563cd36 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -105,9 +105,9 @@ serde = "1.0.230"
@@ -994,9 +994,9 @@ index 844b2c5..fd7c849 100644
 -stayhydated-dioxus = { git = "https://github.com/stayhydated/shared", rev = "dff72ff515a396952ecca2375547f759a0e97b2c" }
 -stayhydated-site = { git = "https://github.com/stayhydated/shared", rev = "dff72ff515a396952ecca2375547f759a0e97b2c" }
 -stayhydated-xtask = { git = "https://github.com/stayhydated/shared", rev = "dff72ff515a396952ecca2375547f759a0e97b2c" }
-+stayhydated-dioxus = { git = "https://github.com/stayhydated/shared", rev = "8cd11f264f0b8058953f0c3331188eb59ea6cdcd" }
-+stayhydated-site = { git = "https://github.com/stayhydated/shared", rev = "8cd11f264f0b8058953f0c3331188eb59ea6cdcd" }
-+stayhydated-xtask = { git = "https://github.com/stayhydated/shared", rev = "8cd11f264f0b8058953f0c3331188eb59ea6cdcd" }
++stayhydated-dioxus = { git = "https://github.com/stayhydated/shared", rev = "6dcae555a82c218bd82301947c76f3584eb4471f" }
++stayhydated-site = { git = "https://github.com/stayhydated/shared", rev = "6dcae555a82c218bd82301947c76f3584eb4471f" }
++stayhydated-xtask = { git = "https://github.com/stayhydated/shared", rev = "6dcae555a82c218bd82301947c76f3584eb4471f" }
  strum = "0.28.0"
  syn = "3.0.10"
  temp-env = "0.3.6"
