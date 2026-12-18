@@ -1,0 +1,1227 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index d2081d1..49127cb 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -718,7 +718,7 @@ version = "0.23.0"
+ dependencies = [
+  "bevy",
+  "es-fluent",
+- "es-fluent-build",
++ "es-fluent-build 0.23.0",
+  "es-fluent-manager-bevy",
+  "example-shared-lib",
+ ]
+@@ -931,7 +931,7 @@ dependencies = [
+  "serde",
+  "smallvec",
+  "thiserror 2.0.21",
+- "wgpu-types",
++ "wgpu-types 30.0.2",
+ ]
+
+ [[package]]
+@@ -964,7 +964,7 @@ dependencies = [
+  "encase",
+  "serde",
+  "thiserror 2.0.21",
+- "wgpu-types",
++ "wgpu-types 30.0.2",
+ ]
+
+ [[package]]
+@@ -1310,7 +1310,7 @@ dependencies = [
+  "serde",
+  "thiserror 2.0.21",
+  "tracing",
+- "wgpu-types",
++ "wgpu-types 30.0.2",
+ ]
+
+ [[package]]
+@@ -1433,7 +1433,7 @@ dependencies = [
+  "half",
+  "smallvec",
+  "tracing",
+- "wgpu-types",
++ "wgpu-types 30.0.2",
+ ]
+
+ [[package]]
+@@ -1486,7 +1486,7 @@ dependencies = [
+  "thiserror 2.0.21",
+  "tracing",
+  "variadics_please",
+- "wgpu-types",
++ "wgpu-types 30.0.2",
+ ]
+
+ [[package]]
+@@ -1543,7 +1543,7 @@ dependencies = [
+  "hexasphere",
+  "thiserror 2.0.21",
+  "tracing",
+- "wgpu-types",
++ "wgpu-types 30.0.2",
+ ]
+
+ [[package]]
+@@ -1593,7 +1593,7 @@ dependencies = [
+  "static_assertions",
+  "thiserror 2.0.21",
+  "tracing",
+- "wgpu-types",
++ "wgpu-types 30.0.2",
+ ]
+
+ [[package]]
+@@ -1703,7 +1703,7 @@ dependencies = [
+  "thiserror 2.0.21",
+  "uuid",
+  "variadics_please",
+- "wgpu-types",
++ "wgpu-types 30.0.2",
+ ]
+
+ [[package]]
+@@ -1774,8 +1774,8 @@ dependencies = [
+  "wasm-bindgen",
+  "weak-table",
+  "web-sys",
+- "wgpu",
+- "wgpu-types",
++ "wgpu 30.0.2",
++ "wgpu-types 30.0.2",
+ ]
+
+ [[package]]
+@@ -1839,7 +1839,7 @@ dependencies = [
+  "thiserror 2.0.21",
+  "tracing",
+  "wesl",
+- "wgpu-types",
++ "wgpu-types 30.0.2",
+ ]
+
+ [[package]]
+@@ -1881,7 +1881,7 @@ dependencies = [
+  "bevy_window",
+  "radsort",
+  "tracing",
+- "wgpu-types",
++ "wgpu-types 30.0.2",
+ ]
+
+ [[package]]
+@@ -1993,7 +1993,7 @@ dependencies = [
+  "sys-locale",
+  "thiserror 2.0.21",
+  "tracing",
+- "wgpu-types",
++ "wgpu-types 30.0.2",
+ ]
+
+ [[package]]
+@@ -2190,7 +2190,7 @@ dependencies = [
+  "tracing",
+  "wasm-bindgen",
+  "web-sys",
+- "wgpu-types",
++ "wgpu-types 30.0.2",
+  "winit",
+ ]
+
+@@ -2234,6 +2234,15 @@ dependencies = [
+  "bit-vec 0.9.1",
+ ]
+
++[[package]]
++name = "bit-set"
++version = "0.11.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "56d87354e4229f54a44f7bf2435906a4656dba36026ab6eaca629a2c436a691c"
++dependencies = [
++ "bit-vec 0.10.2",
++]
++
+ [[package]]
+ name = "bit-vec"
+ version = "0.6.3"
+@@ -2246,6 +2255,12 @@ version = "0.9.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "b71798fca2c1fe1086445a7258a4bc81e6e49dcd24c8d0dd9a1e57395b603f51"
+
++[[package]]
++name = "bit-vec"
++version = "0.10.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "72503af1e72be411d74ca45cd6b309878fcb35354e252fc2a3a8bda3a97082a0"
++
+ [[package]]
+ name = "bitflags"
+ version = "1.3.2"
+@@ -3453,7 +3468,7 @@ dependencies = [
+ [[package]]
+ name = "dioxus-attributes"
+ version = "0.1.0"
+-source = "git+https://github.com/DioxusLabs/components#2551f9c4b4dfc305a75e03ac59a647b087899397"
++source = "git+https://github.com/DioxusLabs/components?branch=v0.7#8db95e8d6e024f3181547100ba74724db0793780"
+ dependencies = [
+  "dioxus-rsx",
+  "proc-macro2",
+@@ -3776,7 +3791,7 @@ dependencies = [
+ [[package]]
+ name = "dioxus-primitives"
+ version = "0.0.1"
+-source = "git+https://github.com/DioxusLabs/components#2551f9c4b4dfc305a75e03ac59a647b087899397"
++source = "git+https://github.com/DioxusLabs/components?branch=v0.7#8db95e8d6e024f3181547100ba74724db0793780"
+ dependencies = [
+  "dioxus",
+  "dioxus-attributes",
+@@ -4134,7 +4149,7 @@ version = "0.23.0"
+ dependencies = [
+  "es-fluent-derive",
+  "es-fluent-manager-core",
+- "es-fluent-shared",
++ "es-fluent-shared 0.23.0",
+  "fluent-bundle",
+  "icu_calendar",
+  "icu_datetime",
+@@ -4157,8 +4172,8 @@ name = "es-fluent-build"
+ version = "0.23.0"
+ dependencies = [
+  "blake3",
+- "es-fluent-shared",
+- "es-fluent-toml",
++ "es-fluent-shared 0.23.0",
++ "es-fluent-toml 0.23.0",
+  "path-slash",
+  "serde",
+  "serde_json",
+@@ -4167,6 +4182,19 @@ dependencies = [
+  "tempfile",
+ ]
+
++[[package]]
++name = "es-fluent-build"
++version = "0.23.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6256bbf8cafe75920b97466dad89b5aa4183bc29b0445f71a26446d0cba10550"
++dependencies = [
++ "blake3",
++ "es-fluent-shared 0.23.0 (registry+https://github.com/rust-lang/crates.io-index)",
++ "es-fluent-toml 0.23.0 (registry+https://github.com/rust-lang/crates.io-index)",
++ "serde",
++ "serde_json",
++]
++
+ [[package]]
+ name = "es-fluent-cli"
+ version = "0.23.0"
+@@ -4185,12 +4213,12 @@ dependencies = [
+  "colored",
+  "crossbeam-channel",
+  "crossterm",
+- "es-fluent-build",
++ "es-fluent-build 0.23.0",
+  "es-fluent-cli-helpers",
+  "es-fluent-generate",
+  "es-fluent-runner",
+- "es-fluent-shared",
+- "es-fluent-toml",
++ "es-fluent-shared 0.23.0",
++ "es-fluent-toml 0.23.0",
+  "fluent-syntax",
+  "fs-err",
+  "indexmap",
+@@ -4230,8 +4258,8 @@ dependencies = [
+  "es-fluent",
+  "es-fluent-generate",
+  "es-fluent-runner",
+- "es-fluent-shared",
+- "es-fluent-toml",
++ "es-fluent-shared 0.23.0",
++ "es-fluent-toml 0.23.0",
+  "fs-err",
+  "predicates",
+  "serde_json",
+@@ -4248,8 +4276,8 @@ name = "es-fluent-derive"
+ version = "0.23.0"
+ dependencies = [
+  "darling 0.24.1",
+- "es-fluent-derive-core",
+- "es-fluent-shared",
++ "es-fluent-derive-core 0.23.0",
++ "es-fluent-shared 0.23.0",
+  "fs-err",
+  "insta",
+  "path-slash",
+@@ -4270,9 +4298,9 @@ version = "0.23.0"
+ dependencies = [
+  "bon",
+  "darling 0.24.1",
+- "es-fluent-build",
+- "es-fluent-shared",
+- "es-fluent-toml",
++ "es-fluent-build 0.23.0",
++ "es-fluent-shared 0.23.0",
++ "es-fluent-toml 0.23.0",
+  "getset",
+  "heck",
+  "insta",
+@@ -4288,6 +4316,28 @@ dependencies = [
+  "toml",
+ ]
+
++[[package]]
++name = "es-fluent-derive-core"
++version = "0.23.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "5fbf29e25217775f6a12a574a03bbe98c20c73a98638c4eff5f1d4cd7e4d1f1b"
++dependencies = [
++ "bon",
++ "darling 0.24.1",
++ "es-fluent-build 0.23.0 (registry+https://github.com/rust-lang/crates.io-index)",
++ "es-fluent-shared 0.23.0 (registry+https://github.com/rust-lang/crates.io-index)",
++ "es-fluent-toml 0.23.0 (registry+https://github.com/rust-lang/crates.io-index)",
++ "getset",
++ "heck",
++ "proc-macro-crate",
++ "proc-macro2",
++ "quote",
++ "strum",
++ "syn 3.0.10",
++ "thiserror 2.0.21",
++ "toml",
++]
++
+ [[package]]
+ name = "es-fluent-generate"
+ version = "0.23.0"
+@@ -4296,8 +4346,8 @@ dependencies = [
+  "criterion",
+  "es-fluent",
+  "es-fluent-runner",
+- "es-fluent-shared",
+- "es-fluent-toml",
++ "es-fluent-shared 0.23.0",
++ "es-fluent-toml 0.23.0",
+  "fluent-syntax",
+  "fs-err",
+  "heck",
+@@ -4330,7 +4380,7 @@ dependencies = [
+ name = "es-fluent-manager-core"
+ version = "0.23.0"
+ dependencies = [
+- "es-fluent-shared",
++ "es-fluent-shared 0.23.0",
+  "fluent-bundle",
+  "icu_locale",
+  "intl-memoizer",
+@@ -4385,10 +4435,10 @@ dependencies = [
+ name = "es-fluent-manager-macros"
+ version = "0.23.0"
+ dependencies = [
+- "es-fluent-build",
+- "es-fluent-derive-core",
+- "es-fluent-shared",
+- "es-fluent-toml",
++ "es-fluent-build 0.23.0",
++ "es-fluent-derive-core 0.23.0",
++ "es-fluent-shared 0.23.0",
++ "es-fluent-toml 0.23.0",
+  "heck",
+  "insta",
+  "path-slash",
+@@ -4407,7 +4457,7 @@ name = "es-fluent-runner"
+ version = "0.23.0"
+ dependencies = [
+  "derive_more",
+- "es-fluent-shared",
++ "es-fluent-shared 0.23.0",
+  "fs-err",
+  "serde",
+  "serde_json",
+@@ -4438,12 +4488,36 @@ dependencies = [
+  "unic-langid",
+ ]
+
++[[package]]
++name = "es-fluent-shared"
++version = "0.23.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "cfd8766bf5591af70a1ff8787930169e2c72ebf3680cbdaa607525794701a6e3"
++dependencies = [
++ "anyhow",
++ "camino",
++ "clap",
++ "darling 0.24.1",
++ "derive_more",
++ "fluent-syntax",
++ "heck",
++ "icu_locale",
++ "proc-macro2",
++ "quote",
++ "serde",
++ "strum",
++ "syn 3.0.10",
++ "thiserror 2.0.21",
++ "toml",
++ "unic-langid",
++]
++
+ [[package]]
+ name = "es-fluent-toml"
+ version = "0.23.0"
+ dependencies = [
+  "bon",
+- "es-fluent-shared",
++ "es-fluent-shared 0.23.0",
+  "fs-err",
+  "path-slash",
+  "rstest",
+@@ -4456,6 +4530,22 @@ dependencies = [
+  "unic-langid",
+ ]
+
++[[package]]
++name = "es-fluent-toml"
++version = "0.23.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ba6b4d034c3a0af5620fb478c401d23e00d3af9ff5ff9a49090b624c44d0e18c"
++dependencies = [
++ "bon",
++ "es-fluent-shared 0.23.0 (registry+https://github.com/rust-lang/crates.io-index)",
++ "fs-err",
++ "path-slash",
++ "serde",
++ "thiserror 2.0.21",
++ "toml",
++ "unic-langid",
++]
++
+ [[package]]
+ name = "euclid"
+ version = "0.22.14"
+@@ -4491,7 +4581,7 @@ version = "0.23.0"
+ dependencies = [
+  "bevy",
+  "es-fluent",
+- "es-fluent-build",
++ "es-fluent-build 0.23.0",
+  "es-fluent-manager-bevy",
+  "es-fluent-manager-embedded",
+  "icu_locale",
+@@ -5071,6 +5161,18 @@ dependencies = [
+  "web-sys",
+ ]
+
++[[package]]
++name = "glow"
++version = "0.18.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "263218b0ba2b0715c3370fb04674f5f8aa331594b521c94ff0a8e4a8472d1386"
++dependencies = [
++ "js-sys",
++ "slotmap",
++ "wasm-bindgen",
++ "web-sys",
++]
++
+ [[package]]
+ name = "glutin_wgl_sys"
+ version = "0.6.1"
+@@ -5555,12 +5657,16 @@ version = "2.4.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "fe8fa57bcddc15cb921582ee5259c5b77da39f946f188ca5213fad24d9241236"
+ dependencies = [
++ "displaydoc",
++ "either",
+  "icu_collections",
+  "icu_locale_core",
+  "icu_locale_data",
+  "icu_locale_fallback",
++ "icu_pattern",
+  "icu_provider",
+  "tinystr",
++ "writeable",
+  "zerovec",
+ ]
+
+@@ -5935,6 +6041,40 @@ version = "1.70.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
+
++[[package]]
++name = "iso-types"
++version = "0.3.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2ea5a856ff063f4cabd910d0d50c6df0da8d960974195f3f45f1b8487c077343"
++dependencies = [
++ "icu_calendar",
++ "icu_locale",
++ "icu_provider",
++ "iso-types-macros",
++ "strum",
++ "unic-langid",
++ "writeable",
++]
++
++[[package]]
++name = "iso-types-macros"
++version = "0.3.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3bfe390273fefb3b17a1f18313ba5fd886f2104b3605d76f42883dc053602712"
++dependencies = [
++ "es-fluent-derive-core 0.23.0 (registry+https://github.com/rust-lang/crates.io-index)",
++ "es-fluent-shared 0.23.0 (registry+https://github.com/rust-lang/crates.io-index)",
++ "heck",
++ "icu_locale",
++ "proc-macro-crate",
++ "proc-macro2",
++ "quote",
++ "serde_json",
++ "syn 3.0.10",
++ "unic-langid",
++ "writeable",
++]
++
+ [[package]]
+ name = "itertools"
+ version = "0.13.0"
+@@ -6476,6 +6616,22 @@ dependencies = [
+  "syn 2.0.119",
+ ]
+
++[[package]]
++name = "macro_rules_attribute"
++version = "0.2.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b3ae8f6d608c795738406608304d30a2dfbdc8e58e44f7ba43236da5208ded3c"
++dependencies = [
++ "macro_rules_attribute-proc_macro",
++ "pastey",
++]
++
++[[package]]
++name = "macro_rules_attribute-proc_macro"
++version = "0.2.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "fc04a4c58212d57930a24bf47d3fa87485264a3a054e9c10e042eb373573ad3c"
++
+ [[package]]
+ name = "manganis"
+ version = "0.7.10"
+@@ -6836,7 +6992,7 @@ dependencies = [
+  "indexmap",
+  "libm",
+  "log",
+- "naga-types",
++ "naga-types 30.0.2",
+  "num-traits",
+  "once_cell",
+  "rustc-hash 1.1.0",
+@@ -6845,6 +7001,31 @@ dependencies = [
+  "unicode-ident",
+ ]
+
++[[package]]
++name = "naga"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "17ba9a16a6cd50901d4f029de1ad351bd014bcc23d883c66f1911b0f27b7f508"
++dependencies = [
++ "arrayvec",
++ "bit-set 0.11.1",
++ "bitflags 2.13.2",
++ "cfg-if",
++ "cfg_aliases",
++ "codespan-reporting",
++ "half",
++ "hashbrown 0.17.2",
++ "indexmap",
++ "libm",
++ "log",
++ "naga-types 31.0.1",
++ "num-traits",
++ "once_cell",
++ "rustc-hash 1.1.0",
++ "thiserror 2.0.21",
++ "unicode-ident",
++]
++
+ [[package]]
+ name = "naga-types"
+ version = "30.0.2"
+@@ -6858,6 +7039,18 @@ dependencies = [
+  "thiserror 2.0.21",
+ ]
+
++[[package]]
++name = "naga-types"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2428c828d90a9e4a88a0ad1a1e963136a5ae7e852c3bd9c120d6e0cdafa80cc3"
++dependencies = [
++ "bytemuck",
++ "hashbrown 0.17.2",
++ "indexmap",
++ "rustc-hash 1.1.0",
++]
++
+ [[package]]
+ name = "ndk"
+ version = "0.9.0"
+@@ -7756,6 +7949,12 @@ dependencies = [
+  "icu_properties",
+ ]
+
++[[package]]
++name = "pastey"
++version = "0.2.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2ee67f1008b1ba2321834326597b8e186293b049a023cdef258527550b9935b4"
++
+ [[package]]
+ name = "path-slash"
+ version = "0.2.1"
+@@ -8545,7 +8744,7 @@ name = "readme"
+ version = "0.23.0"
+ dependencies = [
+  "es-fluent",
+- "es-fluent-build",
++ "es-fluent-build 0.23.0",
+  "es-fluent-manager-embedded",
+  "example-shared-lib",
+  "strum",
+@@ -9305,22 +9504,25 @@ checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
+
+ [[package]]
+ name = "stayhydated-dioxus"
+-version = "0.2.1"
+-source = "git+https://github.com/stayhydated/shared?rev=dff72ff515a396952ecca2375547f759a0e97b2c#dff72ff515a396952ecca2375547f759a0e97b2c"
++version = "0.3.0"
++source = "git+https://github.com/stayhydated/shared?rev=8cd11f264f0b8058953f0c3331188eb59ea6cdcd#8cd11f264f0b8058953f0c3331188eb59ea6cdcd"
+ dependencies = [
+  "bon",
+  "dioxus",
+  "dioxus-free-icons",
+  "dioxus-primitives",
++ "icu_locale",
+  "stayhydated-dioxus-core",
+  "stayhydated-site",
++ "unic-langid",
+  "web-sys",
++ "writeable",
+ ]
+
+ [[package]]
+ name = "stayhydated-dioxus-core"
+-version = "0.2.1"
+-source = "git+https://github.com/stayhydated/shared?rev=dff72ff515a396952ecca2375547f759a0e97b2c#dff72ff515a396952ecca2375547f759a0e97b2c"
++version = "0.3.0"
++source = "git+https://github.com/stayhydated/shared?rev=8cd11f264f0b8058953f0c3331188eb59ea6cdcd#8cd11f264f0b8058953f0c3331188eb59ea6cdcd"
+ dependencies = [
+  "bytemuck",
+  "derive_more",
+@@ -9331,13 +9533,22 @@ dependencies = [
+  "strum",
+  "wasm-bindgen",
+  "web-sys",
+- "wgpu",
++ "wgpu 31.0.1",
+ ]
+
+ [[package]]
+ name = "stayhydated-site"
+-version = "0.2.1"
+-source = "git+https://github.com/stayhydated/shared?rev=dff72ff515a396952ecca2375547f759a0e97b2c#dff72ff515a396952ecca2375547f759a0e97b2c"
++version = "0.3.0"
++source = "git+https://github.com/stayhydated/shared?rev=8cd11f264f0b8058953f0c3331188eb59ea6cdcd#8cd11f264f0b8058953f0c3331188eb59ea6cdcd"
++dependencies = [
++ "dioxus",
++ "stayhydated-site-data",
++]
++
++[[package]]
++name = "stayhydated-site-data"
++version = "0.3.0"
++source = "git+https://github.com/stayhydated/shared?rev=8cd11f264f0b8058953f0c3331188eb59ea6cdcd#8cd11f264f0b8058953f0c3331188eb59ea6cdcd"
+ dependencies = [
+  "derive_more",
+  "dioxus",
+@@ -9346,8 +9557,8 @@ dependencies = [
+
+ [[package]]
+ name = "stayhydated-xtask"
+-version = "0.2.1"
+-source = "git+https://github.com/stayhydated/shared?rev=dff72ff515a396952ecca2375547f759a0e97b2c#dff72ff515a396952ecca2375547f759a0e97b2c"
++version = "0.3.0"
++source = "git+https://github.com/stayhydated/shared?rev=8cd11f264f0b8058953f0c3331188eb59ea6cdcd#8cd11f264f0b8058953f0c3331188eb59ea6cdcd"
+ dependencies = [
+  "anyhow",
+  "bon",
+@@ -9355,9 +9566,11 @@ dependencies = [
+  "mdbook-driver",
+  "path-slash",
+  "pathdiff",
+- "stayhydated-site",
++ "percent-encoding",
++ "pulldown-cmark",
++ "stayhydated-site-data",
+  "strum",
+- "walkdir 2.5.1",
++ "walkdir 3.1.0",
+ ]
+
+ [[package]]
+@@ -10686,9 +10899,10 @@ version = "0.23.0"
+ dependencies = [
+  "dioxus",
+  "es-fluent",
+- "es-fluent-build",
++ "es-fluent-build 0.23.0",
+  "es-fluent-manager-dioxus",
+  "futures",
++ "iso-types",
+  "stayhydated-dioxus",
+  "stayhydated-site",
+ ]
+@@ -10879,11 +11093,39 @@ dependencies = [
+  "smallvec",
+  "static_assertions",
+  "wasm-bindgen",
++ "web-sys",
++ "wgpu-core 30.0.2",
++ "wgpu-hal 30.0.2",
++ "wgpu-types 30.0.2",
++]
++
++[[package]]
++name = "wgpu"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "317ad7329421c30fe5a69a906f730dc07af8a20df6341d9289fcff9af7a9b4cf"
++dependencies = [
++ "arrayvec",
++ "bitflags 2.13.2",
++ "bytemuck",
++ "cfg-if",
++ "cfg_aliases",
++ "concurrent-queue",
++ "document-features",
++ "hashbrown 0.17.2",
++ "js-sys",
++ "log",
++ "profiling",
++ "raw-window-handle",
++ "smallvec",
++ "static_assertions",
++ "wasm-bindgen",
+  "wasm-bindgen-futures",
+  "web-sys",
+- "wgpu-core",
+- "wgpu-hal",
+- "wgpu-types",
++ "wgpu-core 31.0.1",
++ "wgpu-hal 31.0.1",
++ "wgpu-sync",
++ "wgpu-types 31.0.1",
+ ]
+
+ [[package]]
+@@ -10902,8 +11144,8 @@ dependencies = [
+  "hashbrown 0.17.2",
+  "indexmap",
+  "log",
+- "naga",
+- "naga-types",
++ "naga 30.0.2",
++ "naga-types 30.0.2",
+  "once_cell",
+  "parking_lot 0.12.5",
+  "portable-atomic",
+@@ -10913,11 +11155,45 @@ dependencies = [
+  "smallvec",
+  "thiserror 2.0.21",
+  "wgpu-core-deps-apple",
+- "wgpu-core-deps-wasm",
++ "wgpu-core-deps-wasm 30.0.2",
+  "wgpu-core-deps-windows-linux-android",
+- "wgpu-hal",
+- "wgpu-naga-bridge",
+- "wgpu-types",
++ "wgpu-hal 30.0.2",
++ "wgpu-naga-bridge 30.0.2",
++ "wgpu-types 30.0.2",
++]
++
++[[package]]
++name = "wgpu-core"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6db6d9be1e22e62742c9471baaa551f6a24accc60ae49deb1c57e43555072827"
++dependencies = [
++ "arrayvec",
++ "bit-set 0.11.1",
++ "bit-vec 0.10.2",
++ "bitflags 2.13.2",
++ "bytemuck",
++ "cfg_aliases",
++ "document-features",
++ "hashbrown 0.17.2",
++ "indexmap",
++ "log",
++ "naga 31.0.1",
++ "naga-types 31.0.1",
++ "num-traits",
++ "profiling",
++ "raw-window-handle",
++ "rustc-hash 1.1.0",
++ "scopeguard",
++ "smallvec",
++ "thiserror 2.0.21",
++ "wgpu-core-deps-linux-android-bsd",
++ "wgpu-core-deps-wasm 31.0.1",
++ "wgpu-core-deps-windows",
++ "wgpu-hal 31.0.1",
++ "wgpu-naga-bridge 31.0.1",
++ "wgpu-sync",
++ "wgpu-types 31.0.1",
+ ]
+
+ [[package]]
+@@ -10926,7 +11202,16 @@ version = "30.0.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "7d3f2f24aee039ffe9ef527300daf6b7428c58edeefdaa1700f4fa0fd754df16"
+ dependencies = [
+- "wgpu-hal",
++ "wgpu-hal 30.0.2",
++]
++
++[[package]]
++name = "wgpu-core-deps-linux-android-bsd"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6678f1b473c26671bcf09fe0e751e56e99a474292e5db391d4fbd459840c520b"
++dependencies = [
++ "wgpu-hal 31.0.1",
+ ]
+
+ [[package]]
+@@ -10935,7 +11220,25 @@ version = "30.0.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "b20f43aeb9962d05e61e3ccb717e2e27ba1b04e979d4ca7e361384f8ee03db56"
+ dependencies = [
+- "wgpu-hal",
++ "wgpu-hal 30.0.2",
++]
++
++[[package]]
++name = "wgpu-core-deps-wasm"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "87cd8f624ff9d4f905655470cce53738d745f59d68ed8da1909ffbe4e4ae39d7"
++dependencies = [
++ "wgpu-hal 31.0.1",
++]
++
++[[package]]
++name = "wgpu-core-deps-windows"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e74fbf1552b6da5fde02f849a941b88f3758e739f1a4d28eef9a5bce03b7a0c9"
++dependencies = [
++ "wgpu-hal 31.0.1",
+ ]
+
+ [[package]]
+@@ -10944,7 +11247,7 @@ version = "30.0.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "1331b08fa2362c5d454eccc4448e6e4f01eccfea569a00e310adbfc4415f2bdc"
+ dependencies = [
+- "wgpu-hal",
++ "wgpu-hal 30.0.2",
+ ]
+
+ [[package]]
+@@ -10962,7 +11265,7 @@ dependencies = [
+  "bytemuck",
+  "cfg-if",
+  "cfg_aliases",
+- "glow",
++ "glow 0.17.0",
+  "glutin_wgl_sys",
+  "gpu-allocator",
+  "hashbrown 0.17.2",
+@@ -10971,8 +11274,8 @@ dependencies = [
+  "libc",
+  "libloading",
+  "log",
+- "naga",
+- "naga-types",
++ "naga 30.0.2",
++ "naga-types 30.0.2",
+  "ndk-sys",
+  "objc2 0.6.5",
+  "objc2-core-foundation",
+@@ -10996,21 +11299,82 @@ dependencies = [
+  "wasm-bindgen",
+  "wayland-sys",
+  "web-sys",
+- "wgpu-naga-bridge",
+- "wgpu-types",
++ "wgpu-naga-bridge 30.0.2",
++ "wgpu-types 30.0.2",
+  "windows",
+  "windows-core",
+  "windows-result",
+ ]
+
++[[package]]
++name = "wgpu-hal"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "97ba5a341557bbb85a670e1f710ea500d069013d4add5b23eea7548a3755e2db"
++dependencies = [
++ "arrayvec",
++ "bitflags 2.13.2",
++ "bytemuck",
++ "cfg-if",
++ "cfg_aliases",
++ "glow 0.18.0",
++ "glutin_wgl_sys",
++ "hashbrown 0.17.2",
++ "js-sys",
++ "khronos-egl",
++ "libloading",
++ "log",
++ "naga 31.0.1",
++ "naga-types 31.0.1",
++ "ndk-sys",
++ "objc2 0.6.5",
++ "profiling",
++ "raw-window-handle",
++ "renderdoc-sys",
++ "static_assertions",
++ "thiserror 2.0.21",
++ "wasm-bindgen",
++ "wayland-sys",
++ "web-sys",
++ "wgpu-naga-bridge 31.0.1",
++ "wgpu-sync",
++ "wgpu-types 31.0.1",
++ "windows",
++ "windows-result",
++]
++
+ [[package]]
+ name = "wgpu-naga-bridge"
+ version = "30.0.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "44a62ead68aad7cd40ac9e2cd2b8ec64f32dfbad2765f429b9fb74b8b735869f"
+ dependencies = [
+- "naga",
+- "wgpu-types",
++ "naga 30.0.2",
++ "wgpu-types 30.0.2",
++]
++
++[[package]]
++name = "wgpu-naga-bridge"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "c4f06350741a4f03d1e075819766f5424b5fd5dafa7b3d150db2d1bda3901229"
++dependencies = [
++ "naga 31.0.1",
++ "wgpu-types 31.0.1",
++]
++
++[[package]]
++name = "wgpu-sync"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3d69b34b28350a5c6690d7023ebf72be32c9d1abed381045a0b6bdc067f20ba8"
++dependencies = [
++ "cfg-if",
++ "lock_api 0.4.14",
++ "once_cell",
++ "parking_lot 0.12.5",
++ "portable-atomic",
++ "portable-atomic-util",
+ ]
+
+ [[package]]
+@@ -11023,13 +11387,30 @@ dependencies = [
+  "bytemuck",
+  "js-sys",
+  "log",
+- "naga-types",
++ "naga-types 30.0.2",
+  "raw-window-handle",
+  "serde",
+  "static_assertions",
+  "web-sys",
+ ]
+
++[[package]]
++name = "wgpu-types"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0862eb6089dfbf04cf0a669346e700bd80299dba6c523c648b0d3fa57b155878"
++dependencies = [
++ "bitflags 2.13.2",
++ "bytemuck",
++ "js-sys",
++ "log",
++ "macro_rules_attribute",
++ "naga-types 31.0.1",
++ "raw-window-handle",
++ "static_assertions",
++ "web-sys",
++]
++
+ [[package]]
+ name = "wgsl-parse"
+ version = "0.6.0"
+diff --git a/Cargo.toml b/Cargo.toml
+index 844b2c5..fd7c849 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -105,9 +105,9 @@ serde = "1.0.230"
+ serde_json = "1.0.157"
+ serial_test = "4.0.1"
+ similar = "3.2.1"
+-stayhydated-dioxus = { git = "https://github.com/stayhydated/shared", rev = "dff72ff515a396952ecca2375547f759a0e97b2c" }
+-stayhydated-site = { git = "https://github.com/stayhydated/shared", rev = "dff72ff515a396952ecca2375547f759a0e97b2c" }
+-stayhydated-xtask = { git = "https://github.com/stayhydated/shared", rev = "dff72ff515a396952ecca2375547f759a0e97b2c" }
++stayhydated-dioxus = { git = "https://github.com/stayhydated/shared", rev = "8cd11f264f0b8058953f0c3331188eb59ea6cdcd" }
++stayhydated-site = { git = "https://github.com/stayhydated/shared", rev = "8cd11f264f0b8058953f0c3331188eb59ea6cdcd" }
++stayhydated-xtask = { git = "https://github.com/stayhydated/shared", rev = "8cd11f264f0b8058953f0c3331188eb59ea6cdcd" }
+ strum = "0.28.0"
+ syn = "3.0.10"
+ temp-env = "0.3.6"
+diff --git a/web/Cargo.toml b/web/Cargo.toml
+index 519fe54..2713fc2 100644
+--- a/web/Cargo.toml
++++ b/web/Cargo.toml
+@@ -1,7 +1,7 @@
+ [package]
+ name = "web"
+ version.workspace = true
+-rust-version.workspace = true
++rust-version = "1.100"
+ edition.workspace = true
+ license = "Unlicense"
+ publish = false
+@@ -10,7 +10,8 @@ publish = false
+ dioxus = { features = [ "router", "launch", "lib", "web" ], workspace = true }
+ es-fluent = { features = [ "derive" ], workspace = true }
+ es-fluent-manager-dioxus = { features = [ "client" ], workspace = true }
+-stayhydated-dioxus = { workspace = true }
++iso-types = { default-features = false, features = [ "locales" ], version = "0.3.0" }
++stayhydated-dioxus = { features = [ "locale-picker" ], workspace = true }
+ stayhydated-site = { workspace = true }
+
+ [dev-dependencies]
+diff --git a/web/assets/locales/en-US/web.ftl b/web/assets/locales/en-US/web.ftl
+index bef6bb6..36b033c 100644
+--- a/web/assets/locales/en-US/web.ftl
++++ b/web/assets/locales/en-US/web.ftl
+@@ -31,9 +31,3 @@ pies_at_dusk =
+         [one] One blue-hour pie turneth beside the flame.
+        *[other] { $count } blue-hour pies turn beside the flame.
+     }
+-
+-## DemoLanguage
+-
+-demo_language-EnUs = American English
+-demo_language-FrFr = French (France)
+-demo_language-ZhCn = Chinese (China)
+diff --git a/web/assets/locales/fr-FR/web.ftl b/web/assets/locales/fr-FR/web.ftl
+index 4824748..92d4b49 100644
+--- a/web/assets/locales/fr-FR/web.ftl
++++ b/web/assets/locales/fr-FR/web.ftl
+@@ -32,12 +32,3 @@ pies_at_dusk =
+         [one] Une pizza de l’heure bleue tourne près de la flamme.
+        *[other] { $count } pizzas de l’heure bleue tournent près de la flamme.
+     }
+-
+-## DemoLanguage
+-
+-# es-fluent: same-as-fallback
+-demo_language-EnUs = American English
+-# es-fluent: same-as-fallback
+-demo_language-FrFr = French (France)
+-# es-fluent: same-as-fallback
+-demo_language-ZhCn = Chinese (China)
+diff --git a/web/assets/locales/zh-CN/web.ftl b/web/assets/locales/zh-CN/web.ftl
+index 115fd6f..861f726 100644
+--- a/web/assets/locales/zh-CN/web.ftl
++++ b/web/assets/locales/zh-CN/web.ftl
+@@ -31,12 +31,3 @@ pies_at_dusk =
+     { $count ->
+        *[other] 暮色里有 { $count } 张披萨正贴着火焰旋转。
+     }
+-
+-## DemoLanguage
+-
+-# es-fluent: same-as-fallback
+-demo_language-EnUs = American English
+-# es-fluent: same-as-fallback
+-demo_language-FrFr = French (France)
+-# es-fluent: same-as-fallback
+-demo_language-ZhCn = Chinese (China)
+diff --git a/web/src/pages/dioxus_demo.rs b/web/src/pages/dioxus_demo.rs
+index b1c545c..f99adfd 100644
+--- a/web/src/pages/dioxus_demo.rs
++++ b/web/src/pages/dioxus_demo.rs
+@@ -1,5 +1,6 @@
+ use crate::pages::i18n::{
+     CourtyardLocaleStatus, CourtyardWelcome, DemoLanguage, EmberEchoCopy, PiesAtDusk,
++    demo_languages,
+ };
+ use crate::site::{
+     constants::{PROJECT, VERSION},
+@@ -47,13 +48,17 @@ fn DioxusDemoContent() -> Element {
+
+     let selected = use_memo({
+         let i18n = i18n.clone();
+-        move || Some(DemoLanguage::for_language(&i18n.requested_language()).unwrap_or_default())
++        move || Some(DemoLanguage::try_from(&i18n.requested_language()).unwrap_or_default())
+     });
+-    let selected_label = i18n.localize_message(&selected().unwrap_or_default());
+-    let options = DemoLanguage::ALL
+-        .into_iter()
+-        .map(|language| (language, i18n.localize_message(&language)))
+-        .collect::<Vec<_>>();
++    let options = use_hook(demo_languages);
++    let active_language = selected().unwrap_or_default();
++    let selected_label = options
++        .iter()
++        .find(|option| option.value == active_language)
++        .map_or_else(
++            || active_language.english_name().to_owned(),
++            |option| option.label.clone(),
++        );
+     let i18n_for_select = i18n.clone();
+     let on_change = move |next_language: Option<DemoLanguage>| {
+         let Some(next_language) = next_language else {
+@@ -110,18 +115,21 @@ fn DioxusDemoContent() -> Element {
+                                 on_value_change: on_change,
+                                 select::SelectTrigger {
+                                     aria_label: select_label.clone(),
+-                                    select::SelectValue { placeholder: selected_label }
++                                    select::SelectValue { lang: active_language.code(), placeholder: selected_label }
+                                 }
+                                 select::SelectList { aria_label: select_label,
+-                                    for (index, (language, label)) in options.iter().enumerate() {
++                                    for (index, option) in options.iter().enumerate() {
+                                         {
+-                                            let active = Some(*language) == selected();
++                                            let language = option.value;
++                                            let label = &option.label;
++                                            let active = Some(language) == selected();
+                                             rsx! {
+                                                 select::SelectOption::<DemoLanguage> {
+                                                     key: "{language:?}",
+                                                     index,
+-                                                    value: *language,
++                                                    value: language,
+                                                     text_value: Some(label.clone()),
++                                                    lang: language.code(),
+                                                     "{label}"
+                                                     if active {
+                                                         select::SelectItemIndicator {}
+diff --git a/web/src/pages/i18n.rs b/web/src/pages/i18n.rs
+index 13d6ce8..2447326 100644
+--- a/web/src/pages/i18n.rs
++++ b/web/src/pages/i18n.rs
+@@ -1,34 +1,14 @@
+ use es_fluent::EsFluent;
+-use es_fluent::unic_langid::{LanguageIdentifier, langid};
++use iso_types::{IntoEnumIterator as _, iso_locale};
++use stayhydated_dioxus::{locale, select::SelectItem};
+
+ es_fluent_manager_dioxus::define_i18n_module!();
+
+-#[derive(Clone, Copy, Debug, Default, Eq, EsFluent, PartialEq)]
+-pub(crate) enum DemoLanguage {
+-    #[default]
+-    EnUs,
+-    FrFr,
+-    ZhCn,
+-}
+-
+-impl DemoLanguage {
+-    pub(crate) const ALL: [Self; 3] = [Self::EnUs, Self::FrFr, Self::ZhCn];
++#[iso_locale]
++pub(crate) enum DemoLanguage {}
+
+-    pub(crate) fn for_language(id: &LanguageIdentifier) -> Option<Self> {
+-        Self::ALL
+-            .into_iter()
+-            .find(|language| LanguageIdentifier::from(*language) == *id)
+-    }
+-}
+-
+-impl From<DemoLanguage> for LanguageIdentifier {
+-    fn from(language: DemoLanguage) -> Self {
+-        match language {
+-            DemoLanguage::EnUs => langid!("en-US"),
+-            DemoLanguage::FrFr => langid!("fr-FR"),
+-            DemoLanguage::ZhCn => langid!("zh-CN"),
+-        }
+-    }
++pub(crate) fn demo_languages() -> Vec<SelectItem<DemoLanguage>> {
++    locale::items(DemoLanguage::iter())
+ }
+
+ #[derive(Clone, Copy, Debug, EsFluent)]
+@@ -68,31 +48,40 @@ pub(crate) struct PiesAtDusk {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++    use es_fluent::unic_langid::langid;
+     use es_fluent_manager_dioxus::{DioxusAssetI18n, LanguageSelectionPolicy};
+
+     #[test]
+-    fn demo_picker_switches_the_courtyard_language_and_keeps_english_option_labels() {
++    fn demo_picker_switches_the_courtyard_language_and_keeps_native_option_labels() {
+         let i18n = futures::executor::block_on(DioxusAssetI18n::load_discovered_modules(
+             DemoLanguage::default(),
+             LanguageSelectionPolicy::Strict,
+         ))
+         .unwrap();
+         assert_eq!(i18n.requested_language(), langid!("en-US"));
+-        for (language, (tag, title)) in DemoLanguage::ALL.into_iter().zip([
++        for (tag, title) in [
+             ("en-US", "The crust crackleth. The courtyard answereth."),
+             ("fr-FR", "La croûte crépite. La cour répond."),
+             ("zh-CN", "饼边噼啪作响，暮色小院轻声回应。"),
+-        ]) {
++        ] {
++            let language = tag.parse::<DemoLanguage>().unwrap();
+             i18n.select_language(language).unwrap();
+             assert_eq!(i18n.requested_language().to_string(), tag);
+             assert_eq!(
+-                DemoLanguage::for_language(&i18n.requested_language()),
+-                Some(language)
++                DemoLanguage::try_from(&i18n.requested_language()).unwrap(),
++                language
+             );
+             assert_eq!(i18n.localize_message(&EmberEchoCopy::Title), title);
+             assert_eq!(
+-                DemoLanguage::ALL.map(|option| i18n.localize_message(&option)),
+-                ["American English", "French (France)", "Chinese (China)"],
++                demo_languages()
++                    .into_iter()
++                    .map(|option| (option.value.code(), option.label))
++                    .collect::<Vec<_>>(),
++                [
++                    ("en-US", "English".to_owned()),
++                    ("fr-FR", "Français".to_owned()),
++                    ("zh-CN", "中文".to_owned()),
++                ],
+             );
+         }
+     }
