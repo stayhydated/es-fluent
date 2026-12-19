@@ -1,5 +1,6 @@
 use crate::pages::i18n::{
     CourtyardLocaleStatus, CourtyardWelcome, DemoLanguage, EmberEchoCopy, PiesAtDusk,
+    demo_languages,
 };
 use crate::site::{
     constants::{PROJECT, VERSION},
@@ -47,13 +48,17 @@ fn DioxusDemoContent() -> Element {
 
     let selected = use_memo({
         let i18n = i18n.clone();
-        move || Some(DemoLanguage::for_language(&i18n.requested_language()).unwrap_or_default())
+        move || Some(DemoLanguage::try_from(&i18n.requested_language()).unwrap_or_default())
     });
-    let selected_label = i18n.localize_message(&selected().unwrap_or_default());
-    let options = DemoLanguage::ALL
-        .into_iter()
-        .map(|language| (language, i18n.localize_message(&language)))
-        .collect::<Vec<_>>();
+    let options = use_hook(demo_languages);
+    let active_language = selected().unwrap_or_default();
+    let selected_label = options
+        .iter()
+        .find(|option| option.value == active_language)
+        .map_or_else(
+            || active_language.english_name().to_owned(),
+            |option| option.label.clone(),
+        );
     let i18n_for_select = i18n.clone();
     let on_change = move |next_language: Option<DemoLanguage>| {
         let Some(next_language) = next_language else {
@@ -110,18 +115,21 @@ fn DioxusDemoContent() -> Element {
                                 on_value_change: on_change,
                                 select::SelectTrigger {
                                     aria_label: select_label.clone(),
-                                    select::SelectValue { placeholder: selected_label }
+                                    select::SelectValue { lang: active_language.code(), placeholder: selected_label }
                                 }
                                 select::SelectList { aria_label: select_label,
-                                    for (index, (language, label)) in options.iter().enumerate() {
+                                    for (index, option) in options.iter().enumerate() {
                                         {
-                                            let active = Some(*language) == selected();
+                                            let language = option.value;
+                                            let label = &option.label;
+                                            let active = Some(language) == selected();
                                             rsx! {
                                                 select::SelectOption::<DemoLanguage> {
                                                     key: "{language:?}",
                                                     index,
-                                                    value: *language,
+                                                    value: language,
                                                     text_value: Some(label.clone()),
+                                                    lang: language.code(),
                                                     "{label}"
                                                     if active {
                                                         select::SelectItemIndicator {}

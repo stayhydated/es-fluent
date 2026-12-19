@@ -718,7 +718,7 @@ version = "0.23.0"
 dependencies = [
  "bevy",
  "es-fluent",
- "es-fluent-build",
+ "es-fluent-build 0.23.0",
  "es-fluent-manager-bevy",
  "example-shared-lib",
 ]
@@ -4149,7 +4149,7 @@ version = "0.23.0"
 dependencies = [
  "es-fluent-derive",
  "es-fluent-manager-core",
- "es-fluent-shared",
+ "es-fluent-shared 0.23.0",
  "fluent-bundle",
  "icu_calendar",
  "icu_datetime",
@@ -4172,14 +4172,27 @@ name = "es-fluent-build"
 version = "0.23.0"
 dependencies = [
  "blake3",
- "es-fluent-shared",
- "es-fluent-toml",
+ "es-fluent-shared 0.23.0",
+ "es-fluent-toml 0.23.0",
  "path-slash",
  "serde",
  "serde_json",
  "serial_test",
  "temp-env",
  "tempfile",
+]
+
+[[package]]
+name = "es-fluent-build"
+version = "0.23.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6256bbf8cafe75920b97466dad89b5aa4183bc29b0445f71a26446d0cba10550"
+dependencies = [
+ "blake3",
+ "es-fluent-shared 0.23.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "es-fluent-toml 0.23.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -4200,12 +4213,12 @@ dependencies = [
  "colored",
  "crossbeam-channel",
  "crossterm",
- "es-fluent-build",
+ "es-fluent-build 0.23.0",
  "es-fluent-cli-helpers",
  "es-fluent-generate",
  "es-fluent-runner",
- "es-fluent-shared",
- "es-fluent-toml",
+ "es-fluent-shared 0.23.0",
+ "es-fluent-toml 0.23.0",
  "fluent-syntax",
  "fs-err",
  "indexmap",
@@ -4245,8 +4258,8 @@ dependencies = [
  "es-fluent",
  "es-fluent-generate",
  "es-fluent-runner",
- "es-fluent-shared",
- "es-fluent-toml",
+ "es-fluent-shared 0.23.0",
+ "es-fluent-toml 0.23.0",
  "fs-err",
  "predicates",
  "serde_json",
@@ -4263,8 +4276,8 @@ name = "es-fluent-derive"
 version = "0.23.0"
 dependencies = [
  "darling 0.24.1",
- "es-fluent-derive-core",
- "es-fluent-shared",
+ "es-fluent-derive-core 0.23.0",
+ "es-fluent-shared 0.23.0",
  "fs-err",
  "insta",
  "path-slash",
@@ -4285,9 +4298,9 @@ version = "0.23.0"
 dependencies = [
  "bon",
  "darling 0.24.1",
- "es-fluent-build",
- "es-fluent-shared",
- "es-fluent-toml",
+ "es-fluent-build 0.23.0",
+ "es-fluent-shared 0.23.0",
+ "es-fluent-toml 0.23.0",
  "getset",
  "heck",
  "insta",
@@ -4304,6 +4317,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "es-fluent-derive-core"
+version = "0.23.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5fbf29e25217775f6a12a574a03bbe98c20c73a98638c4eff5f1d4cd7e4d1f1b"
+dependencies = [
+ "bon",
+ "darling 0.24.1",
+ "es-fluent-build 0.23.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "es-fluent-shared 0.23.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "es-fluent-toml 0.23.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "getset",
+ "heck",
+ "proc-macro-crate",
+ "proc-macro2",
+ "quote",
+ "strum",
+ "syn 3.0.10",
+ "thiserror 2.0.21",
+ "toml",
+]
+
+[[package]]
 name = "es-fluent-generate"
 version = "0.23.0"
 dependencies = [
@@ -4311,8 +4346,8 @@ dependencies = [
  "criterion",
  "es-fluent",
  "es-fluent-runner",
- "es-fluent-shared",
- "es-fluent-toml",
+ "es-fluent-shared 0.23.0",
+ "es-fluent-toml 0.23.0",
  "fluent-syntax",
  "fs-err",
  "heck",
@@ -4345,7 +4380,7 @@ dependencies = [
 name = "es-fluent-manager-core"
 version = "0.23.0"
 dependencies = [
- "es-fluent-shared",
+ "es-fluent-shared 0.23.0",
  "fluent-bundle",
  "icu_locale",
  "intl-memoizer",
@@ -4400,10 +4435,10 @@ dependencies = [
 name = "es-fluent-manager-macros"
 version = "0.23.0"
 dependencies = [
- "es-fluent-build",
- "es-fluent-derive-core",
- "es-fluent-shared",
- "es-fluent-toml",
+ "es-fluent-build 0.23.0",
+ "es-fluent-derive-core 0.23.0",
+ "es-fluent-shared 0.23.0",
+ "es-fluent-toml 0.23.0",
  "heck",
  "insta",
  "path-slash",
@@ -4422,7 +4457,7 @@ name = "es-fluent-runner"
 version = "0.23.0"
 dependencies = [
  "derive_more",
- "es-fluent-shared",
+ "es-fluent-shared 0.23.0",
  "fs-err",
  "serde",
  "serde_json",
@@ -4454,11 +4489,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "es-fluent-shared"
+version = "0.23.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cfd8766bf5591af70a1ff8787930169e2c72ebf3680cbdaa607525794701a6e3"
+dependencies = [
+ "anyhow",
+ "camino",
+ "clap",
+ "darling 0.24.1",
+ "derive_more",
+ "fluent-syntax",
+ "heck",
+ "icu_locale",
+ "proc-macro2",
+ "quote",
+ "serde",
+ "strum",
+ "syn 3.0.10",
+ "thiserror 2.0.21",
+ "toml",
+ "unic-langid",
+]
+
+[[package]]
 name = "es-fluent-toml"
 version = "0.23.0"
 dependencies = [
  "bon",
- "es-fluent-shared",
+ "es-fluent-shared 0.23.0",
  "fs-err",
  "path-slash",
  "rstest",
@@ -4466,6 +4525,22 @@ dependencies = [
  "serial_test",
  "temp-env",
  "tempfile",
+ "thiserror 2.0.21",
+ "toml",
+ "unic-langid",
+]
+
+[[package]]
+name = "es-fluent-toml"
+version = "0.23.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ba6b4d034c3a0af5620fb478c401d23e00d3af9ff5ff9a49090b624c44d0e18c"
+dependencies = [
+ "bon",
+ "es-fluent-shared 0.23.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "fs-err",
+ "path-slash",
+ "serde",
  "thiserror 2.0.21",
  "toml",
  "unic-langid",
@@ -4506,7 +4581,7 @@ version = "0.23.0"
 dependencies = [
  "bevy",
  "es-fluent",
- "es-fluent-build",
+ "es-fluent-build 0.23.0",
  "es-fluent-manager-bevy",
  "es-fluent-manager-embedded",
  "icu_locale",
@@ -5582,12 +5657,16 @@ version = "2.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fe8fa57bcddc15cb921582ee5259c5b77da39f946f188ca5213fad24d9241236"
 dependencies = [
+ "displaydoc",
+ "either",
  "icu_collections",
  "icu_locale_core",
  "icu_locale_data",
  "icu_locale_fallback",
+ "icu_pattern",
  "icu_provider",
  "tinystr",
+ "writeable",
  "zerovec",
 ]
 
@@ -5961,6 +6040,40 @@ name = "is_terminal_polyfill"
 version = "1.70.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
+
+[[package]]
+name = "iso-types"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2ea5a856ff063f4cabd910d0d50c6df0da8d960974195f3f45f1b8487c077343"
+dependencies = [
+ "icu_calendar",
+ "icu_locale",
+ "icu_provider",
+ "iso-types-macros",
+ "strum",
+ "unic-langid",
+ "writeable",
+]
+
+[[package]]
+name = "iso-types-macros"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3bfe390273fefb3b17a1f18313ba5fd886f2104b3605d76f42883dc053602712"
+dependencies = [
+ "es-fluent-derive-core 0.23.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "es-fluent-shared 0.23.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "heck",
+ "icu_locale",
+ "proc-macro-crate",
+ "proc-macro2",
+ "quote",
+ "serde_json",
+ "syn 3.0.10",
+ "unic-langid",
+ "writeable",
+]
 
 [[package]]
 name = "itertools"
@@ -8631,7 +8744,7 @@ name = "readme"
 version = "0.23.0"
 dependencies = [
  "es-fluent",
- "es-fluent-build",
+ "es-fluent-build 0.23.0",
  "es-fluent-manager-embedded",
  "example-shared-lib",
  "strum",
@@ -9392,21 +9505,24 @@ checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 [[package]]
 name = "stayhydated-dioxus"
 version = "0.3.0"
-source = "git+https://github.com/stayhydated/shared?rev=2792a80ed176a7d4e0736d41f775b745b25a1ecb#2792a80ed176a7d4e0736d41f775b745b25a1ecb"
+source = "git+https://github.com/stayhydated/shared?rev=6dcae555a82c218bd82301947c76f3584eb4471f#6dcae555a82c218bd82301947c76f3584eb4471f"
 dependencies = [
  "bon",
  "dioxus",
  "dioxus-free-icons",
  "dioxus-primitives",
+ "icu_locale",
  "stayhydated-dioxus-core",
  "stayhydated-site",
+ "unic-langid",
  "web-sys",
+ "writeable",
 ]
 
 [[package]]
 name = "stayhydated-dioxus-core"
 version = "0.3.0"
-source = "git+https://github.com/stayhydated/shared?rev=2792a80ed176a7d4e0736d41f775b745b25a1ecb#2792a80ed176a7d4e0736d41f775b745b25a1ecb"
+source = "git+https://github.com/stayhydated/shared?rev=6dcae555a82c218bd82301947c76f3584eb4471f#6dcae555a82c218bd82301947c76f3584eb4471f"
 dependencies = [
  "bytemuck",
  "derive_more",
@@ -9423,7 +9539,7 @@ dependencies = [
 [[package]]
 name = "stayhydated-site"
 version = "0.3.0"
-source = "git+https://github.com/stayhydated/shared?rev=2792a80ed176a7d4e0736d41f775b745b25a1ecb#2792a80ed176a7d4e0736d41f775b745b25a1ecb"
+source = "git+https://github.com/stayhydated/shared?rev=6dcae555a82c218bd82301947c76f3584eb4471f#6dcae555a82c218bd82301947c76f3584eb4471f"
 dependencies = [
  "dioxus",
  "stayhydated-site-data",
@@ -9432,7 +9548,7 @@ dependencies = [
 [[package]]
 name = "stayhydated-site-data"
 version = "0.3.0"
-source = "git+https://github.com/stayhydated/shared?rev=2792a80ed176a7d4e0736d41f775b745b25a1ecb#2792a80ed176a7d4e0736d41f775b745b25a1ecb"
+source = "git+https://github.com/stayhydated/shared?rev=6dcae555a82c218bd82301947c76f3584eb4471f#6dcae555a82c218bd82301947c76f3584eb4471f"
 dependencies = [
  "derive_more",
  "dioxus",
@@ -9442,7 +9558,7 @@ dependencies = [
 [[package]]
 name = "stayhydated-xtask"
 version = "0.3.0"
-source = "git+https://github.com/stayhydated/shared?rev=2792a80ed176a7d4e0736d41f775b745b25a1ecb#2792a80ed176a7d4e0736d41f775b745b25a1ecb"
+source = "git+https://github.com/stayhydated/shared?rev=6dcae555a82c218bd82301947c76f3584eb4471f#6dcae555a82c218bd82301947c76f3584eb4471f"
 dependencies = [
  "anyhow",
  "bon",
@@ -10783,9 +10899,10 @@ version = "0.23.0"
 dependencies = [
  "dioxus",
  "es-fluent",
- "es-fluent-build",
+ "es-fluent-build 0.23.0",
  "es-fluent-manager-dioxus",
  "futures",
+ "iso-types",
  "stayhydated-dioxus",
  "stayhydated-site",
 ]

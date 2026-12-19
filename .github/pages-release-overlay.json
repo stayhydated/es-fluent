@@ -1,0 +1,6 @@
+{
+  "v0.23.0": {
+    "commit": "16c298899e414afb18956aebe055a8be7ffa1834",
+    "patch": ".github/pages-overlays/v0.23.0.patch"
+  }
+}
