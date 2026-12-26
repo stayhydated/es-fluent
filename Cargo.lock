@@ -8218,9 +8218,9 @@ checksum = "dc375e1527247fe1a97d8b7156678dfe7c1af2fc075c9a4db3690ecd2a148068"
 
 [[package]]
 name = "proc-macro2"
-version = "1.0.109"
+version = "1.0.112"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "34611df00ec4384840ce3db3961b9140195898b223594a99760834a95c39a2b0"
+checksum = "98498feb02bb59e43915480cf71e8e2f2fa2e787c29705f563aab7b4a7916263"
 dependencies = [
  "unicode-ident",
 ]
@@ -9407,7 +9407,7 @@ checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 [[package]]
 name = "stayhydated-dioxus"
 version = "0.3.0"
-source = "git+https://github.com/stayhydated/shared?rev=aead5fe52be9e4a20e5dae15a59a8de727258df9#aead5fe52be9e4a20e5dae15a59a8de727258df9"
+source = "git+https://github.com/stayhydated/shared?rev=e9de51cc201335aad879758e93be2bd0867fea25#e9de51cc201335aad879758e93be2bd0867fea25"
 dependencies = [
  "bon",
  "dioxus",
@@ -9424,7 +9424,7 @@ dependencies = [
 [[package]]
 name = "stayhydated-dioxus-core"
 version = "0.3.0"
-source = "git+https://github.com/stayhydated/shared?rev=aead5fe52be9e4a20e5dae15a59a8de727258df9#aead5fe52be9e4a20e5dae15a59a8de727258df9"
+source = "git+https://github.com/stayhydated/shared?rev=e9de51cc201335aad879758e93be2bd0867fea25#e9de51cc201335aad879758e93be2bd0867fea25"
 dependencies = [
  "bytemuck",
  "derive_more",
@@ -9441,7 +9441,7 @@ dependencies = [
 [[package]]
 name = "stayhydated-site"
 version = "0.3.0"
-source = "git+https://github.com/stayhydated/shared?rev=aead5fe52be9e4a20e5dae15a59a8de727258df9#aead5fe52be9e4a20e5dae15a59a8de727258df9"
+source = "git+https://github.com/stayhydated/shared?rev=e9de51cc201335aad879758e93be2bd0867fea25#e9de51cc201335aad879758e93be2bd0867fea25"
 dependencies = [
  "dioxus",
  "stayhydated-site-data",
@@ -9450,7 +9450,7 @@ dependencies = [
 [[package]]
 name = "stayhydated-site-data"
 version = "0.3.0"
-source = "git+https://github.com/stayhydated/shared?rev=aead5fe52be9e4a20e5dae15a59a8de727258df9#aead5fe52be9e4a20e5dae15a59a8de727258df9"
+source = "git+https://github.com/stayhydated/shared?rev=e9de51cc201335aad879758e93be2bd0867fea25#e9de51cc201335aad879758e93be2bd0867fea25"
 dependencies = [
  "derive_more",
  "dioxus",
@@ -9460,7 +9460,7 @@ dependencies = [
 [[package]]
 name = "stayhydated-xtask"
 version = "0.3.0"
-source = "git+https://github.com/stayhydated/shared?rev=aead5fe52be9e4a20e5dae15a59a8de727258df9#aead5fe52be9e4a20e5dae15a59a8de727258df9"
+source = "git+https://github.com/stayhydated/shared?rev=e9de51cc201335aad879758e93be2bd0867fea25#e9de51cc201335aad879758e93be2bd0867fea25"
 dependencies = [
  "anyhow",
  "bon",
