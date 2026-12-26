@@ -9,6 +9,7 @@ request-scoped SSR, or applications that use both.
 [dependencies]
 dioxus = "0.7"
 es-fluent = "0.23"
+unic-langid = "0.9"
 
 # Client rendering:
 es-fluent-manager-dioxus = { version = "0.23", features = ["client"] }
