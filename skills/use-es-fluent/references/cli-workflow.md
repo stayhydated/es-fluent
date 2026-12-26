@@ -26,7 +26,8 @@ It checks configuration, fallback resources, Cargo's selected library and
 custom-build target graphs, build helper wiring, managers and features,
 registration, package-local missing-message policy, and fallback catalog inputs.
 A warning means static inspection could not prove the integration and requires
-manual verification.
+manual verification. For an optional `es-fluent-build` dependency, check which
+Cargo features enable the helper before assuming the build script can call it.
 
 In `watch`, transient Cargo metadata errors leave the previous build-source
 graph and watches active. Save the corrected manifest to retry discovery in the

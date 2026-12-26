@@ -86,7 +86,9 @@ features, `define_i18n_module!()` registration, and the package-local strict or
 targets, so comments, strings, unreferenced files, and an unused root `build.rs`
 do not count as integration evidence. Errors produce a non-zero exit code.
 Warnings identify cases where static inspection cannot prove the integration
-and request manual verification.
+and request manual verification. If `es-fluent-build` is optional, check that
+the enabled Cargo features include it whenever your build script calls
+`track_i18n_assets()`.
 
 ## Generate fallback resources
 
