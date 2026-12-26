@@ -38,4 +38,4 @@ jobs:
         cargo run --locked -p xtask -- build web
       dioxus-cli-version: "=0.7.12"
       install-trunk: true
-      trunk-version: "=0.22.2"
+      trunk-version: "=0.22.3"

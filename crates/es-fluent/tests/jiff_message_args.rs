@@ -2,7 +2,7 @@
 
 use es_fluent::registry::StaticFluentMessageKey;
 use es_fluent::{EsFluent, FluentArgs, FluentMessage, FluentValue};
-use jiff::{SignedDuration, Span, Timestamp, ToSpan as _, Zoned, civil};
+use jiff::{SignedDuration, Span, Timestamp, ToSpan as _, ZonedDateTime, civil};
 use std::collections::HashMap;
 
 #[derive(EsFluent)]
@@ -12,14 +12,14 @@ struct JiffMessage<'a> {
     date_time: civil::DateTime,
     time: civil::Time,
     timestamp: Timestamp,
-    zoned: Zoned,
-    borrowed_zoned: &'a Zoned,
-    maybe_zoned_present: Option<Zoned>,
-    maybe_zoned_missing: Option<Zoned>,
-    maybe_borrowed_zoned_present: Option<&'a Zoned>,
-    maybe_borrowed_zoned_missing: Option<&'a Zoned>,
-    #[fluent(value = |value: &Zoned| value.clone())]
-    transformed_zoned: Zoned,
+    zoned: ZonedDateTime,
+    borrowed_zoned: &'a ZonedDateTime,
+    maybe_zoned_present: Option<ZonedDateTime>,
+    maybe_zoned_missing: Option<ZonedDateTime>,
+    maybe_borrowed_zoned_present: Option<&'a ZonedDateTime>,
+    maybe_borrowed_zoned_missing: Option<&'a ZonedDateTime>,
+    #[fluent(value = |value: &ZonedDateTime| value.clone())]
+    transformed_zoned: ZonedDateTime,
     maybe_date_present: Option<civil::Date>,
     maybe_date_missing: Option<civil::Date>,
     maybe_borrowed_date_present: Option<&'a civil::Date>,
@@ -63,9 +63,9 @@ fn derived_messages_accept_owned_borrowed_and_optional_jiff_values() {
     let borrowed_duration = 3.hours().minutes(30);
     let timestamp = "2026-07-14T13:30:15Z".parse::<Timestamp>().unwrap();
     let zoned = "2026-07-14T09:30:15-04:00[America/New_York]"
-        .parse::<Zoned>()
+        .parse::<ZonedDateTime>()
         .unwrap();
-    let utc_zoned = timestamp.to_zoned(jiff::tz::TimeZone::UTC);
+    let utc_zoned = timestamp.to_zoned_datetime(jiff::tz::TimeZone::UTC);
     let args = render_args(&JiffMessage {
         date: civil::date(2026, 7, 14),
         borrowed_date: &borrowed_date,

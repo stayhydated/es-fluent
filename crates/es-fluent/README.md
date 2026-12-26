@@ -24,8 +24,8 @@ The default feature set enables `derive`.
 | `icu-datetime` | No | Formats `SystemTime` and `Duration` arguments with ICU4X in the active locale. |
 | `jiff` | No | Enables `icu-datetime` and Jiff temporal arguments. |
 
-The next incompatible release removes the `chrono` feature. Enable `jiff` and
-use Jiff 0.2 temporal types instead. The `icu-datetime` feature still supports
+Replace the `chrono` feature with `jiff` and use Jiff 1 temporal types, including
+`jiff::ZonedDateTime` for zoned values. The `icu-datetime` feature still supports
 standard-library and ICU4X temporal arguments without Jiff.
 
 ## Example
