@@ -54,6 +54,9 @@ or implementation work.
   workflows change.
 - Regenerate `Cargo.lock` after dependency changes before building the site;
   the shared Dioxus build helper invokes `dx build` with `--locked`.
+- Keep the workspace Rust minimum, toolchain, CI pins, and README requirements
+  aligned. The Pages overlay in `.github/pages-overlays/v0.23.0.patch` retains
+  Rust 1.100 for the historical site build at the pinned release commit.
 
 ## Cross-crate contracts
 

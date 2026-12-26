@@ -8,7 +8,7 @@ Applications depend on this crate for message derives and runtime traits, then
 choose an [embedded][embedded], [Dioxus][dioxus], or [Bevy][bevy] manager to
 resolve translations.
 
-Requires Rust 1.99 or newer. Configured message-owning packages provide
+Requires Rust 1.101 or newer. Configured message-owning packages provide
 `i18n.toml`, fallback FTL, and a build script using
 [`es-fluent-build`][build] for compile-time fallback validation.
 Use the derive macros to register messages for generation and cleanup, and

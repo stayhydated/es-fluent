@@ -127,7 +127,10 @@ fn binary_add_locale_reports_add_locale_wording_for_target_parse_errors() {
         .failure()
         .stdout(predicate::str::contains("Fluent FTL Add Locale"))
         .stderr(predicate::str::contains("Refusing to add locale data"))
-        .stderr(predicate::str::contains("parse errors"))
+        .stderr(
+            predicate::str::is_match(r"Fluent[\s│]+parse[\s│]+errors")
+                .expect("valid wrapped parse diagnostic pattern"),
+        )
         .stderr(predicate::str::contains("Refusing to sync").not());
 }
 
@@ -456,10 +459,14 @@ fn binary_add_locale_reports_requested_locale_ftl_for_target_ftl_directories() {
         .failure()
         .stdout(predicate::str::contains("Fluent FTL Add Locale"))
         .stderr(predicate::str::contains("Refusing to add locale data"))
-        .stderr(predicate::str::contains("requested"))
-        .stderr(predicate::str::contains("FTL path"))
-        .stderr(predicate::str::contains("not a"))
-        .stderr(predicate::str::contains("file"))
+        .stderr(
+            predicate::str::is_match(r"requested-[\s│]*locale[\s│]+FTL[\s│]+path")
+                .expect("valid wrapped requested-locale FTL path pattern"),
+        )
+        .stderr(
+            predicate::str::is_match(r"not[\s│]+a[\s│]+file")
+                .expect("valid wrapped file diagnostic pattern"),
+        )
         .stderr(predicate::str::contains("Refusing to sync").not())
         .stderr(predicate::str::contains("target FTL").not());
 
@@ -509,9 +516,14 @@ fn binary_add_locale_reports_requested_locale_parent_for_namespace_parent_files(
         .failure()
         .stdout(predicate::str::contains("Fluent FTL Add Locale"))
         .stderr(predicate::str::contains("Refusing to add locale data"))
-        .stderr(predicate::str::contains("requested"))
-        .stderr(predicate::str::contains("parent path"))
-        .stderr(predicate::str::contains("not a directory"))
+        .stderr(
+            predicate::str::is_match(r"requested-[\s│]*locale[\s│]+parent[\s│]+path")
+                .expect("valid wrapped requested-locale parent path pattern"),
+        )
+        .stderr(
+            predicate::str::is_match(r"not[\s│]+a[\s│]+directory")
+                .expect("valid wrapped directory diagnostic pattern"),
+        )
         .stderr(predicate::str::contains("Refusing to sync").not())
         .stderr(predicate::str::contains("target parent").not());
 

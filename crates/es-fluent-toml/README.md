@@ -9,7 +9,7 @@ asset paths, namespaces, domains, and missing-message or fallback-copy policies.
 Applications normally use it through [`es-fluent-cli`][cli], manager macros,
 or [`es-fluent-build`][build].
 
-Requires Rust 1.99 or newer.
+Requires Rust 1.101 or newer.
 
 ## Example
 

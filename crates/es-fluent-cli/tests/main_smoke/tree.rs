@@ -266,7 +266,10 @@ fn binary_tree_text_rust_links_rejects_ftl_path_directory_before_runner() {
         .assert()
         .failure()
         .stderr(predicate::str::contains("Expected FTL path to be a file"))
-        .stderr(predicate::str::contains("test-app.ftl"))
+        .stderr(
+            predicate::str::is_match(r"test-[\s│]*app\.ftl")
+                .expect("valid wrapped resource filename pattern"),
+        )
         .stderr(predicate::str::contains("could not compile").not());
 
     assert!(

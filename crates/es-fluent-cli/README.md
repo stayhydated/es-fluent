@@ -6,7 +6,7 @@
 The Cargo subcommand for generating, validating, synchronizing, formatting,
 inspecting, and cleaning `es-fluent` FTL resources for Rust application developers.
 
-Requires Rust 1.99 or newer.
+Requires Rust 1.101 or newer.
 
 Run it as `cargo es-fluent <COMMAND>` or invoke the installed
 `cargo-es-fluent` binary directly.

@@ -5,7 +5,7 @@
 Shared inventory, filesystem transaction, and runner protocol types
 used by `es-fluent-cli` and its integrations.
 
-Requires Rust 1.99 or newer.
+Requires Rust 1.101 or newer.
 
 This crate is intended for `es-fluent-cli`,
 `es-fluent-cli-helpers`, and compatible runner integrations.

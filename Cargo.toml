@@ -28,7 +28,7 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 publish = true
 repository = "https://github.com/stayhydated/es-fluent"
-rust-version = "1.99"
+rust-version = "1.101"
 version = "0.23.0"
 
 [workspace.dependencies]

@@ -6,7 +6,7 @@
 Support library for `es-fluent-cli`. It builds expected-key inventories
 for validation and plans FTL generation and cleanup.
 
-Requires Rust 1.99 or newer.
+Requires Rust 1.101 or newer.
 
 Application developers should use
 [`es-fluent-cli`][es-fluent-cli]. Depend on this crate

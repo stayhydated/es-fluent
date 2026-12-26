@@ -45,8 +45,7 @@ pub(super) fn hash_rs_sources(
 
     for path in files {
         if let Ok(content) = fs::read(&path) {
-            let relative_path = path.strip_prefix(src_dir).unwrap_or(&path);
-            let normalized_path = relative_path.to_slash_lossy();
+            let normalized_path = path.trim_prefix(src_dir).to_slash_lossy();
             hasher.update(normalized_path.as_bytes());
             hasher.update(&content);
         }
@@ -68,10 +67,7 @@ fn hash_reachable_build_sources(
     let graph = crate::source_inspector::reachable_source_graph(build_target_path, manifest_dir);
     let cacheable = graph.indeterminate_reasons.is_empty();
     for path in graph.paths {
-        let label = path
-            .strip_prefix(manifest_dir)
-            .unwrap_or(&path)
-            .to_slash_lossy();
+        let label = path.trim_prefix(manifest_dir).to_slash_lossy();
         hash_optional_file(hasher, &format!("custom-build:{label}"), &path);
     }
     cacheable

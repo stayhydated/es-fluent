@@ -12,35 +12,23 @@ pub(crate) struct I18nAssets {
 
 impl fmt::Debug for I18nAssets {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let languages = self
-            .languages
-            .iter()
-            .map(ToString::to_string)
-            .collect::<Vec<_>>();
-        let domains = self
-            .domains
-            .iter()
-            .map(|(domain, namespaces)| {
-                (
-                    domain.as_str(),
-                    namespaces
-                        .iter()
-                        .map(ResolvedNamespace::as_str)
-                        .collect::<Vec<_>>(),
-                )
-            })
-            .collect::<Vec<_>>();
-        let resource_specs_by_language = self
+        let languages = self.languages.iter().map(ToString::to_string);
+        let domains = self.domains.iter().map(|(domain, namespaces)| {
+            let names: Vec<_> = namespaces.iter().map(ResolvedNamespace::as_str).collect();
+            (domain.as_str(), names)
+        });
+        let specs = self
             .resource_specs_by_language
             .iter()
-            .map(|(language, specs)| (language.to_string(), specs))
-            .collect::<Vec<_>>();
+            .map(|(language, specs)| (language.to_string(), specs));
 
         f.debug_struct("I18nAssets")
             .field("root_path", &self.root_path)
-            .field("languages", &languages)
-            .field("domains", &domains)
-            .field("resource_specs_by_language", &resource_specs_by_language)
+            .field_with("languages", |f| f.debug_list().entries(languages).finish())
+            .field_with("domains", |f| f.debug_list().entries(domains).finish())
+            .field_with("resource_specs_by_language", |f| {
+                f.debug_list().entries(specs).finish()
+            })
             .finish()
     }
 }
