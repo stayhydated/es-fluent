@@ -106,9 +106,9 @@ serde = "1.0.230"
 serde_json = "1.0.157"
 serial_test = "4.0.1"
 similar = "3.3.0"
-stayhydated-dioxus = { git = "https://github.com/stayhydated/shared", rev = "f94ac78b7843eaae42ea823d28c171a4b17782fd" }
-stayhydated-site = { git = "https://github.com/stayhydated/shared", rev = "f94ac78b7843eaae42ea823d28c171a4b17782fd" }
-stayhydated-xtask = { git = "https://github.com/stayhydated/shared", rev = "f94ac78b7843eaae42ea823d28c171a4b17782fd" }
+stayhydated-dioxus = { git = "https://github.com/stayhydated/shared", rev = "aead5fe52be9e4a20e5dae15a59a8de727258df9" }
+stayhydated-site = { git = "https://github.com/stayhydated/shared", rev = "aead5fe52be9e4a20e5dae15a59a8de727258df9" }
+stayhydated-xtask = { git = "https://github.com/stayhydated/shared", rev = "aead5fe52be9e4a20e5dae15a59a8de727258df9" }
 strum = "0.28.0"
 syn = "3.0.10"
 temp-env = "0.3.6"
