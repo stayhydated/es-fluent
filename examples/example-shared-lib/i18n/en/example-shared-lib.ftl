@@ -41,6 +41,12 @@ country_label_variants-USA = Usa
 empty_struct_label = Empty Struct
 empty_struct = Empty Struct
 
+## Languages
+
+languages-En = English
+languages-FrFr = French (France)
+languages-ZhCn = Chinese (China)
+
 ## SplitVariants
 
 split_variants_label = Split Variants
@@ -60,9 +66,3 @@ split_variants_label_variants-country = Country
 
 usa_state_label = Usa State
 usa_state-A = A
-
-## Languages
-
-languages-En = English
-languages-FrFr = French (France)
-languages-ZhCn = Chinese (China)

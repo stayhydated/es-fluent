@@ -41,6 +41,15 @@ country_label_variants-USA = 美国
 empty_struct_label = 空结构体
 empty_struct = 空结构体
 
+## Languages
+
+# es-fluent: same-as-fallback
+languages-En = English
+# es-fluent: same-as-fallback
+languages-FrFr = French (France)
+# es-fluent: same-as-fallback
+languages-ZhCn = Chinese (China)
+
 ## SplitVariants
 
 split_variants_label = 拆分变体
@@ -61,12 +70,3 @@ split_variants_label_variants-country = 国家
 usa_state_label = 美国州
 # es-fluent: same-as-fallback
 usa_state-A = A
-
-## Languages
-
-# es-fluent: same-as-fallback
-languages-En = English
-# es-fluent: same-as-fallback
-languages-FrFr = French (France)
-# es-fluent: same-as-fallback
-languages-ZhCn = Chinese (China)
