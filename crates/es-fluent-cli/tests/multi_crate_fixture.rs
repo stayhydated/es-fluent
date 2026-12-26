@@ -213,8 +213,11 @@ fn multi_crate_generate_planning_failure_leaves_every_package_unchanged() {
 
     cli(fixture.path(), &target, "generate")
         .arg("--force-run")
+        .env("NO_COLOR", "1")
         .assert()
         .failure()
+        .stdout(predicate::str::contains("Unchanged: owner-a"))
+        .stdout(predicate::str::contains("owner-a generated in").not())
         .stderr(predicate::str::contains("Fluent parse errors"));
 
     assert_eq!(
@@ -242,8 +245,11 @@ fn multi_crate_clean_planning_failure_leaves_every_package_unchanged() {
 
     cli(fixture.path(), &target, "clean")
         .arg("--force-run")
+        .env("NO_COLOR", "1")
         .assert()
         .failure()
+        .stdout(predicate::str::contains("Unchanged: owner-a"))
+        .stdout(predicate::str::contains("owner-a cleaned in").not())
         .stderr(predicate::str::contains("Fluent parse errors"));
 
     assert_eq!(
