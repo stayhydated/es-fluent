@@ -5,7 +5,7 @@ use es_fluent_derive_core::expansion::{
 use es_fluent_shared::namer;
 
 use crate::macros::ir::MessageEntrySpec;
-use crate::macros::utils::{CodegenContext, InventoryOutput};
+use crate::macros::utils::{CodegenContext, InventoryOutput, localize_ident};
 use proc_macro2::TokenStream;
 use quote::quote;
 
@@ -20,6 +20,7 @@ fn skipped_variant_message_match_arm(
     let variant_ident = model.ident();
     let variant_name = namer::rust_ident_name(variant_ident);
     let es_fluent = context.facade_path().tokens();
+    let localize = localize_ident();
 
     match model.shape() {
         EsFluentEnumVariantShape::Unit => {
@@ -56,7 +57,7 @@ fn skipped_variant_message_match_arm(
                 quote! {
                     Self::#variant_ident(#(#field_pats),*) => {
                         use #es_fluent::FluentMessage as _;
-                        #delegate_ident.to_fluent_string_with(localize)
+                        #delegate_ident.to_fluent_string_with(#localize)
                     }
                 }
             } else {
@@ -80,7 +81,7 @@ fn skipped_variant_message_match_arm(
                 quote! {
                     #pattern => {
                         use #es_fluent::FluentMessage as _;
-                        #field_ident.to_fluent_string_with(localize)
+                        #field_ident.to_fluent_string_with(#localize)
                     }
                 }
             } else {
@@ -178,9 +179,9 @@ fn localized_variant_match_arm(
             fields,
             has_skipped_fields,
         } => {
-            let field_pats: Vec<_> = fields.iter().map(|field| field.binding()).collect();
+            let field_pats = fields.iter().map(|field| field.binding());
             let pattern = if *has_skipped_fields {
-                quote! { Self::#variant_ident { #(#field_pats),*, .. } }
+                quote! { Self::#variant_ident { #(#field_pats,)* .. } }
             } else {
                 quote! { Self::#variant_ident { #(#field_pats),* } }
             };
