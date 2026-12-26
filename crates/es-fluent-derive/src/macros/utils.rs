@@ -272,6 +272,12 @@ pub fn generate_field_argument(
     }
 }
 
+// Keep generated locals distinct from named enum fields, including inside
+// user-provided transforms that refer to other fields by name.
+pub(crate) fn localize_ident() -> syn::Ident {
+    syn::Ident::new("localize", proc_macro2::Span::mixed_site())
+}
+
 pub fn generate_fluent_message_impl(
     context: &CodegenContext,
     ident: &syn::Ident,
@@ -280,12 +286,13 @@ pub fn generate_fluent_message_impl(
 ) -> TokenStream {
     let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
     let es_fluent = context.facade_path().tokens();
+    let localize = localize_ident();
 
     quote! {
         impl #impl_generics #es_fluent::FluentMessage for #ident #ty_generics #where_clause {
             fn to_fluent_string_with(
                 &self,
-                localize: &mut #es_fluent::FluentMessageLookup<'_>,
+                #localize: &mut #es_fluent::FluentMessageLookup<'_>,
             ) -> String {
                 #body
             }

@@ -7,8 +7,13 @@ use quote::{quote, quote_spanned};
 use syn::Ident;
 
 use crate::macros::utils::{
-    CodegenContext, static_argument_name_tokens, static_entry_id_tokens, static_message_key_tokens,
+    CodegenContext, localize_ident, static_argument_name_tokens, static_entry_id_tokens,
+    static_message_key_tokens,
 };
+
+fn args_ident() -> Ident {
+    Ident::new("args", proc_macro2::Span::mixed_site())
+}
 
 #[derive(Clone)]
 pub(crate) struct FluentArgument {
@@ -21,12 +26,14 @@ impl FluentArgument {
         let value_expr = &self.value_expr;
         let es_fluent = context.facade_path().tokens();
         let key = static_argument_name_tokens(context, self.metadata.name());
+        let localize = localize_ident();
+        let args = args_ident();
         quote! {
             {
                 use #es_fluent::__private::IntoFluentArgumentValue as _;
-                args.insert(
+                #args.insert(
                     #key,
-                    (#value_expr).into_fluent_argument_value(localize),
+                    (#value_expr).into_fluent_argument_value(#localize),
                 );
             }
         }
@@ -100,11 +107,13 @@ impl LocalizeCallSpec {
             self.source_span,
         );
 
+        let localize = localize_ident();
         if self.arguments.is_empty() {
             quote! {
-                localize(#key_expr, None)
+                #localize(#key_expr, None)
             }
         } else {
+            let args = args_ident();
             let inserts: Vec<_> = self
                 .arguments
                 .iter()
@@ -113,9 +122,9 @@ impl LocalizeCallSpec {
 
             quote! {
                 {
-                    let mut args = #es_fluent::FluentArgs::new();
+                    let mut #args = #es_fluent::FluentArgs::new();
                     #(#inserts)*
-                    localize(#key_expr, Some(&args))
+                    #localize(#key_expr, Some(&#args))
                 }
             }
         }

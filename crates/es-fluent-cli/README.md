@@ -41,6 +41,8 @@ previews pending changes before `check` validates all locales.
 
 Run `cargo es-fluent doctor` for a read-only setup report. Add `--output json`
 for configuration, build-script, manager, policy, and catalog checks.
+If `es-fluent-build` is optional, verify that your selected features enable
+it before relying on the build script.
 
 Inspect fallback resources or every locale:
 
@@ -68,7 +70,7 @@ Use `--path` for a crate or workspace and `--package` for
 one configured package. Preview destructive cleanup and aggressive generation
 with `--dry-run`.
 
-`sync` and `add-locale` check for duplicate IDs before writing or showing a
+`generate`, `sync`, and `add-locale` check for duplicate IDs before writing or showing a
 preview. Within one package, locale, and domain, a message `brand` conflicts
 with a term `-brand` even when they live in different namespace files.
 

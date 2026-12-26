@@ -86,7 +86,9 @@ features, `define_i18n_module!()` registration, and the package-local strict or
 targets, so comments, strings, unreferenced files, and an unused root `build.rs`
 do not count as integration evidence. Errors produce a non-zero exit code.
 Warnings identify cases where static inspection cannot prove the integration
-and request manual verification.
+and request manual verification. If `es-fluent-build` is optional, check that
+the enabled Cargo features include it whenever your build script calls
+`track_i18n_assets()`.
 
 ## Generate fallback resources
 
@@ -104,6 +106,11 @@ cargo es-fluent generate --mode aggressive --dry-run
 ~~~
 
 `--dry-run` previews changes without writing them.
+Generation checks the proposed fallback files together with the existing
+files in each affected domain. A message `brand` and a term `-brand` conflict
+even in separate namespaces. Conservative mode also rejects duplicate entries
+in the input file so you can choose which translation to keep.
+
 Generation refreshes derive inventory with `cargo check --lib` using the
 workspace's Cargo configuration and cache. The collector checks the producer
 format and compilation unit before saving its snapshot under `.es-fluent`.

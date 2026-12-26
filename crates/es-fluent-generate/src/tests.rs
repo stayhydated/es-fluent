@@ -265,6 +265,136 @@ fn generate_rejects_duplicate_keys_across_types() {
 }
 
 #[test]
+fn generate_reports_an_invalid_package_domain_instead_of_panicking() {
+    let temp = tempfile::tempdir().expect("tempdir");
+    let item = test_type("Hello", vec![test_variant("Hello", "hello", &[])]);
+    let error = generate(
+        "123-demo",
+        temp.path(),
+        temp.path(),
+        &[item],
+        FluentParseMode::Conservative,
+        false,
+    )
+    .expect_err("a Fluent domain must start with a letter");
+    assert!(matches!(
+        error,
+        es_fluent_shared::EsFluentError::InvalidFluentIdentifier { identifier, .. }
+            if identifier == "123-demo"
+    ));
+    assert!(!temp.path().join("123-demo.ftl").exists());
+}
+
+#[test]
+fn conservative_generation_rejects_existing_terms_that_conflict_with_new_messages() {
+    for relative_path in ["demo.ftl", "demo/forms/title.ftl"] {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let existing = temp.path().join(relative_path);
+        fs::create_dir_all(existing.parent().unwrap()).expect("create resource directory");
+        let original = "-brand = Manual term\n";
+        fs::write(&existing, original).expect("write existing term");
+        let brand = test_type("Brand", vec![test_variant("Brand", "brand", &[])]);
+
+        let error = generate(
+            "demo",
+            temp.path(),
+            temp.path(),
+            &[brand],
+            FluentParseMode::Conservative,
+            false,
+        )
+        .expect_err("messages and terms share a domain even across namespaces");
+
+        assert!(
+            error
+                .to_string()
+                .contains("duplicate Fluent entry 'brand' in domain 'demo'")
+        );
+        assert_eq!(fs::read_to_string(&existing).unwrap(), original);
+        if relative_path != "demo.ftl" {
+            assert!(!temp.path().join("demo.ftl").exists());
+        }
+    }
+}
+
+#[test]
+fn generation_validates_the_final_catalog_across_planned_files() {
+    let temp = tempfile::tempdir().expect("tempdir");
+    let root = temp.path();
+    let base = root.join("ui.ftl");
+    let original = "-brand = Manual term\n";
+    fs::write(&base, original).expect("write existing term");
+    let items = [
+        test_type_with_domain("Hello", vec![test_variant("Hello", "hello", &[])], "ui"),
+        test_type_with_domain_and_namespace(
+            "Brand",
+            vec![test_variant("Brand", "brand", &[])],
+            "ui",
+            Some(NamespaceRule::literal("forms").unwrap()),
+        ),
+    ];
+
+    let error = generate(
+        "demo",
+        root,
+        root,
+        &items,
+        FluentParseMode::Conservative,
+        true,
+    )
+    .expect_err("a preview must detect collisions in the proposed catalog");
+    assert!(
+        error
+            .to_string()
+            .contains("duplicate Fluent entry 'brand' in domain 'ui'")
+    );
+    assert_eq!(fs::read_to_string(&base).unwrap(), original);
+    assert!(!root.join("ui").exists());
+
+    generate(
+        "demo",
+        root,
+        root,
+        &items,
+        FluentParseMode::Aggressive,
+        false,
+    )
+    .expect("aggressive regeneration replaces the conflicting term");
+    assert!(!fs::read_to_string(base).unwrap().contains("-brand"));
+    assert!(
+        fs::read_to_string(root.join("ui/forms.ftl"))
+            .unwrap()
+            .contains("brand =")
+    );
+}
+
+#[test]
+fn conservative_generation_does_not_silently_drop_duplicate_translations() {
+    let temp = tempfile::tempdir().expect("tempdir");
+    let path = temp.path().join("demo.ftl");
+    let original = "hello = Hello\nhello = Welcome\n";
+    fs::write(&path, original).expect("write duplicate messages");
+    let hello = test_type("Hello", vec![test_variant("Hello", "hello", &[])]);
+
+    let error = generate(
+        "demo",
+        temp.path(),
+        temp.path(),
+        &[hello],
+        FluentParseMode::Conservative,
+        false,
+    )
+    .expect_err("a conservative merge must not select a translation for the user");
+
+    assert!(
+        error
+            .to_string()
+            .contains("duplicate Fluent entry 'hello' in domain 'demo'")
+    );
+    assert_eq!(fs::read_to_string(path).unwrap(), original);
+}
+
+#[test]
 fn generate_allows_the_same_id_in_independent_domains() {
     let temp = tempfile::tempdir().expect("tempdir");
     let ui = test_type_with_domain(

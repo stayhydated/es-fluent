@@ -101,12 +101,26 @@ pub(super) fn diagnose_crate(krate: &CrateInfo, workspace_root: &Path) -> Vec<Do
         },
     };
 
-    if !manifest.build_helpers.is_empty() {
+    let build_helper_roots = manifest
+        .build_helpers
+        .iter()
+        .filter(|dependency| !dependency.optional)
+        .map(|dependency| dependency.alias.replace('-', "_"))
+        .collect::<Vec<_>>();
+    if !build_helper_roots.is_empty() {
         pass(
             &mut checks,
             &package,
             "build_dependency",
             "es-fluent-build is declared under build-dependencies",
+        );
+    } else if !manifest.build_helpers.is_empty() {
+        warn(
+            &mut checks,
+            &package,
+            "build_dependency",
+            "es-fluent-build is optional and its active state could not be proven",
+            "make es-fluent-build required or verify that the selected Cargo features enable it",
         );
     } else if !manifest.conditional_build_helpers.is_empty() {
         let targets = manifest
@@ -136,11 +150,6 @@ pub(super) fn diagnose_crate(krate: &CrateInfo, workspace_root: &Path) -> Vec<Do
 
     if let Some(build_target) = &krate.custom_build_target_path {
         let target_path = relative_path(build_target, workspace_root);
-        let build_helper_roots = manifest
-            .build_helpers
-            .iter()
-            .map(|dependency| dependency.alias.replace('-', "_"))
-            .collect::<Vec<_>>();
         match crate::source_inspector::inspect(
             build_target,
             &krate.manifest_dir,

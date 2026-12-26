@@ -80,9 +80,10 @@ pub fn plan_generate_inventory(
 ) -> EsFluentResult<FileTransaction> {
     let mut transaction = FileTransaction::default();
 
-    let operation = OutputOperation::Generate(mode);
-    for output in pipeline::plan_outputs(crate_name, i18n_path, manifest_dir, items)? {
-        pipeline::plan_output_operation(output, &operation, &mut transaction)?;
+    let outputs = pipeline::plan_outputs(crate_name, i18n_path, manifest_dir, items)?;
+    let mut operation = OutputOperation::generate(mode, i18n_path, &outputs)?;
+    for output in outputs {
+        pipeline::plan_output_operation(output, &mut operation, &mut transaction)?;
     }
 
     Ok(transaction)

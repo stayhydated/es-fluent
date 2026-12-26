@@ -444,6 +444,19 @@ fn binary_doctor_follows_custom_build_and_library_target_graphs() {
 
 #[test]
 fn binary_doctor_does_not_pass_inactive_target_build_dependency() {
+    assert_conditional_build_helper(
+        r#"[target.'cfg(target_os = "none")'.build-dependencies]"#,
+        "",
+        r#"target_os = "none""#,
+    );
+}
+
+#[test]
+fn binary_doctor_does_not_pass_optional_build_dependency() {
+    assert_conditional_build_helper("[build-dependencies]", ", optional = true", "optional");
+}
+
+fn assert_conditional_build_helper(table: &str, options: &str, reason: &str) {
     let temp = fixtures::create_workspace();
     let crates_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
@@ -455,7 +468,8 @@ fn binary_doctor_does_not_pass_inactive_target_build_dependency() {
     std::fs::write(
         temp.path().join("Cargo.toml"),
         format!(
-            "[package]\nname = \"test-app\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[target.'cfg(target_os = \"none\")'.build-dependencies]\nes-fluent-build = {{ path = \"{build_path}\" }}\n"
+            "{}\n{table}\nes-fluent-build = {{ path = \"{build_path}\"{options} }}\n",
+            fixtures::CARGO_TOML
         ),
     )
     .expect("write Cargo.toml");
@@ -490,12 +504,14 @@ fn binary_doctor_does_not_pass_inactive_target_build_dependency() {
             && check["status"] == "warning"
             && check["message"]
                 .as_str()
-                .is_some_and(|message| message.contains("target_os = \"none\""))
+                .is_some_and(|message| message.contains(reason))
     }));
     assert!(
-        !checks
-            .iter()
-            .any(|check| { check["category"] == "build_dependency" && check["status"] == "pass" })
+        !checks.iter().any(|check| {
+            (check["category"] == "build_dependency" || check["category"] == "build_script")
+                && check["status"] == "pass"
+        }),
+        "{checks:?}"
     );
 }
 

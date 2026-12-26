@@ -103,7 +103,7 @@ fn plan_clean_locale(
 ) -> EsFluentResult<FileTransaction> {
     let mut transaction = FileTransaction::default();
 
-    let operation = crate::pipeline::OutputOperation::Clean;
+    let mut operation = crate::pipeline::OutputOperation::Clean;
     let planned_outputs =
         crate::pipeline::plan_outputs(crate_name, i18n_path, manifest_dir, items)?;
     let expected_main_files = planned_outputs
@@ -118,7 +118,7 @@ fn plan_clean_locale(
         .collect::<HashSet<_>>();
 
     for output in planned_outputs {
-        crate::pipeline::plan_output_operation(output, &operation, &mut transaction)?;
+        crate::pipeline::plan_output_operation(output, &mut operation, &mut transaction)?;
     }
     for domain in owned_domains {
         let main_file_path = i18n_path.join(format!("{domain}.ftl"));
@@ -156,29 +156,9 @@ fn plan_stale_namespace_files(
     expected_namespace_files: &HashSet<PathBuf>,
 ) -> EsFluentResult<bool> {
     let namespace_root = i18n_path.join(crate_name);
-    if !namespace_root.is_dir() {
-        return Ok(false);
-    }
-
     let mut changed = false;
-    let mut pending = vec![namespace_root.clone()];
-
-    while let Some(dir) = pending.pop() {
-        for entry in fs::read_dir(&dir)? {
-            let entry = entry?;
-            let path = entry.path();
-            if entry.file_type()?.is_dir() {
-                pending.push(path);
-                continue;
-            }
-
-            if path.extension().and_then(|ext| ext.to_str()) != Some("ftl") {
-                continue;
-            }
-            if expected_namespace_files.contains(&path) {
-                continue;
-            }
-
+    for path in crate::io::namespace_files(&namespace_root)? {
+        if !expected_namespace_files.contains(&path) {
             transaction
                 .plan_remove(&path)
                 .map_err(std::io::Error::other)?;

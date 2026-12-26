@@ -93,7 +93,15 @@ pub(crate) fn plan_and_commit(
         .collect::<Vec<_>>();
     let (mut results, transactions): (Vec<_>, Vec<_>) = planned.into_iter().unzip();
 
-    if results.iter().any(|result| result.error.is_some()) || action.is_dry_run() {
+    if action.is_dry_run() {
+        return results;
+    }
+
+    if results.iter().any(|result| result.error.is_some()) {
+        // The entire transaction is skipped, including successfully planned changes.
+        for result in &mut results {
+            result.changed = false;
+        }
         return results;
     }
 

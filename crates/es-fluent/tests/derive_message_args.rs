@@ -133,6 +133,53 @@ fn derived_struct_borrowed_bool_and_optional_borrowed_bool_fields_compile_and_re
 }
 
 #[test]
+fn derived_enum_with_all_named_fields_skipped_still_looks_up_the_message() {
+    #[derive(EsFluent)]
+    enum Notice {
+        Hidden {
+            #[fluent(skip)]
+            _detail: bool,
+        },
+    }
+
+    let message = Notice::Hidden { _detail: true };
+    let rendered = message.to_fluent_string_with(&mut |key, args| {
+        assert!(args.is_none());
+        key.id().as_str().to_owned()
+    });
+    assert_eq!(rendered, "notice-Hidden");
+}
+
+#[test]
+fn derived_enum_fields_do_not_shadow_the_lookup_or_argument_map() {
+    #[derive(EsFluent)]
+    enum Notice {
+        Named {
+            args: bool,
+            #[fluent(value = |flag: &bool| *flag && *args)]
+            localize: bool,
+        },
+        #[fluent(skip)]
+        Delegate { localize: DerivedBoolStruct },
+    }
+
+    let args = render_args(&Notice::Named {
+        args: false,
+        localize: true,
+    });
+    assert_eq!(args["args"], "false");
+    assert_eq!(args["localize"], "false");
+
+    let delegated = render_args(&Notice::Delegate {
+        localize: DerivedBoolStruct {
+            enabled: true,
+            maybe_enabled: None,
+        },
+    });
+    assert_eq!(delegated["enabled"], "true");
+}
+
+#[test]
 fn derived_enum_named_bool_and_optional_bool_fields_compile_and_render() {
     let args = render_args(&DerivedBoolEnum::Named {
         enabled: true,

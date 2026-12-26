@@ -26,7 +26,8 @@ It checks configuration, fallback resources, Cargo's selected library and
 custom-build target graphs, build helper wiring, managers and features,
 registration, package-local missing-message policy, and fallback catalog inputs.
 A warning means static inspection could not prove the integration and requires
-manual verification.
+manual verification. For an optional `es-fluent-build` dependency, check which
+Cargo features enable the helper before assuming the build script can call it.
 
 In `watch`, transient Cargo metadata errors leave the previous build-source
 graph and watches active. Save the corrected manifest to retry discovery in the
@@ -74,7 +75,7 @@ Use `sync --locale <LANG> --create` when explicit locale creation
 needs the `sync` JSON surface. `--create` and
 `--all-locales` are mutually exclusive.
 
-If `sync` or `add-locale` reports a duplicate Fluent entry, check all namespace
+If `generate`, `sync`, or `add-locale` reports a duplicate Fluent entry, check all namespace
 files in the affected domain, including target-only files. Messages and terms
 share one ID space within each package, domain, and locale.
 
