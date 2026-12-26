@@ -6,6 +6,24 @@ use serde_json::Value;
 use std::io::{BufRead as _, Read as _};
 use std::process::Stdio;
 
+// Miette can insert a colored continuation bar at different points depending
+// on the workspace path. Match the wording independently of terminal styling.
+fn wrapped_diagnostic(pattern: &'static str) -> impl Predicate<str> {
+    let message = predicate::str::is_match(pattern).expect("valid diagnostic pattern");
+    predicate::function(move |text: &str| {
+        message.eval(&anstream::adapter::strip_str(text).to_string())
+    })
+    .name(pattern)
+}
+
+#[test]
+fn wrapped_diagnostic_preserves_wording_across_colored_line_breaks() {
+    let requested = wrapped_diagnostic(r"requested-[\s│]*locale[\s│]+FTL[\s│]+path");
+    assert!(requested.eval("requested-locale FTL path"));
+    assert!(requested.eval("requested-\n  \x1b[31m│\x1b[0m locale FTL path"));
+    assert!(!requested.eval("requested-\n  \x1b[31m│\x1b[0m locale parent path"));
+}
+
 const SUBCOMMANDS: &[&str] = &[
     "generate",
     "watch",

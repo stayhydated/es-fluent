@@ -266,10 +266,7 @@ fn binary_tree_text_rust_links_rejects_ftl_path_directory_before_runner() {
         .assert()
         .failure()
         .stderr(predicate::str::contains("Expected FTL path to be a file"))
-        .stderr(
-            predicate::str::is_match(r"test-[\s│]*app\.ftl")
-                .expect("valid wrapped resource filename pattern"),
-        )
+        .stderr(wrapped_diagnostic(r"test-[\s│]*app\.ftl"))
         .stderr(predicate::str::contains("could not compile").not());
 
     assert!(
@@ -557,10 +554,7 @@ fn binary_tree_json_reports_ftl_parse_errors_and_fails() {
         .stderr(
             predicate::str::contains("failed to parse FTL file 'test-app.ftl'")
                 // Fancy diagnostics can wrap the message after a long workspace path.
-                .and(
-                    predicate::str::is_match(r"Fluent[\s│]+parse[\s│]+errors")
-                        .expect("valid wrapped diagnostic pattern"),
-                ),
+                .and(wrapped_diagnostic(r"Fluent[\s│]+parse[\s│]+errors")),
         );
 }
 
