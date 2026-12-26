@@ -1,5 +1,5 @@
 use crate::pages::i18n::{
-    CourtyardLocaleStatus, CourtyardWelcome, DemoLanguage, EmberEchoCopy, PiesAtDusk,
+    CourtyardLocaleStatus, CourtyardWelcome, EmberEchoCopy, INITIAL_LANGUAGE, PiesAtDusk,
     demo_languages,
 };
 use crate::site::{
@@ -7,6 +7,7 @@ use crate::site::{
     routing::PageKind,
 };
 use dioxus::prelude::*;
+use es_fluent::unic_langid::LanguageIdentifier;
 use es_fluent_manager_dioxus::{DioxusAssetI18nProvider, use_i18n};
 use stayhydated_dioxus::{
     NavigationTarget, StayhydatedProjectPortalShell, select, surface_reveal_style,
@@ -16,7 +17,7 @@ use stayhydated_dioxus::{
 pub(crate) fn DioxusPage() -> Element {
     rsx! {
         DioxusAssetI18nProvider {
-            initial_language: DemoLanguage::default().into(),
+            initial_language: INITIAL_LANGUAGE,
             DioxusDemoContent {}
         }
     }
@@ -48,19 +49,19 @@ fn DioxusDemoContent() -> Element {
 
     let selected = use_memo({
         let i18n = i18n.clone();
-        move || Some(DemoLanguage::try_from(&i18n.requested_language()).unwrap_or_default())
+        move || Some(i18n.requested_language())
     });
     let options = use_hook(demo_languages);
-    let active_language = selected().unwrap_or_default();
+    let active_language = selected().unwrap_or(INITIAL_LANGUAGE);
     let selected_label = options
         .iter()
         .find(|option| option.value == active_language)
         .map_or_else(
-            || active_language.english_name().to_owned(),
+            || active_language.to_string(),
             |option| option.label.clone(),
         );
     let i18n_for_select = i18n.clone();
-    let on_change = move |next_language: Option<DemoLanguage>| {
+    let on_change = move |next_language: Option<LanguageIdentifier>| {
         let Some(next_language) = next_language else {
             return;
         };
@@ -91,7 +92,7 @@ fn DioxusDemoContent() -> Element {
     let page_output_dir = crate::site::routing::output_dir(PageKind::Dioxus);
     let site_root = crate::site::routing::site_root_prefix(&page_output_dir);
     let hero_src = format!("{site_root}assets/pizzerias/ember-and-echo.webp");
-    let document_language = i18n.requested_language().to_string();
+    let document_language = active_language.to_string();
 
     rsx! {
         StayhydatedProjectPortalShell {
@@ -110,26 +111,26 @@ fn DioxusDemoContent() -> Element {
                             p { class: "courtyard-manifesto", "{manifesto}" }
                         }
                         div { class: "courtyard-language",
-                            select::Select::<DemoLanguage> {
+                            select::Select::<LanguageIdentifier> {
                                 value: Some(selected.into()),
                                 on_value_change: on_change,
                                 select::SelectTrigger {
                                     aria_label: select_label.clone(),
-                                    select::SelectValue { lang: active_language.code(), placeholder: selected_label }
+                                    select::SelectValue { lang: active_language.to_string(), placeholder: selected_label }
                                 }
                                 select::SelectList { aria_label: select_label,
                                     for (index, option) in options.iter().enumerate() {
                                         {
-                                            let language = option.value;
+                                            let language = &option.value;
                                             let label = &option.label;
-                                            let active = Some(language) == selected();
+                                            let active = language == &active_language;
                                             rsx! {
-                                                select::SelectOption::<DemoLanguage> {
-                                                    key: "{language:?}",
+                                                select::SelectOption::<LanguageIdentifier> {
+                                                    key: "{language}",
                                                     index,
-                                                    value: language,
+                                                    value: language.clone(),
                                                     text_value: Some(label.clone()),
-                                                    lang: language.code(),
+                                                    lang: language.to_string(),
                                                     "{label}"
                                                     if active {
                                                         select::SelectItemIndicator {}
