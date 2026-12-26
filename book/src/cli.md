@@ -106,6 +106,11 @@ cargo es-fluent generate --mode aggressive --dry-run
 ~~~
 
 `--dry-run` previews changes without writing them.
+Generation checks the proposed fallback files together with the existing
+files in each affected domain. A message `brand` and a term `-brand` conflict
+even in separate namespaces. Conservative mode also rejects duplicate entries
+in the input file so you can choose which translation to keep.
+
 Generation refreshes derive inventory with `cargo check --lib` using the
 workspace's Cargo configuration and cache. The collector checks the producer
 format and compilation unit before saving its snapshot under `.es-fluent`.

@@ -70,7 +70,7 @@ Use `--path` for a crate or workspace and `--package` for
 one configured package. Preview destructive cleanup and aggressive generation
 with `--dry-run`.
 
-`sync` and `add-locale` check for duplicate IDs before writing or showing a
+`generate`, `sync`, and `add-locale` check for duplicate IDs before writing or showing a
 preview. Within one package, locale, and domain, a message `brand` conflicts
 with a term `-brand` even when they live in different namespace files.
 

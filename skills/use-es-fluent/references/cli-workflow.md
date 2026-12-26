@@ -75,7 +75,7 @@ Use `sync --locale <LANG> --create` when explicit locale creation
 needs the `sync` JSON surface. `--create` and
 `--all-locales` are mutually exclusive.
 
-If `sync` or `add-locale` reports a duplicate Fluent entry, check all namespace
+If `generate`, `sync`, or `add-locale` reports a duplicate Fluent entry, check all namespace
 files in the affected domain, including target-only files. Messages and terms
 share one ID space within each package, domain, and locale.
 

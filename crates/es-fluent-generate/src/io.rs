@@ -5,6 +5,44 @@ use fs_err as fs;
 use std::io::{Error, ErrorKind};
 use std::path::{Path, PathBuf};
 
+/// Enumerate the namespace resources that share a domain with its base file.
+pub(crate) fn namespace_files(root: &Path) -> std::io::Result<Vec<PathBuf>> {
+    let mut files = Vec::new();
+    match fs::symlink_metadata(root) {
+        Ok(metadata) if metadata.file_type().is_symlink() => {
+            return Err(Error::new(
+                ErrorKind::InvalidInput,
+                format!("Expected a real namespace directory: {}", root.display()),
+            ));
+        },
+        Ok(metadata) if !metadata.is_dir() => return Ok(files),
+        Ok(_) => {},
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(files),
+        Err(error) => return Err(error),
+    }
+    let mut pending = vec![root.to_path_buf()];
+    while let Some(dir) = pending.pop() {
+        for entry in fs::read_dir(dir)? {
+            let entry = entry?;
+            let path = entry.path();
+            let file_type = entry.file_type()?;
+            if file_type.is_dir() {
+                pending.push(path);
+            } else if path.extension().is_some_and(|ext| ext == "ftl") {
+                if !file_type.is_file() {
+                    return Err(Error::new(
+                        ErrorKind::InvalidInput,
+                        format!("Expected a regular FTL file: {}", path.display()),
+                    ));
+                }
+                files.push(path);
+            }
+        }
+    }
+    files.sort();
+    Ok(files)
+}
+
 #[cfg(test)]
 pub(crate) fn print_diff(old: &str, new: &str) {
     let mut output = String::new();
