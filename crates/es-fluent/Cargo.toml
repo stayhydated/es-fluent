@@ -33,7 +33,7 @@ icu-datetime = [
   "dep:intl-memoizer",
   "dep:writeable",
 ]
-jiff = [ "dep:jiff", "icu-datetime", "icu_datetime/unstable_jiff_0_2" ]
+jiff = [ "dep:jiff", "dep:jiff-icu", "icu-datetime" ]
 
 [dependencies]
 es-fluent-derive = { optional = true, workspace = true }
@@ -49,6 +49,7 @@ icu_time = { optional = true, workspace = true }
 intl-memoizer = { optional = true, workspace = true }
 inventory = { workspace = true }
 jiff = { optional = true, workspace = true }
+jiff-icu = { optional = true, workspace = true }
 unic-langid = { features = [ "macros" ], workspace = true }
 writeable = { optional = true, workspace = true }
 

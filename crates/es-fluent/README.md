@@ -8,7 +8,7 @@ Applications depend on this crate for message derives and runtime traits, then
 choose an [embedded][embedded], [Dioxus][dioxus], or [Bevy][bevy] manager to
 resolve translations.
 
-Requires Rust 1.99 or newer. Configured message-owning packages provide
+Requires Rust 1.101 or newer. Configured message-owning packages provide
 `i18n.toml`, fallback FTL, and a build script using
 [`es-fluent-build`][build] for compile-time fallback validation.
 Use the derive macros to register messages for generation and cleanup, and
@@ -24,8 +24,8 @@ The default feature set enables `derive`.
 | `icu-datetime` | No | Formats `SystemTime` and `Duration` arguments with ICU4X in the active locale. |
 | `jiff` | No | Enables `icu-datetime` and Jiff temporal arguments. |
 
-The next incompatible release removes the `chrono` feature. Enable `jiff` and
-use Jiff 0.2 temporal types instead. The `icu-datetime` feature still supports
+Replace the `chrono` feature with `jiff` and use Jiff 1 temporal types, including
+`jiff::ZonedDateTime` for zoned values. The `icu-datetime` feature still supports
 standard-library and ICU4X temporal arguments without Jiff.
 
 ## Example

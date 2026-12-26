@@ -9,8 +9,7 @@ use std::path::{Path, PathBuf};
 /// The main file and all its namespace files belong to the same domain.
 pub(crate) fn domain_from_locale_relative_path(path: &Path) -> Option<FluentDomain> {
     let first = path.components().next()?.as_os_str().to_str()?;
-    let domain = first.strip_suffix(".ftl").unwrap_or(first);
-    FluentDomain::try_new(domain.to_string()).ok()
+    FluentDomain::try_new(first.trim_suffix(".ftl")).ok()
 }
 
 /// Build the path to the main FTL file for a crate in a locale.

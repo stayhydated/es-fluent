@@ -9,7 +9,7 @@ desktop apps, and services. Depend on this concrete manager alongside the
 state for shared locale switching, or use `EmbeddedModules` to prepare
 independent renderers for individual languages.
 
-Requires Rust 1.99 or newer. The registration macro compiles the configured
+Requires Rust 1.101 or newer. The registration macro compiles the configured
 locale files into the binary in every profile and target.
 
 ## Features

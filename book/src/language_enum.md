@@ -6,43 +6,32 @@ directories, includes the fallback locale, and supplies manager conversions.
 
 ## Configure the dependency
 
-This source migration targets the next incompatible release after `0.21`.
-The ISO companion uses the unreleased manager and build-manifest APIs; it is
-not a standalone release compatible with registry-only `es-fluent` dependencies.
-Keep its revision and the es-fluent source overrides together.
-
-For an external application using the embedded manager, this pinned setup
-matches the integration in this repository:
+Choose an ISO Types release that uses your ES Fluent release line. The
+embedded manager and the generated enum must share the same Fluent traits.
+This example uses the published ISO Types 0.3 and ES Fluent 0.23 pair.
 
 ```toml
 [dependencies]
-es-fluent = "0.21.2"
-es-fluent-manager-embedded = "0.21.2"
-iso-types = { git = "https://github.com/stayhydated/iso-types", rev = "1820793487f47ac93536195f35b0940780eb1473", features = ["locales", "fluent"] }
+es-fluent = "0.23.0"
+es-fluent-manager-embedded = "0.23.0"
+iso-types = { version = "0.3.0", features = ["locales", "fluent"] }
 
 [build-dependencies]
-es-fluent-build = "0.21.2"
-
-[patch.crates-io]
-es-fluent = { git = "https://github.com/stayhydated/es-fluent", rev = "8ff7e6852ba08081dce125656a32ee42125d5804" }
-es-fluent-build = { git = "https://github.com/stayhydated/es-fluent", rev = "8ff7e6852ba08081dce125656a32ee42125d5804" }
-es-fluent-derive-core = { git = "https://github.com/stayhydated/es-fluent", rev = "8ff7e6852ba08081dce125656a32ee42125d5804" }
-es-fluent-manager-core = { git = "https://github.com/stayhydated/es-fluent", rev = "8ff7e6852ba08081dce125656a32ee42125d5804" }
-es-fluent-manager-embedded = { git = "https://github.com/stayhydated/es-fluent", rev = "8ff7e6852ba08081dce125656a32ee42125d5804" }
-es-fluent-toml = { git = "https://github.com/stayhydated/es-fluent", rev = "8ff7e6852ba08081dce125656a32ee42125d5804" }
+es-fluent-build = "0.23.0"
 ```
 
-Place the patches in the consuming workspace root: patches declared by a
-dependency do not propagate to its consumers. This repository instead patches
-the same contracts to its local workspace crates. If using the Dioxus or Bevy
-manager, select it from the same es-fluent revision too. Replace this setup with
-matching released versions when the incompatible migration is published.
+When upgrading, check `cargo tree -d` for multiple versions of `es-fluent` or
+`es-fluent-manager-core`. Upgrade the build crate and your chosen manager
+together with the runtime. If your application uses Bevy or Dioxus, use its
+manager on the same release line.
 
-Keep the package's `es-fluent-build` build script tracking its locale assets.
-Define an empty enum in the package's library:
+Configure `i18n.toml` and [track the assets in the build script](getting_started.md).
+Register your embedded module and declare an empty enum in the package library.
 
 ```rust
 use iso_types::iso_locale;
+
+es_fluent_manager_embedded::define_i18n_module!();
 
 #[iso_locale]
 pub enum Languages {}
@@ -82,19 +71,20 @@ let i18n = es_fluent_manager_embedded::EmbeddedI18n::try_new_with_language(Langu
 for language in Languages::iter() {
     println!("{}: {}", language.code(), i18n.localize_message(&language));
 }
+assert_eq!(i18n.localize_message(&Languages::FrFr), "French (France)");
 i18n.select_language(Languages::FrFr)?;
+assert_eq!(i18n.localize_message(&Languages::FrFr), "français (France)");
+assert_eq!(Languages::FrFr.to_string(), "French (France)");
 ```
 
-Both `Display` and built-in Fluent labels use English. `FrFr` renders as
-`French (France)`; a script is included when present. These labels
-come from ICU4X's English name data. `EnUs` renders as `American English`, and
-`ZhHantTw` renders as `Traditional Chinese (Taiwan)`. The macro reports a compile
-error if ICU4X cannot name a configured locale; choose a locale covered by ICU.
+`Display` gives the English name. The embedded manager renders the built-in
+picker labels in the selected interface language and falls back to English
+when a translation is unavailable. In the example, `Languages::FrFr` displays
+as `French (France)` in English and `français (France)` in French.
 
-The ISO runtime module follows manager locale selection while keeping its
-English labels. Application translation modules determine which locales are
-supported. The macro keeps its runtime registration linked in optimized WASM
-applications.
+Store the locale code when saving a selection. Recompute the visible labels
+after a language change. The application translation modules determine which
+locales the manager supports.
 
 ## Own the language labels
 

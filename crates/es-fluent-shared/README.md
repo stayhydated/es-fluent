@@ -5,7 +5,7 @@
 Runtime-safe metadata, naming, error, locale, and asset-path types shared by the
 `es-fluent` facade, derives, managers, generators, and CLI.
 
-Requires Rust 1.99 or newer.
+Requires Rust 1.101 or newer.
 
 Applications should depend on [`es-fluent`][es-fluent].
 Use this crate directly only when custom tooling or runtime integration needs

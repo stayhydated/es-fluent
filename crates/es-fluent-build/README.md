@@ -7,7 +7,7 @@ configured locale assets and writes the build manifest es-fluent macros expand
 from, including the fallback catalog behind compile-time missing-message
 diagnostics.
 
-Requires Rust 1.99 or newer.
+Requires Rust 1.101 or newer.
 
 ## Example
 

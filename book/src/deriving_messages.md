@@ -153,7 +153,7 @@ operation_elapsed = Completed in { $elapsed }
 | Feature | Supported field types |
 | --- | --- |
 | `icu-datetime` | `std::time::SystemTime`, `std::time::Duration`, plus ICU4X `Date<Gregorian>`, `Time`, `DateTime<Gregorian>`, and `ZonedDateTime<Gregorian, TimeZoneInfo<AtTime>>` |
-| `jiff` | `civil::Date`, `civil::Time`, `civil::DateTime`, `Timestamp`, `Zoned`, `Span`, and `SignedDuration` |
+| `jiff` | `civil::Date`, `civil::Time`, `civil::DateTime`, `Timestamp`, `ZonedDateTime`, `Span`, and `SignedDuration` |
 
 Calendar, time, instant, and zoned values use ICU4X's medium localized formats
 for the manager's active Fluent locale. Zoned values include a localized short
@@ -165,13 +165,15 @@ Jiff `Span` and `SignedDuration` arguments use Jiff's friendly duration format.
 
 ### Migrate Chrono arguments to Jiff
 
-The next incompatible release removes the `chrono` feature and its argument
-conversions. Enable `jiff` on `es-fluent` and use Jiff 0.2 in your application:
+Enable `jiff` on `es-fluent` and depend on Jiff 1 in your application.
+If you used Jiff 0.2, replace `Zoned` with `ZonedDateTime` and call
+`Timestamp::to_zoned_datetime` to apply a time zone. If you used the
+`chrono` feature, remove it and update your field types.
 
 - Replace `NaiveDate`, `NaiveTime`, and `NaiveDateTime` with `jiff::civil::Date`,
   `jiff::civil::Time`, and `jiff::civil::DateTime`, respectively.
 - Use `jiff::Timestamp` when the argument should render in UTC. Use
-  `jiff::Zoned` to preserve a local zone or fixed offset. When converting at an
+  `jiff::ZonedDateTime` to preserve a local zone or fixed offset. When converting at an
   application boundary, carry the named zone separately if you need its rules:
   an RFC 3339 string with an offset alone does not retain that zone.
 - Keep the argument names unchanged to reuse the same FTL messages.

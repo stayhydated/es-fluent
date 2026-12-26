@@ -9,7 +9,7 @@ Compile-time module registration and Bevy text macros shared by the concrete
 [Dioxus][dioxus] manager's unconditional re-export. Depend on this crate directly
 when implementing a custom manager macro integration.
 
-Requires Rust 1.99 or newer.
+Requires Rust 1.101 or newer.
 
 The macro call belongs in a library-reachable module so CLI inventory discovery
 and runtime registration use the same package owner. [`es-fluent-build`][build]

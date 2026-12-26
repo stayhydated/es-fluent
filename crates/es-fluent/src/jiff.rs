@@ -1,44 +1,64 @@
 use crate::{
     FluentValue,
-    icu_datetime::{IcuTemporalValue, IcuZonedDateTime, impl_temporal_argument},
+    icu_datetime::{
+        IcuDateTime, IcuTemporalValue, IcuTime, IcuZonedDateTime, impl_temporal_argument,
+    },
     traits::{
         FluentArgumentValue, FluentBorrowedArgumentValue, FluentMessageLookup,
         FluentOptionalArgumentValue, IntoFluentArgumentValue,
     },
 };
-use jiff::{SignedDuration, Span, Timestamp, Zoned, civil};
+use icu_calendar::{Date, Gregorian, Iso};
+use icu_time::{DateTime, TimeZoneInfo, ZonedDateTime as IcuZoned, zone::models::AtTime};
+use jiff::{SignedDuration, Span, Timestamp, ZonedDateTime, civil};
+use jiff_icu::ConvertFrom as _;
 
 fn date(value: civil::Date) -> IcuTemporalValue {
     let fallback = value.to_string();
-    IcuTemporalValue::date(value.into(), fallback)
+    let date = Date::<Iso>::convert_from(value).to_calendar(Gregorian);
+    IcuTemporalValue::date(date, fallback)
 }
 
 fn date_time(value: civil::DateTime) -> IcuTemporalValue {
     let fallback = value.to_string();
-    IcuTemporalValue::date_time(value.into(), fallback)
+    let iso = DateTime::<Iso>::convert_from(value);
+    let date_time = IcuDateTime {
+        date: iso.date.to_calendar(Gregorian),
+        time: iso.time,
+    };
+    IcuTemporalValue::date_time(date_time, fallback)
 }
 
 fn time(value: civil::Time) -> IcuTemporalValue {
     let fallback = value.to_string();
-    IcuTemporalValue::time(value.into(), fallback)
+    IcuTemporalValue::time(IcuTime::convert_from(value), fallback)
+}
+
+fn icu_zoned(value: &ZonedDateTime) -> IcuZonedDateTime {
+    let iso = IcuZoned::<Iso, TimeZoneInfo<AtTime>>::convert_from(value);
+    IcuZonedDateTime {
+        date: iso.date.to_calendar(Gregorian),
+        time: iso.time,
+        zone: iso.zone,
+    }
 }
 
 fn timestamp(value: Timestamp) -> IcuTemporalValue {
     let fallback = value.to_string();
-    let value = value.to_zoned(jiff::tz::TimeZone::UTC);
-    IcuTemporalValue::zoned_date_time(IcuZonedDateTime::from(&value), fallback)
+    let value = value.to_zoned_datetime(jiff::tz::TimeZone::UTC);
+    IcuTemporalValue::zoned_date_time(icu_zoned(&value), fallback)
 }
 
-fn zoned_date_time(value: Zoned) -> IcuTemporalValue {
+fn zoned_date_time(value: ZonedDateTime) -> IcuTemporalValue {
     let fallback = value.to_string();
-    IcuTemporalValue::zoned_date_time(IcuZonedDateTime::from(&value), fallback)
+    IcuTemporalValue::zoned_date_time(icu_zoned(&value), fallback)
 }
 
 impl_temporal_argument!(civil::Date, date);
 impl_temporal_argument!(civil::DateTime, date_time);
 impl_temporal_argument!(civil::Time, time);
 impl_temporal_argument!(Timestamp, timestamp);
-impl_temporal_argument!(Zoned, zoned_date_time);
+impl_temporal_argument!(ZonedDateTime, zoned_date_time);
 
 trait IntoJiffDurationFluentValue {
     fn into_jiff_duration_fluent_value(self) -> FluentValue<'static>;
@@ -165,19 +185,33 @@ mod tests {
             "Jul 14, 2026, 1:30:15\u{202f}PM GMT+0"
         );
 
-        let fixed = timestamp.to_zoned(jiff::tz::offset(2).to_time_zone());
+        let fixed = timestamp.to_zoned_datetime(jiff::tz::offset(2).to_time_zone());
         assert_eq!(
             localized(zoned_date_time(fixed), "en-US"),
             "Jul 14, 2026, 3:30:15\u{202f}PM GMT+2"
         );
 
         let zoned = "2026-07-14T09:30:15-04:00[America/New_York]"
-            .parse::<Zoned>()
+            .parse::<ZonedDateTime>()
             .unwrap();
         assert_eq!(
             localized(zoned_date_time(zoned), "en-US"),
             "Jul 14, 2026, 9:30:15\u{202f}AM GMT-4"
         );
+    }
+
+    #[test]
+    fn repeated_local_times_keep_their_distinct_offsets() {
+        for (source, expected) in [
+            ("2024-11-03T01:30:00-04:00[America/New_York]", "GMT-4"),
+            ("2024-11-03T01:30:00-05:00[America/New_York]", "GMT-5"),
+        ] {
+            let value = source.parse::<ZonedDateTime>().unwrap();
+            assert_eq!(
+                localized(zoned_date_time(value), "en-US"),
+                format!("Nov 3, 2024, 1:30:00\u{202f}AM {expected}")
+            );
+        }
     }
 
     #[test]

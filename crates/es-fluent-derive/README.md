@@ -7,7 +7,7 @@ Procedural macros behind the [`es-fluent`][facade] typed-message facade.
 Applications use the facade's default `derive` feature and its re-exports;
 a direct dependency serves integrations that need the proc-macro entry points.
 
-Requires Rust 1.99 or newer.
+Requires Rust 1.101 or newer.
 
 ## Overview
 

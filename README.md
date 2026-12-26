@@ -10,8 +10,8 @@ localization for Rust. Derive messages from structs and enums, maintain FTL
 resources with `cargo es-fluent`, and resolve them with an embedded, Dioxus, or
 Bevy runtime manager.
 
-All published workspace packages require Rust 1.99 or newer. The Dioxus manager
-targets Dioxus 0.7; the Bevy manager targets Bevy 0.20.
+The workspace requires Rust 1.101 or newer. The Dioxus manager targets
+Dioxus 0.7 and the Bevy manager targets Bevy 0.20.
 
 ## Crates
 

@@ -9,7 +9,7 @@ on this crate directly to implement module registration or a localizer, use
 [embedded][embedded-manager], [Dioxus][dioxus-manager], or [Bevy][bevy-manager]
 manager alongside the [`es-fluent`][facade] facade.
 
-Requires Rust 1.99 or newer.
+Requires Rust 1.101 or newer.
 
 The [public contracts][api] describe module discovery, language selection,
 typed keys, and final Fluent bundle lookup. A module creates one localizer for

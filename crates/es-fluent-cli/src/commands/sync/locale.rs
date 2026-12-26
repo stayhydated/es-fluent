@@ -2,10 +2,9 @@ use super::super::dry_run::DryRunDiff;
 use crate::core::CrateInfo;
 use crate::ftl::{LoadedFtlFile, LocaleContext, domain_from_locale_relative_path};
 use anyhow::{Result, bail};
-use es_fluent_shared::fluent::FluentDomain;
 use es_fluent_shared::resource::FallbackCatalog;
 use fluent_syntax::{ast, serializer};
-use std::collections::{BTreeSet, HashSet};
+use std::collections::HashSet;
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
@@ -34,6 +33,7 @@ struct SyncLocalePlan {
 }
 
 struct SyncLayoutPlan {
+    domains: Vec<String>,
     fallback_files: Vec<LoadedFtlFile>,
     locale_plans: Vec<SyncLocalePlan>,
 }
@@ -104,6 +104,7 @@ fn build_sync_layout_plan(
     preflight_sync_target_paths(&fallback_files, &plans)?;
 
     Ok(SyncLayoutPlan {
+        domains: ctx.domains,
         fallback_files,
         locale_plans: plans,
     })
@@ -114,30 +115,25 @@ fn catalog_resource(
     path: &Path,
     relative_path: &Path,
     resource: &ast::Resource<String>,
-) -> Result<FluentDomain> {
+) -> Result<()> {
     let domain = domain_from_locale_relative_path(relative_path)
         .ok_or_else(|| anyhow::anyhow!("Invalid Fluent domain for '{}'", path.display()))?;
     catalog
         .insert_resource(&domain, resource)
-        .map_err(|error| {
-            anyhow::anyhow!("Invalid Fluent catalog at '{}': {error}", path.display())
-        })?;
-    Ok(domain)
+        .map_err(|error| anyhow::anyhow!("Invalid Fluent catalog at '{}': {error}", path.display()))
 }
 
-fn validate_fallback_domains(files: &[LoadedFtlFile]) -> Result<Vec<String>> {
+fn validate_fallback_domains(files: &[LoadedFtlFile]) -> Result<()> {
     let mut catalog = FallbackCatalog::default();
-    let mut domains = BTreeSet::new();
     for file in files {
-        let domain = catalog_resource(
+        catalog_resource(
             &mut catalog,
             &file.abs_path,
             &file.relative_path,
             &file.resource,
         )?;
-        domains.insert(domain.into_string());
     }
-    Ok(domains.into_iter().collect())
+    Ok(())
 }
 
 pub(crate) fn plan_sync_crate(
@@ -148,11 +144,12 @@ pub(crate) fn plan_sync_crate(
     transaction: &mut es_fluent_runner::FileTransaction,
 ) -> Result<Vec<SyncLocaleResult>> {
     let SyncLayoutPlan {
+        domains,
         fallback_files,
         locale_plans,
     } = build_sync_layout_plan(krate, target_locales, create_missing)?;
 
-    let domains = validate_fallback_domains(&fallback_files)?;
+    validate_fallback_domains(&fallback_files)?;
     let fallback_paths: HashSet<_> = fallback_files
         .iter()
         .map(|file| &file.relative_path)
@@ -162,21 +159,7 @@ pub(crate) fn plan_sync_crate(
         let locale_created =
             plan.locale_created && transaction.plan_create_directory(&plan.locale_dir)?;
 
-        if fallback_files.is_empty() {
-            if locale_created {
-                results.push(SyncLocaleResult {
-                    locale: plan.locale,
-                    path: None,
-                    locale_created: true,
-                    keys_added: 0,
-                    added_keys: Vec::new(),
-                    diff_info: None,
-                });
-            }
-            continue;
-        }
-
-        // Target-only resources remain in the bundle even though sync never writes them.
+        // A domain can have target-only resources even when its fallback is empty.
         let mut catalog = FallbackCatalog::default();
         for file in crate::ftl::discover_domain_ftl_files_in_locale_dir(&plan.locale_dir, &domains)?
         {
@@ -184,6 +167,18 @@ pub(crate) fn plan_sync_crate(
                 let resource = crate::ftl::parse_ftl_file(&file.abs_path)?;
                 catalog_resource(&mut catalog, &file.abs_path, &file.relative_path, &resource)?;
             }
+        }
+
+        if fallback_files.is_empty() && locale_created {
+            results.push(SyncLocaleResult {
+                locale: plan.locale,
+                path: None,
+                locale_created: true,
+                keys_added: 0,
+                added_keys: Vec::new(),
+                diff_info: None,
+            });
+            continue;
         }
 
         // Sync each FTL file (main + namespaced)

@@ -2,6 +2,27 @@ use super::*;
 
 #[test]
 fn watcher_rediscovers_authoritative_target_dir_after_cargo_config_edit() {
+    // Both environment overrides take precedence over the fixture's Cargo config.
+    // Clear them only in a child so parallel tests keep their own build settings.
+    if std::env::var_os("CARGO_TARGET_DIR").is_some()
+        || std::env::var_os("CARGO_BUILD_TARGET_DIR").is_some()
+    {
+        let output = std::process::Command::new(std::env::current_exe().expect("test binary"))
+            .arg("--exact")
+            .arg(std::thread::current().name().expect("watcher test name"))
+            .env_remove("CARGO_TARGET_DIR")
+            .env_remove("CARGO_BUILD_TARGET_DIR")
+            .output()
+            .expect("run watcher test with the fixture's target directory");
+        let report = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            output.status.success() && report.contains("1 passed"),
+            "{report}\n{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        return;
+    }
+
     let temp = tempfile::tempdir().expect("tempdir");
     let src_dir = temp.path().join("src");
     let cargo_dir = temp.path().join(".cargo");

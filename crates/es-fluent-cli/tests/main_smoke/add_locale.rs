@@ -127,7 +127,7 @@ fn binary_add_locale_reports_add_locale_wording_for_target_parse_errors() {
         .failure()
         .stdout(predicate::str::contains("Fluent FTL Add Locale"))
         .stderr(predicate::str::contains("Refusing to add locale data"))
-        .stderr(predicate::str::contains("parse errors"))
+        .stderr(wrapped_diagnostic(r"Fluent[\s│]+parse[\s│]+errors"))
         .stderr(predicate::str::contains("Refusing to sync").not());
 }
 
@@ -456,12 +456,12 @@ fn binary_add_locale_reports_requested_locale_ftl_for_target_ftl_directories() {
         .failure()
         .stdout(predicate::str::contains("Fluent FTL Add Locale"))
         .stderr(predicate::str::contains("Refusing to add locale data"))
-        .stderr(predicate::str::contains("requested"))
-        .stderr(predicate::str::contains("FTL path"))
-        .stderr(predicate::str::contains("not a"))
-        .stderr(predicate::str::contains("file"))
+        .stderr(wrapped_diagnostic(
+            r"requested-[\s│]*locale[\s│]+FTL[\s│]+path",
+        ))
+        .stderr(wrapped_diagnostic(r"not[\s│]+a[\s│]+file"))
         .stderr(predicate::str::contains("Refusing to sync").not())
-        .stderr(predicate::str::contains("target FTL").not());
+        .stderr(wrapped_diagnostic(r"target[\s│]+FTL").not());
 
     assert!(temp.path().join("i18n/fr-FR/test-app.ftl").is_dir());
 }
@@ -509,11 +509,12 @@ fn binary_add_locale_reports_requested_locale_parent_for_namespace_parent_files(
         .failure()
         .stdout(predicate::str::contains("Fluent FTL Add Locale"))
         .stderr(predicate::str::contains("Refusing to add locale data"))
-        .stderr(predicate::str::contains("requested"))
-        .stderr(predicate::str::contains("parent path"))
-        .stderr(predicate::str::contains("not a directory"))
+        .stderr(wrapped_diagnostic(
+            r"requested-[\s│]*locale[\s│]+parent[\s│]+path",
+        ))
+        .stderr(wrapped_diagnostic(r"not[\s│]+a[\s│]+directory"))
         .stderr(predicate::str::contains("Refusing to sync").not())
-        .stderr(predicate::str::contains("target parent").not());
+        .stderr(wrapped_diagnostic(r"target[\s│]+parent").not());
 
     assert_eq!(
         std::fs::read_to_string(target_main).expect("read requested locale main ftl"),

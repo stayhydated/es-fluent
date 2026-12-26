@@ -6,13 +6,14 @@ and English labels; `#[iso_enum]` declares an application-specific subset.
 
 ## Choose catalog features
 
-The default catalogs include countries and active tender currencies. Start with
-the [pinned source setup and workspace patches](language_enum.md#configure-the-dependency),
-then enable subdivision and measurement features for those workflows:
+The default catalogs include countries and active tender currencies. To use
+subdivisions and measurement units with the
+[embedded language picker](language_enum.md#configure-the-dependency), extend
+the feature list on its existing ISO Types dependency.
 
 ```toml
 [dependencies]
-iso-types = { git = "https://github.com/stayhydated/iso-types", rev = "8d9d025312c0cbac84471e02b17816b83448361c", features = ["fluent", "3166-2", "units", "unit-conversion"] }
+iso-types = { version = "0.3.0", features = ["locales", "fluent", "3166-2", "units", "unit-conversion"] }
 ```
 
 `3166-2` supplies states, provinces, territories, districts, and other ISO
@@ -199,12 +200,16 @@ separately from the address components.
 
 ## Display catalog labels
 
-Enable `fluent` and pass a catalog value or declared subset to a manager's message
-localization API. The ISO utility module supplies English labels while the
-application's selected locale changes. It follows the same label authority as
-`english_name()` and English `Display`.
+Enable `fluent` and pass a catalog value or a declared subset to the manager.
+For example, after switching the embedded manager to `fr-FR`, the following
+code shows a localized country name and keeps its stored code stable.
 
-ICU4X owns country and currency names. Subdivision names use owned English FTL.
-Measurement display names come directly from pinned CLDR English data; `meter`
-displays as `meters`. Unit symbols and quantity formatting belong to localized
-formatting. Persist the canonical code returned by `code()`.
+```rust,ignore
+let country = iso_types::Iso3166_1::Us;
+assert_eq!(i18n.localize_message(&country), "États-Unis");
+assert_eq!(country.code(), "US");
+```
+
+Translation coverage varies by catalog. Missing labels fall back to English.
+Use `english_name()` when you need the English label explicitly. Persist
+`code()` and use a localized formatter for quantities and unit symbols.

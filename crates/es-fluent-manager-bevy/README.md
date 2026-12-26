@@ -8,7 +8,7 @@ alongside the [`es-fluent`][facade] message facade. Its plugin loads FTL resourc
 refreshes `FluentText<T>` when the locale changes, and exposes `BevyI18n` for
 localization in systems.
 
-Requires Rust 1.99 or newer and Bevy 0.20. Message-owning packages provide
+Requires Rust 1.101 or newer and Bevy 0.20. Message-owning packages provide
 `i18n.toml`, fallback assets, build-script tracking, and library-reachable module
 registration.
 

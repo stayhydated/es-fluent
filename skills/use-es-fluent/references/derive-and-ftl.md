@@ -131,7 +131,7 @@ operation_elapsed = Completed in { $elapsed }
 - `icu-datetime`: `std::time::SystemTime`, `std::time::Duration`, plus ICU4X
   `Date<Gregorian>`, `Time`, `DateTime<Gregorian>`, and
   `ZonedDateTime<Gregorian, TimeZoneInfo<AtTime>>`.
-- `jiff`: `civil::Date`, `civil::Time`, `civil::DateTime`, `Timestamp`, `Zoned`,
+- `jiff`: `civil::Date`, `civil::Time`, `civil::DateTime`, `Timestamp`, `ZonedDateTime`,
   `Span`, and `SignedDuration`.
 
 Calendar, time, instant, and zoned values use ICU4X's medium formats for the
@@ -140,9 +140,9 @@ millisecond precision. `Duration` uses ICU4X's locale-aware short duration
 format after balancing through hours, minutes, seconds, and subsecond units.
 Jiff durations use Jiff's friendly duration format.
 
-In the next incompatible release, replace the removed `chrono` feature with
-`jiff` and migrate fields to Jiff 0.2. Use civil types for zone-free values,
-`Timestamp` for UTC, and `Zoned` for a named zone or fixed offset. Retain
+Replace the `chrono` feature with
+`jiff` and migrate fields to Jiff 1. Use civil types for zone-free values,
+`Timestamp` for UTC, and `ZonedDateTime` for a named zone or fixed offset. Retain
 argument names so the FTL messages do not have to change.
 
 ## Delegate wrapper messages

@@ -6,7 +6,7 @@
 FTL generation, merge, cleanup, and formatting support used by
 `es-fluent-cli`.
 
-Requires Rust 1.99 or newer.
+Requires Rust 1.101 or newer.
 
 Application developers should use
 [`cargo es-fluent`][es-fluent-cli]. Depend on this crate

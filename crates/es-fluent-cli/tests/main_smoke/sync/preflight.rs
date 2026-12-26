@@ -631,39 +631,65 @@ fn binary_sync_rejects_prospective_id_collisions_before_preview_or_write() {
         let temp = fixtures::create_workspace();
         let assets = temp.path().join("i18n");
         std::fs::write(assets.join("en/test-app.ftl"), source).unwrap();
-        let path = assets.join("fr").join(target);
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(&path, existing).unwrap();
+        assert_sync_rejects_brand_collision(temp.path(), "test-app", target, existing);
+    }
+}
 
-        for dry_run in [true, false] {
-            let mut cmd = Command::cargo_bin("cargo-es-fluent").unwrap();
-            cmd.args(["es-fluent", "sync", "--path"])
-                .arg(temp.path())
-                .args([
-                    "--locale", "de", "--locale", "fr", "--create", "--output", "json",
-                ]);
-            if dry_run {
-                cmd.arg("--dry-run");
-            }
-            let output = cmd.assert().failure().stderr(predicate::str::is_empty());
-            let report: Value = serde_json::from_slice(&output.get_output().stdout).unwrap();
-            assert_eq!(report["dry_run"], dry_run);
-            assert_eq!(report["error_count"], 1);
-            assert_eq!(report["keys_added"], 0);
-            assert_eq!(report["locales_affected"], 0);
-            assert_eq!(report["results"], serde_json::json!([]));
-            let error = report["errors"][0].as_str().unwrap();
-            assert!(
-                error.contains("duplicate Fluent entry 'brand' in domain 'test-app'"),
-                "{error}"
-            );
-            assert!(error.contains("i18n/fr/"), "{error}");
-            assert!(!error.contains(temp.path().to_str().unwrap()));
-            assert!(!assets.join("de").exists());
-            assert_eq!(std::fs::read_to_string(&path).unwrap(), existing);
-            if target != "test-app.ftl" {
-                assert!(!assets.join("fr/test-app.ftl").exists());
-            }
+#[test]
+fn binary_sync_validates_domains_without_fallback_files_before_preview_or_write() {
+    let temp = fixtures::create_workspace();
+    std::fs::write(
+        temp.path().join("i18n.toml"),
+        "fallback_language = \"en\"\nassets_dir = \"i18n\"\ndomains = [\"ui\"]\n",
+    )
+    .unwrap();
+    let existing = "brand = Marque\n-brand = Marque\n";
+    assert_sync_rejects_brand_collision(temp.path(), "ui", "ui.ftl", existing);
+
+    // The same target must also be checked when the fallback directory is empty.
+    std::fs::remove_file(temp.path().join("i18n/en/test-app.ftl")).unwrap();
+    assert_sync_rejects_brand_collision(temp.path(), "ui", "ui.ftl", existing);
+}
+
+fn assert_sync_rejects_brand_collision(
+    root: &std::path::Path,
+    domain: &str,
+    target: &str,
+    existing: &str,
+) {
+    let assets = root.join("i18n");
+    let path = assets.join("fr").join(target);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(&path, existing).unwrap();
+
+    for dry_run in [true, false] {
+        let mut cmd = Command::cargo_bin("cargo-es-fluent").unwrap();
+        cmd.args(["es-fluent", "sync", "--path"]).arg(root).args([
+            "--locale", "de", "--locale", "fr", "--create", "--output", "json",
+        ]);
+        if dry_run {
+            cmd.arg("--dry-run");
+        }
+        let output = cmd.assert().failure().stderr(predicate::str::is_empty());
+        let report: Value = serde_json::from_slice(&output.get_output().stdout).unwrap();
+        assert_eq!(report["dry_run"], dry_run);
+        assert_eq!(report["error_count"], 1);
+        assert_eq!(report["keys_added"], 0);
+        assert_eq!(report["locales_affected"], 0);
+        assert_eq!(report["results"], serde_json::json!([]));
+        let error = report["errors"][0].as_str().unwrap();
+        assert!(
+            error.contains(&format!(
+                "duplicate Fluent entry 'brand' in domain '{domain}'"
+            )),
+            "{error}"
+        );
+        assert!(error.contains("i18n/fr/"), "{error}");
+        assert!(!error.contains(root.to_str().unwrap()));
+        assert!(!assets.join("de").exists());
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), existing);
+        if target != "test-app.ftl" {
+            assert!(!assets.join("fr/test-app.ftl").exists());
         }
     }
 }

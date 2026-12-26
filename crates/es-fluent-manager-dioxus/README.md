@@ -7,7 +7,7 @@ and request-scoped SSR. Depend on this concrete manager alongside the
 [`es-fluent`][facade] message facade, selecting the runtime features needed by
 the application.
 
-Requires Rust 1.99 or newer and Dioxus 0.7. Configured `assets_dir` must stay
+Requires Rust 1.101 or newer and Dioxus 0.7. Configured `assets_dir` must stay
 inside the message-owning package root; its build script tracks fallback assets
 and its library registers the Dioxus module.
 
