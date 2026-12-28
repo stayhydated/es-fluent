@@ -20,3 +20,10 @@ pub use parse::{
     extract_variable_references, extract_variables_from_message,
     extract_variables_from_value_and_attributes, parse_borrowed_ftl_file_content, parse_ftl_file,
 };
+
+/// Normalize line endings at EOF without trimming meaningful text such as a nonbreaking space.
+pub(crate) fn with_final_newline(mut serialized: String) -> String {
+    serialized.truncate(serialized.trim_end_matches(['\r', '\n']).len());
+    serialized.push('\n');
+    serialized
+}

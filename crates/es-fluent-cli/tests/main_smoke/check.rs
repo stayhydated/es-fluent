@@ -1,6 +1,28 @@
 use crate::*;
 
 #[test]
+fn binary_check_json_keeps_source_paths_plain_when_terminal_links_are_forced() {
+    let temp = fixtures::create_workspace();
+    std::fs::write(
+        temp.path().join("i18n/en/test-app.ftl"),
+        "label = Name\nlabel = Label\n",
+    )
+    .unwrap();
+
+    let output = Command::cargo_bin("cargo-es-fluent")
+        .unwrap()
+        .env("FORCE_HYPERLINK", "1")
+        .args(["es-fluent", "check", "--output", "json", "--path"])
+        .arg(temp.path())
+        .assert()
+        .failure();
+
+    let report: Value = serde_json::from_slice(&output.get_output().stdout).unwrap();
+    assert_eq!(report["issues"][0]["kind"], "duplicate_key");
+    assert_eq!(report["issues"][0]["source"], "i18n/en/test-app.ftl");
+}
+
+#[test]
 fn binary_check_rejects_no_fallback_copy_check_without_all_before_workspace_discovery() {
     Command::cargo_bin("cargo-es-fluent")
         .expect("binary exists")

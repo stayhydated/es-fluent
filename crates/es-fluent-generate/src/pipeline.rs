@@ -163,7 +163,7 @@ pub(crate) fn plan_output_operation(
         crate::io::read_existing_resource_and_content(&output.file_path)?;
     if matches!(
         operation,
-        OutputOperation::Generate(FluentParseMode::Conservative, _)
+        OutputOperation::Generate(FluentParseMode::Conservative, _) | OutputOperation::Clean
     ) {
         // The merge keeps the first occurrence of each key. Reject ambiguous
         // input before it can discard a translation.

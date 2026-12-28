@@ -1,4 +1,4 @@
-use super::super::inventory::ExpectedKeys;
+use super::super::inventory::{ExpectedKeys, KeyInfo};
 use crate::core::{
     DuplicateKeyError, FtlSyntaxError, MissingKeyError, MissingVariableWarning,
     UnexpectedVariableError, UntranslatedMessageWarning, ValidationIssue,
@@ -12,11 +12,13 @@ pub(super) struct ValidationContext<'a> {
     pub(super) owner: &'a str,
     pub(super) workspace_root: &'a Path,
     pub(super) manifest_dir: &'a Path,
+    pub(super) assets_dir: &'a Path,
+    pub(super) terminal_links: bool,
 }
 
 impl ValidationContext<'_> {
     pub(super) fn format_terminal_link(&self, label: &str, url: &str) -> String {
-        if crate::utils::ui::Ui::terminal_links_enabled() {
+        if self.terminal_links {
             Link::new(label, url).to_string()
         } else {
             label.to_string()
@@ -27,43 +29,28 @@ impl ValidationContext<'_> {
         crate::utils::paths::relative_slash_path(path, self.workspace_root)
     }
 
-    pub(super) fn missing_file_issues(&self, locale: &str, ftl_path: &str) -> Vec<ValidationIssue> {
-        self.expected_keys
-            .iter()
-            .map(|(key, key_info)| {
-                let expected_path = self.expected_resource_path(locale, key_info);
-                let help = format!("Add translation for '{}' in {}", key.id(), expected_path);
-                ValidationIssue::MissingKey(MissingKeyError {
-                    src: NamedSource::new(ftl_path, String::new()),
-                    key: key.id().to_string(),
-                    locale: locale.to_string(),
-                    help,
-                })
-            })
-            .collect()
-    }
-
     pub(super) fn missing_key_issue(
         &self,
         key: &str,
         locale: &str,
-        file_path: &str,
-        header_link: &str,
+        key_info: &KeyInfo,
+        actual_header: Option<&str>,
     ) -> ValidationIssue {
+        let expected = self
+            .assets_dir
+            .join(locale)
+            .join(key_info.resource.locale_relative_path.as_str());
+        let file_path = self.to_relative_path(&expected);
+        let header = actual_header.map_or_else(
+            || self.format_terminal_link(&file_path, &format!("file://{}", expected.display())),
+            str::to_owned,
+        );
         ValidationIssue::MissingKey(MissingKeyError {
-            src: NamedSource::new(header_link, String::new()),
+            src: NamedSource::new(header, String::new()),
             key: key.to_string(),
             locale: locale.to_string(),
             help: format!("Add translation for '{}' in {}", key, file_path),
         })
-    }
-
-    pub(super) fn expected_resource_path(
-        &self,
-        locale: &str,
-        key_info: &super::super::inventory::KeyInfo,
-    ) -> String {
-        format!("{locale}/{}", key_info.resource.locale_relative_path)
     }
 
     pub(super) fn missing_variable_issue(

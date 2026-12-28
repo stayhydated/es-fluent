@@ -100,6 +100,9 @@ cargo es-fluent clean --orphaned --dry-run
 `--orphaned` finds non-fallback files without a matching fallback
 resource.
 
+If `clean` reports a duplicate ID in a file it needs to merge, resolve the
+conflicting definitions in that file and rerun the preview.
+
 ## Inspect and automate
 
 ~~~sh
@@ -113,6 +116,8 @@ accept `--link-mode`.
 
 `check`, `doctor`, `fmt`, `sync`, `tree`, and `status` support `--output json`. Use the exit status plus
 the report fields relevant to warnings or dry-run work.
+For a missing key, use `check`'s `help` field to find the expected FTL path.
+If the key is in the wrong file, `source` points to the file that contains it.
 
 Commands that write FTL plan the selected change before committing it and roll
 back earlier writes if the command fails.

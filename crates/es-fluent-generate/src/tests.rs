@@ -395,6 +395,30 @@ fn conservative_generation_does_not_silently_drop_duplicate_translations() {
 }
 
 #[test]
+fn clean_rejects_duplicate_translations_before_dropping_either_value() {
+    let temp = tempfile::tempdir().unwrap();
+    let path = temp.path().join("demo.ftl");
+    let original = "hello = Bonjour\nstale = Ancien\nhello = Salut\n";
+    fs::write(&path, original).unwrap();
+    let items = [test_type(
+        "Hello",
+        vec![test_variant("Hello", "hello", &[])],
+    )];
+
+    for dry_run in [true, false] {
+        let error = clean::clean("demo", temp.path(), temp.path(), &items, dry_run)
+            .expect_err("cleanup cannot choose between translations of a retained message");
+        let message = error.to_string();
+        assert!(message.contains("demo.ftl"), "{message}");
+        assert!(
+            message.contains("duplicate Fluent entry 'hello'"),
+            "{message}"
+        );
+        assert_eq!(fs::read_to_string(&path).unwrap(), original);
+    }
+}
+
+#[test]
 fn generate_allows_the_same_id_in_independent_domains() {
     let temp = tempfile::tempdir().expect("tempdir");
     let ui = test_type_with_domain(

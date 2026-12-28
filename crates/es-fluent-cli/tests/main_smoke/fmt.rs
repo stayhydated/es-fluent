@@ -234,6 +234,25 @@ fn binary_fmt_path_inside_workspace_member_scopes_to_that_member() {
 }
 
 #[test]
+fn binary_fmt_preserves_a_final_non_breaking_space_value() {
+    let temp = fixtures::create_workspace();
+    let path = temp.path().join("i18n/en/test-app.ftl");
+    std::fs::write(&path, "spacer = \u{a0}\nlabel = Name\n").unwrap();
+
+    Command::cargo_bin("cargo-es-fluent")
+        .unwrap()
+        .args(["es-fluent", "fmt", "--path"])
+        .arg(temp.path())
+        .assert()
+        .success();
+
+    assert_eq!(
+        std::fs::read_to_string(path).unwrap(),
+        "label = Name\nspacer = \u{a0}\n"
+    );
+}
+
+#[test]
 fn binary_fmt_dry_run_json_reports_preview_mode_without_writing() {
     let temp = fixtures::create_workspace();
     let ftl_path = temp.path().join("i18n/en/test-app.ftl");

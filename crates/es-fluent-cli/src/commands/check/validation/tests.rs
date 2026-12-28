@@ -69,12 +69,7 @@ fn validate_loaded_ftl_files_reports_key_in_wrong_resource_as_missing_from_expec
         ),
     );
 
-    let ctx = ValidationContext {
-        owner: "test-app",
-        expected_keys: &expected_keys,
-        workspace_root: temp.path(),
-        manifest_dir: temp.path(),
-    };
+    let ctx = test_context(&expected_keys, temp.path());
 
     let issues = validate_loaded(&ctx, loaded_files, "en");
     assert!(issues.iter().any(|issue| {
@@ -104,12 +99,7 @@ fn validate_loaded_ftl_files_treats_attribute_only_message_as_missing() {
     }];
     let mut expected_keys = IndexMap::new();
     expected_keys.insert(expected_key("hello"), key_info(&[], None, None));
-    let ctx = ValidationContext {
-        owner: "test-app",
-        expected_keys: &expected_keys,
-        workspace_root: temp.path(),
-        manifest_dir: temp.path(),
-    };
+    let ctx = test_context(&expected_keys, temp.path());
 
     let issues = validate_loaded(&ctx, loaded_files, "en");
     assert!(
@@ -135,36 +125,54 @@ fn validate_loaded(
     super::loaded::validate_loaded_ftl_files(ctx, loaded_files, locale, "en", None)
 }
 
-fn with_force_hyperlink<T>(value: &str, f: impl FnOnce() -> T) -> T {
-    temp_env::with_var("FORCE_HYPERLINK", Some(value), f)
+fn test_context<'a>(expected_keys: &'a ExpectedKeys, root: &'a Path) -> ValidationContext<'a> {
+    ValidationContext {
+        owner: "test-app",
+        expected_keys,
+        workspace_root: root,
+        manifest_dir: root,
+        assets_dir: root,
+        terminal_links: false,
+    }
 }
 
 #[test]
-fn missing_file_issues_returns_issue_for_each_expected_key() {
+fn missing_keys_point_to_each_expected_resource_in_an_empty_locale() {
+    let namespace = es_fluent_shared::namespace::ResolvedNamespace::new("ui").unwrap();
     let mut expected_keys = IndexMap::new();
     expected_keys.insert(expected_key("first"), key_info(&[], None, None));
-    expected_keys.insert(expected_key("second"), key_info(&[], None, None));
+    expected_keys.insert(
+        expected_key("second"),
+        key_info_with_resource(
+            &[],
+            None,
+            None,
+            ModuleResourceSpec::namespaced("test-app", &namespace, true),
+        ),
+    );
 
     let temp = tempfile::tempdir().unwrap();
+    let assets = temp.path().join("member/i18n");
     let ctx = ValidationContext {
-        owner: "test-app",
-        expected_keys: &expected_keys,
-        workspace_root: temp.path(),
-        manifest_dir: temp.path(),
+        assets_dir: &assets,
+        ..test_context(&expected_keys, temp.path())
     };
 
-    let issues = ctx.missing_file_issues("en", "i18n/en/test-app.ftl");
+    let issues = validate_loaded(&ctx, Vec::new(), "fr");
     assert_eq!(issues.len(), 2);
-    assert!(
-        issues
-            .iter()
-            .any(|issue| matches!(issue, ValidationIssue::MissingKey(err) if err.key == "first"))
-    );
-    assert!(
-        issues
-            .iter()
-            .any(|issue| matches!(issue, ValidationIssue::MissingKey(err) if err.key == "second"))
-    );
+    for (key, path) in [
+        ("first", "member/i18n/fr/test-app.ftl"),
+        ("second", "member/i18n/fr/test-app/ui.ftl"),
+    ] {
+        assert!(
+            issues.iter().any(|issue| matches!(
+                issue,
+                ValidationIssue::MissingKey(err)
+                    if err.key == key && err.src.name() == path && err.help.contains(path)
+            )),
+            "missing diagnostic for {key} in {path}"
+        );
+    }
 }
 
 #[test]
@@ -189,12 +197,7 @@ fn validate_loaded_ftl_files_reports_missing_key_and_variable() {
     );
     expected_keys.insert(expected_key("goodbye"), key_info(&[], None, None));
 
-    let ctx = ValidationContext {
-        owner: "test-app",
-        expected_keys: &expected_keys,
-        workspace_root: temp.path(),
-        manifest_dir: temp.path(),
-    };
+    let ctx = test_context(&expected_keys, temp.path());
 
     let issues = validate_loaded(&ctx, loaded_files, "en");
     assert!(issues.iter().any(|issue| {
@@ -230,12 +233,7 @@ fn validate_loaded_ftl_files_reports_unexpected_variable_as_error() {
     let mut expected_keys = IndexMap::new();
     expected_keys.insert(expected_key("hello"), key_info(&["name"], None, None));
 
-    let ctx = ValidationContext {
-        owner: "test-app",
-        expected_keys: &expected_keys,
-        workspace_root: temp.path(),
-        manifest_dir: temp.path(),
-    };
+    let ctx = test_context(&expected_keys, temp.path());
 
     let issues = validate_loaded(&ctx, loaded_files, "en");
     assert!(issues.iter().any(|issue| {
@@ -277,12 +275,7 @@ fn validate_loaded_ftl_files_reports_non_fallback_copy_as_untranslated() {
     let mut expected_keys = IndexMap::new();
     expected_keys.insert(expected_key("hello"), key_info(&["name"], None, None));
 
-    let ctx = ValidationContext {
-        owner: "test-app",
-        expected_keys: &expected_keys,
-        workspace_root: temp.path(),
-        manifest_dir: temp.path(),
-    };
+    let ctx = test_context(&expected_keys, temp.path());
     let fallback_keys = super::loaded::collect_fallback_keys(&ctx, &fallback_files);
 
     let issues = super::loaded::validate_loaded_ftl_files(
@@ -307,12 +300,7 @@ fn validate_loaded_ftl_files_reports_non_fallback_copy_as_untranslated() {
 fn fallback_copy_detection_ignores_notes_but_honors_attached_markers() {
     let temp = tempfile::tempdir().unwrap();
     let expected_keys = IndexMap::from([(expected_key("hello"), key_info(&[], None, None))]);
-    let ctx = ValidationContext {
-        owner: "test-app",
-        expected_keys: &expected_keys,
-        workspace_root: temp.path(),
-        manifest_dir: temp.path(),
-    };
+    let ctx = test_context(&expected_keys, temp.path());
     let file = |locale: &str, source: &str| LoadedFtlFile {
         abs_path: temp.path().join(format!("i18n/{locale}/test-app.ftl")),
         relative_path: PathBuf::from("test-app.ftl"),
@@ -385,12 +373,7 @@ fn validate_loaded_ftl_files_allows_marked_same_as_fallback_message() {
     let mut expected_keys = IndexMap::new();
     expected_keys.insert(expected_key("brand"), key_info(&[], None, None));
 
-    let ctx = ValidationContext {
-        owner: "test-app",
-        expected_keys: &expected_keys,
-        workspace_root: temp.path(),
-        manifest_dir: temp.path(),
-    };
+    let ctx = test_context(&expected_keys, temp.path());
     let fallback_keys = super::loaded::collect_fallback_keys(&ctx, &fallback_files);
 
     let issues = super::loaded::validate_loaded_ftl_files(
@@ -443,12 +426,7 @@ fn validate_loaded_ftl_files_allows_same_as_fallback_marker_before_next_message_
     let mut expected_keys = IndexMap::new();
     expected_keys.insert(expected_key("brand"), key_info(&[], None, None));
 
-    let ctx = ValidationContext {
-        owner: "test-app",
-        expected_keys: &expected_keys,
-        workspace_root: temp.path(),
-        manifest_dir: temp.path(),
-    };
+    let ctx = test_context(&expected_keys, temp.path());
     let fallback_keys = super::loaded::collect_fallback_keys(&ctx, &fallback_files);
 
     let issues = super::loaded::validate_loaded_ftl_files(
@@ -509,12 +487,7 @@ fn validate_loaded_ftl_files_reports_message_and_term_id_collisions() {
 
     let mut expected_keys = IndexMap::new();
     expected_keys.insert(expected_key("hello"), key_info(&[], None, None));
-    let ctx = ValidationContext {
-        owner: "test-app",
-        expected_keys: &expected_keys,
-        workspace_root: temp.path(),
-        manifest_dir: temp.path(),
-    };
+    let ctx = test_context(&expected_keys, temp.path());
 
     let issues = validate_loaded(&ctx, loaded_files, "en");
     let duplicate_keys = issues
@@ -577,7 +550,13 @@ fn validate_crate_reports_missing_main_file_as_missing_key() {
         fluent_features: Vec::new(),
     };
 
-    let issues = validate_crate(&krate, temp.path(), temp.path(), false, true).unwrap();
+    let issues = validate_crate(
+        &krate,
+        temp.path(),
+        temp.path(),
+        ValidationOptions::default(),
+    )
+    .unwrap();
     assert_eq!(issues.len(), 1);
     assert!(
         issues
@@ -642,99 +621,106 @@ fn validate_crate_respects_config_disabled_fallback_copy_check() {
         fluent_features: Vec::new(),
     };
 
-    let issues = validate_crate(&krate, temp.path(), temp.path(), true, true).unwrap();
+    let issues = validate_crate(
+        &krate,
+        temp.path(),
+        temp.path(),
+        ValidationOptions {
+            all_locales: true,
+            check_fallback_copies: true,
+            terminal_links: false,
+        },
+    )
+    .unwrap();
     assert!(issues.is_empty());
 }
 
 #[test]
-#[serial_test::serial(process)]
 fn validate_loaded_ftl_files_handles_source_file_variants_and_terminal_links() {
-    with_force_hyperlink("1", || {
-        let temp = tempfile::tempdir().unwrap();
-        let ftl_path = temp.path().join("i18n/en/test-app.ftl");
-        fs::create_dir_all(ftl_path.parent().unwrap()).unwrap();
-        fs::write(&ftl_path, "hello = Hello\nbye = Bye\nraw = Raw\n").unwrap();
+    let temp = tempfile::tempdir().unwrap();
+    let ftl_path = temp.path().join("i18n/en/test-app.ftl");
+    fs::create_dir_all(ftl_path.parent().unwrap()).unwrap();
+    fs::write(&ftl_path, "hello = Hello\nbye = Bye\nraw = Raw\n").unwrap();
 
-        let resource =
-            fluent_syntax::parser::parse("hello = Hello\nbye = Bye\nraw = Raw\n".to_string())
-                .unwrap();
-        let loaded_files = vec![LoadedFtlFile {
-            abs_path: ftl_path,
-            relative_path: PathBuf::from("test-app.ftl"),
-            resource,
-            keys: ["hello".to_string(), "bye".to_string(), "raw".to_string()]
-                .into_iter()
-                .collect(),
-        }];
+    let resource =
+        fluent_syntax::parser::parse("hello = Hello\nbye = Bye\nraw = Raw\n".to_string()).unwrap();
+    let loaded_files = vec![LoadedFtlFile {
+        abs_path: ftl_path,
+        relative_path: PathBuf::from("test-app.ftl"),
+        resource,
+        keys: ["hello".to_string(), "bye".to_string(), "raw".to_string()]
+            .into_iter()
+            .collect(),
+    }];
 
-        let mut expected_keys = IndexMap::new();
-        let absolute_source = temp
-            .path()
-            .join("src/lib.rs")
-            .to_str()
-            .expect("utf-8 test path")
-            .to_string();
-        expected_keys.insert(
-            expected_key("hello"),
-            key_info(&["name"], Some(&absolute_source), Some(7)),
-        );
-        expected_keys.insert(
-            expected_key("bye"),
-            key_info(&["who"], Some("src/lib.rs"), None),
-        );
-        expected_keys.insert(expected_key("raw"), key_info(&["value"], None, None));
+    let mut expected_keys = IndexMap::new();
+    let absolute_source = temp
+        .path()
+        .join("src/lib.rs")
+        .to_str()
+        .expect("utf-8 test path")
+        .to_string();
+    expected_keys.insert(
+        expected_key("hello"),
+        key_info(&["name"], Some(&absolute_source), Some(7)),
+    );
+    expected_keys.insert(
+        expected_key("bye"),
+        key_info(&["who"], Some("src/lib.rs"), None),
+    );
+    expected_keys.insert(expected_key("raw"), key_info(&["value"], None, None));
 
-        let ctx = ValidationContext {
-            owner: "test-app",
-            expected_keys: &expected_keys,
-            workspace_root: temp.path(),
-            manifest_dir: temp.path(),
-        };
+    let ctx = ValidationContext {
+        terminal_links: true,
+        ..test_context(&expected_keys, temp.path())
+    };
 
-        let issues = validate_loaded(&ctx, loaded_files, "en");
+    let issues = validate_loaded(&ctx, loaded_files, "en");
 
-        assert!(issues.iter().any(|issue| {
-            matches!(
-                issue,
-                ValidationIssue::MissingVariable(warning)
-                    if warning.key == "hello" && warning.help.contains("src/lib.rs:7")
-            )
-        }));
-        assert!(issues.iter().any(|issue| {
-            matches!(
-                issue,
-                ValidationIssue::MissingVariable(warning)
-                    if warning.key == "bye" && warning.help.contains("declared in")
-            )
-        }));
-        assert!(issues.iter().any(|issue| {
-            matches!(
-                issue,
-                ValidationIssue::MissingVariable(warning)
-                    if warning.key == "raw" && warning.help.contains("Rust code")
-            )
-        }));
-    });
+    assert!(issues.iter().any(|issue| {
+        matches!(
+            issue,
+            ValidationIssue::MissingVariable(warning)
+                if warning.key == "hello"
+                    && warning.help.contains("src/lib.rs:7")
+                    && warning.help.contains("file://")
+        )
+    }));
+    assert!(issues.iter().any(|issue| {
+        matches!(
+            issue,
+            ValidationIssue::MissingVariable(warning)
+                if warning.key == "bye" && warning.help.contains("declared in")
+        )
+    }));
+    assert!(issues.iter().any(|issue| {
+        matches!(
+            issue,
+            ValidationIssue::MissingVariable(warning)
+                if warning.key == "raw" && warning.help.contains("Rust code")
+        )
+    }));
 }
 
 #[test]
-fn validate_loaded_ftl_files_falls_back_to_unknown_when_no_actual_files() {
+fn missing_keys_link_to_the_expected_resource_in_text_mode() {
     let temp = tempfile::tempdir().unwrap();
     let mut expected_keys = IndexMap::new();
     expected_keys.insert(expected_key("missing"), key_info(&[], None, None));
 
     let ctx = ValidationContext {
-        owner: "test-app",
-        expected_keys: &expected_keys,
-        workspace_root: temp.path(),
-        manifest_dir: temp.path(),
+        terminal_links: true,
+        ..test_context(&expected_keys, temp.path())
     };
 
     let issues = validate_loaded(&ctx, Vec::new(), "en");
     assert_eq!(issues.len(), 1);
     assert!(matches!(
         &issues[0],
-        ValidationIssue::MissingKey(err) if err.key == "missing"
+        ValidationIssue::MissingKey(err)
+            if err.key == "missing"
+                && err.src.name().contains("file://")
+                && err.src.name().contains("en/test-app.ftl")
     ));
 }
 
@@ -769,7 +755,13 @@ fn validate_ftl_files_reports_syntax_issue_when_discovery_errors() {
         fluent_features: Vec::new(),
     };
 
-    let issues = validate_ftl_files(&krate, temp.path(), &IndexMap::new(), false, true).unwrap();
+    let issues = validate_ftl_files(
+        &krate,
+        temp.path(),
+        &IndexMap::new(),
+        ValidationOptions::default(),
+    )
+    .unwrap();
 
     assert!(issues.iter().any(|issue| {
         matches!(issue, ValidationIssue::SyntaxError(err) if err.help.contains("Failed to discover FTL files"))
@@ -786,12 +778,7 @@ fn to_relative_path_uses_non_canonical_strip_fallback() {
     let alternate_root = alternate_parent.join("..").join("workspace-real");
 
     let expected_keys = IndexMap::new();
-    let ctx = ValidationContext {
-        owner: "test-app",
-        expected_keys: &expected_keys,
-        workspace_root: &alternate_root,
-        manifest_dir: &alternate_root,
-    };
+    let ctx = test_context(&expected_keys, &alternate_root);
 
     let virtual_path = alternate_root.join("i18n/en/missing.ftl");
     let rel = ctx.to_relative_path(&virtual_path);

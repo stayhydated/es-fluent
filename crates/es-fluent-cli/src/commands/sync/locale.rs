@@ -364,8 +364,7 @@ fn plan_sync_locale_file(
     }
 
     // Serialize and write
-    let content = serializer::serialize(&merged);
-    let final_content = format!("{}\n", content.trim_end());
+    let final_content = crate::ftl::with_final_newline(serializer::serialize(&merged));
 
     transaction.plan_write_from(&ftl_file, original, final_content.as_bytes().to_vec())?;
 
