@@ -17,12 +17,12 @@ A general Rust application can start with:
 
 ~~~toml
 [dependencies]
-es-fluent = "0.23"
-es-fluent-manager-embedded = "0.23"
+es-fluent = "0.24"
+es-fluent-manager-embedded = "0.24"
 unic-langid = "0.9"
 
 [build-dependencies]
-es-fluent-build = "0.23"
+es-fluent-build = "0.24"
 ~~~
 
 Install the CLI separately:
@@ -40,14 +40,14 @@ cargo binstall es-fluent-cli
 
 ## Compatible release lines
 
-The workspace packages use the 0.23 release line. Match each manager to its
+The workspace packages use the 0.24 release line. Match each manager to its
 framework version:
 
 | Surface | Release line | Runtime compatibility |
 | --- | --- | --- |
-| `es-fluent`, CLI, and embedded manager | `0.23.x` | General Rust |
-| `es-fluent-manager-dioxus` | `0.23.x` | Dioxus `0.7.x` |
-| `es-fluent-manager-bevy` | `0.23.x` | Bevy `0.20.x` |
+| `es-fluent`, CLI, and embedded manager | `0.24.x` | General Rust |
+| `es-fluent-manager-dioxus` | `0.24.x` | Dioxus `0.7.x` |
+| `es-fluent-manager-bevy` | `0.24.x` | Bevy `0.20.x` |
 
 ## Supporting crates
 

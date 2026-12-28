@@ -12,32 +12,37 @@ one source checkout.
 
 ### Published crates
 
-For the `0.23` release line, add these dependencies to `Cargo.toml`.
+ES Fluent 0.24 requires Rust 1.101 or newer. If your messages use Jiff 0.2,
+[move their temporal fields to Jiff 1](deriving_messages.md#migrate-chrono-arguments-to-jiff)
+when you upgrade. Replace `Zoned` with `ZonedDateTime` and
+`Timestamp::to_zoned` with `Timestamp::to_zoned_datetime`.
+
+Add these dependencies to `Cargo.toml`.
 
 ~~~toml
 [dependencies]
-es-fluent = "0.23"
-es-fluent-manager-embedded = "0.23"
+es-fluent = "0.24"
+es-fluent-manager-embedded = "0.24"
 unic-langid = "0.9"
 
 [build-dependencies]
-es-fluent-build = "0.23"
+es-fluent-build = "0.24"
 ~~~
 
 Install the matching CLI from crates.io.
 
 ~~~sh
-cargo install es-fluent-cli --version 0.23.0 --locked
+cargo install es-fluent-cli --version 0.24.0 --locked
 ~~~
 
 Alternatively, install a prebuilt binary with
 [cargo-binstall](https://github.com/cargo-bins/cargo-binstall).
 
 ~~~sh
-cargo binstall es-fluent-cli --version '=0.23.0'
+cargo binstall es-fluent-cli --version '=0.24.0'
 ~~~
 
-The 0.23 CLI requires inventory format 2 from `es-fluent`, `es-fluent-derive`
+The 0.24 CLI requires inventory format 2 from `es-fluent`, `es-fluent-derive`
 and `es-fluent-build`. The `0.21.2` and `0.22.0` crates predate that format.
 If you see `unsupported inventory producer`, use the same release line for
 the CLI and all three crates. Your FTL files can stay as they are.

@@ -184,7 +184,7 @@ dependencies = [
  "ndk-context",
  "ndk-sys",
  "num_enum",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
 ]
 
 [[package]]
@@ -372,7 +372,7 @@ dependencies = [
  "rustc-hash 2.1.4",
  "serde",
  "serde_derive",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -560,7 +560,7 @@ checksum = "82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -714,7 +714,7 @@ dependencies = [
 
 [[package]]
 name = "bevy-example"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "bevy",
  "es-fluent",
@@ -773,7 +773,7 @@ dependencies = [
  "ron",
  "serde",
  "smallvec",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "thread_local",
  "tracing",
  "uuid",
@@ -829,7 +829,7 @@ dependencies = [
  "ctrlc",
  "downcast-rs 2.0.2",
  "log",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "variadics_please",
  "wasm-bindgen",
  "web-sys",
@@ -871,7 +871,7 @@ dependencies = [
  "ron",
  "serde",
  "stackfuture",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tracing",
  "uuid",
  "wasm-bindgen",
@@ -930,7 +930,7 @@ dependencies = [
  "downcast-rs 2.0.2",
  "serde",
  "smallvec",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "wgpu-types 30.0.2",
 ]
 
@@ -963,7 +963,7 @@ dependencies = [
  "derive_more",
  "encase",
  "serde",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "wgpu-types 30.0.2",
 ]
 
@@ -1008,7 +1008,7 @@ dependencies = [
  "bevy_reflect",
  "itertools 0.14.0",
  "serde",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "variadics_please",
 ]
 
@@ -1103,7 +1103,7 @@ dependencies = [
  "serde",
  "slotmap",
  "smallvec",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "variadics_please",
 ]
 
@@ -1216,7 +1216,7 @@ dependencies = [
  "bevy_platform",
  "bevy_time",
  "gilrs",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tracing",
 ]
 
@@ -1308,7 +1308,7 @@ dependencies = [
  "image",
  "rectangle-pack",
  "serde",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tracing",
  "wgpu-types 30.0.2",
 ]
@@ -1327,7 +1327,7 @@ dependencies = [
  "derive_more",
  "log",
  "smol_str",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
 ]
 
 [[package]]
@@ -1345,7 +1345,7 @@ dependencies = [
  "bevy_reflect",
  "bevy_window",
  "log",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
 ]
 
 [[package]]
@@ -1483,7 +1483,7 @@ dependencies = [
  "bevy_utils",
  "encase",
  "smallvec",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tracing",
  "variadics_please",
  "wgpu-types 30.0.2",
@@ -1513,7 +1513,7 @@ dependencies = [
  "libm",
  "rand 0.10.5",
  "serde",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "variadics_please",
 ]
 
@@ -1541,7 +1541,7 @@ dependencies = [
  "glam",
  "half",
  "hexasphere",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tracing",
  "wgpu-types 30.0.2",
 ]
@@ -1591,7 +1591,7 @@ dependencies = [
  "offset-allocator",
  "smallvec",
  "static_assertions",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tracing",
  "wgpu-types 30.0.2",
 ]
@@ -1667,7 +1667,7 @@ dependencies = [
  "bevy_shader",
  "bevy_utils",
  "smallvec",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tracing",
 ]
 
@@ -1700,7 +1700,7 @@ dependencies = [
  "serde",
  "smallvec",
  "smol_str",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "uuid",
  "variadics_please",
  "wgpu-types 30.0.2",
@@ -1768,7 +1768,7 @@ dependencies = [
  "send_wrapper",
  "smallvec",
  "static_assertions",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tracing",
  "variadics_please",
  "wasm-bindgen",
@@ -1807,7 +1807,7 @@ dependencies = [
  "bevy_scene_macros",
  "bevy_utils",
  "smallvec",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tracing",
  "variadics_please",
 ]
@@ -1836,7 +1836,7 @@ dependencies = [
  "bevy_reflect",
  "bevy_utils",
  "serde",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tracing",
  "wesl",
  "wgpu-types 30.0.2",
@@ -1855,7 +1855,7 @@ dependencies = [
  "rand 0.10.5",
  "rand_distr",
  "serde",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
 ]
 
 [[package]]
@@ -1991,7 +1991,7 @@ dependencies = [
  "smol_str",
  "swash",
  "sys-locale",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tracing",
  "wgpu-types 30.0.2",
 ]
@@ -2025,7 +2025,7 @@ dependencies = [
  "bevy_utils",
  "derive_more",
  "serde",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
 ]
 
 [[package]]
@@ -2061,7 +2061,7 @@ dependencies = [
  "smallvec",
  "swash",
  "taffy",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tracing",
  "uuid",
 ]
@@ -2212,7 +2212,7 @@ dependencies = [
  "derive_more",
  "ron",
  "serde",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "uuid",
 ]
 
@@ -2371,7 +2371,7 @@ dependencies = [
  "prettyplease",
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -2414,7 +2414,7 @@ checksum = "6a1f896587b6f2c069c73d2f0913e2d590c3990285cd2f0b6aa02b786b4c679c"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -2490,7 +2490,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fae5b96898dec422317cc18037ff6ddd3f7d0766e74a230e9aeddfc21f878267"
 dependencies = [
  "serde",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "toml",
 ]
 
@@ -2515,7 +2515,7 @@ dependencies = [
  "semver",
  "serde",
  "serde_json",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
 ]
 
 [[package]]
@@ -2653,7 +2653,7 @@ dependencies = [
  "heck",
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -3275,7 +3275,7 @@ dependencies = [
  "proc-macro2",
  "quote",
  "strsim",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -3308,7 +3308,7 @@ checksum = "2ac7135c3ef02b2f7833bbeb1be5ba7f966dcde8a87c6b87f65a778d71a02785"
 dependencies = [
  "darling_core 0.24.1",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -3459,7 +3459,7 @@ dependencies = [
  "ndk-context",
  "ndk-sys",
  "percent-encoding",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tokio",
  "wasm-bindgen-futures",
  "web-sys",
@@ -3555,7 +3555,7 @@ dependencies = [
  "serde",
  "serde_json",
  "subsecond",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tracing",
  "tungstenite 0.28.0",
 ]
@@ -3644,7 +3644,7 @@ dependencies = [
  "serde_json",
  "serde_qs",
  "serde_urlencoded",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tokio-util",
  "tracing",
  "tungstenite 0.27.0",
@@ -3679,7 +3679,7 @@ dependencies = [
  "parking_lot 0.12.5",
  "serde",
  "serde_json",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tokio",
  "tracing",
 ]
@@ -3975,7 +3975,7 @@ checksum = "c6232dd377dcc64799954cbd3a9bb882e9cdc1308ccd87b1c098f1fb2eaf82a8"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -4046,7 +4046,7 @@ checksum = "b1acbc46b960480c4959213714511e22f9a2e0d361520693bcf5057b5924f53e"
 dependencies = [
  "const_panic",
  "encase_derive",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
 ]
 
 [[package]]
@@ -4145,7 +4145,7 @@ checksum = "0b5343afd4a8365a643ac588dab4cf234a190c7f6c88c9f6dd6ffe00837661b7"
 
 [[package]]
 name = "es-fluent"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "es-fluent-derive",
  "es-fluent-manager-core",
@@ -4170,7 +4170,7 @@ dependencies = [
 
 [[package]]
 name = "es-fluent-build"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "blake3",
  "es-fluent-shared",
@@ -4185,7 +4185,7 @@ dependencies = [
 
 [[package]]
 name = "es-fluent-cli"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "anstream",
  "anyhow",
@@ -4223,11 +4223,11 @@ dependencies = [
  "serde_json",
  "serial_test",
  "similar 3.3.0",
- "syn 3.0.11",
+ "syn 3.0.12",
  "temp-env",
  "tempfile",
  "terminal-link",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "throbber-widgets-tui",
  "toml",
  "treelog",
@@ -4236,7 +4236,7 @@ dependencies = [
 
 [[package]]
 name = "es-fluent-cli-helpers"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "assert_cmd",
  "assert_fs",
@@ -4254,14 +4254,14 @@ dependencies = [
  "serial_test",
  "temp-env",
  "tempfile",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "toml",
  "tracing",
 ]
 
 [[package]]
 name = "es-fluent-derive"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "darling 0.24.1",
  "es-fluent-derive-core",
@@ -4274,7 +4274,7 @@ dependencies = [
  "quote",
  "serde_json",
  "serial_test",
- "syn 3.0.11",
+ "syn 3.0.12",
  "temp-env",
  "tempfile",
  "toml",
@@ -4282,7 +4282,7 @@ dependencies = [
 
 [[package]]
 name = "es-fluent-derive-core"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "bon",
  "darling 0.24.1",
@@ -4297,16 +4297,16 @@ dependencies = [
  "quote",
  "serial_test",
  "strum",
- "syn 3.0.11",
+ "syn 3.0.12",
  "temp-env",
  "tempfile",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "toml",
 ]
 
 [[package]]
 name = "es-fluent-generate"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "colored",
  "criterion",
@@ -4322,14 +4322,14 @@ dependencies = [
  "proc-macro2",
  "proptest",
  "similar 3.3.0",
- "syn 3.0.11",
+ "syn 3.0.12",
  "tempfile",
  "tracing",
 ]
 
 [[package]]
 name = "es-fluent-manager-bevy"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "bevy",
  "bon",
@@ -4344,7 +4344,7 @@ dependencies = [
 
 [[package]]
 name = "es-fluent-manager-core"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "es-fluent-shared",
  "fluent-bundle",
@@ -4360,7 +4360,7 @@ dependencies = [
 
 [[package]]
 name = "es-fluent-manager-dioxus"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "dioxus",
  "dioxus-core",
@@ -4387,7 +4387,7 @@ dependencies = [
 
 [[package]]
 name = "es-fluent-manager-embedded"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "es-fluent",
  "es-fluent-manager-core",
@@ -4399,7 +4399,7 @@ dependencies = [
 
 [[package]]
 name = "es-fluent-manager-macros"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "es-fluent-build",
  "es-fluent-derive-core",
@@ -4412,7 +4412,7 @@ dependencies = [
  "proc-macro2",
  "quote",
  "serial_test",
- "syn 3.0.11",
+ "syn 3.0.12",
  "temp-env",
  "tempfile",
  "trybuild",
@@ -4420,7 +4420,7 @@ dependencies = [
 
 [[package]]
 name = "es-fluent-runner"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "derive_more",
  "es-fluent-shared",
@@ -4428,12 +4428,12 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
 ]
 
 [[package]]
 name = "es-fluent-shared"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "anyhow",
  "camino",
@@ -4447,16 +4447,16 @@ dependencies = [
  "quote",
  "serde",
  "strum",
- "syn 3.0.11",
+ "syn 3.0.12",
  "tempfile",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "toml",
  "unic-langid",
 ]
 
 [[package]]
 name = "es-fluent-toml"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "bon",
  "es-fluent-shared",
@@ -4467,7 +4467,7 @@ dependencies = [
  "serial_test",
  "temp-env",
  "tempfile",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "toml",
  "unic-langid",
 ]
@@ -4503,7 +4503,7 @@ dependencies = [
 
 [[package]]
 name = "example-shared-lib"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "bevy",
  "es-fluent",
@@ -4646,7 +4646,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "54f0d287c53ffd184d04d8677f590f4ac5379785529e5e08b1c8083acdd5c198"
 dependencies = [
  "memchr",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
 ]
 
 [[package]]
@@ -4714,7 +4714,7 @@ checksum = "ea5190182e6915eb873ddbc16e23b711b6eb1f9c00a0d0a3a91b5f6228475225"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -4816,7 +4816,7 @@ checksum = "9fb9654ba8355388abeb8dcb4fc62f511300867002afc858860463bdd9fe0c44"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -5118,7 +5118,7 @@ dependencies = [
  "hashbrown 0.16.1",
  "log",
  "presser",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "windows",
 ]
 
@@ -5157,7 +5157,7 @@ dependencies = [
  "pest_derive",
  "serde",
  "serde_json",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
 ]
 
 [[package]]
@@ -5916,7 +5916,7 @@ dependencies = [
  "indoc",
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -6049,7 +6049,7 @@ dependencies = [
  "jiff-core",
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -6095,7 +6095,7 @@ dependencies = [
  "jni-sys 0.4.1",
  "log",
  "simd_cesu8",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "walkdir 2.5.1",
  "windows-link 0.2.1",
 ]
@@ -6171,7 +6171,7 @@ checksum = "72f14c90e40a6133f4805b83542a7ed7364f56070b447f56e7f4e90297122209"
 dependencies = [
  "hashbrown 0.17.2",
  "portable-atomic",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
 ]
 
 [[package]]
@@ -6455,7 +6455,7 @@ dependencies = [
  "quote",
  "regex-automata",
  "regex-syntax",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -6547,7 +6547,7 @@ dependencies = [
  "manganis-macro",
  "ndk-context",
  "objc2 0.6.5",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
 ]
 
 [[package]]
@@ -6899,7 +6899,7 @@ dependencies = [
  "once_cell",
  "rustc-hash 1.1.0",
  "spirv",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "unicode-ident",
 ]
 
@@ -6924,7 +6924,7 @@ dependencies = [
  "num-traits",
  "once_cell",
  "rustc-hash 1.1.0",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "unicode-ident",
 ]
 
@@ -6938,7 +6938,7 @@ dependencies = [
  "indexmap",
  "rustc-hash 1.1.0",
  "serde",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
 ]
 
 [[package]]
@@ -7906,7 +7906,7 @@ dependencies = [
  "pest_meta",
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -8049,7 +8049,7 @@ checksum = "358938fd6df944c1e44bb328b60fb275f13c804aac47ba26a1165d45a3f87756"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -8193,12 +8193,12 @@ checksum = "e8cf8e6a8aa66ce33f63993ffc4ea4271eb5b0530a9002db8455ea6050c77bfa"
 
 [[package]]
 name = "prettyplease"
-version = "0.3.1"
+version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8028fe432c062400a200c8de24e184a5ef286b7430d4405f5bbf99d03bb1d642"
+checksum = "34578cb2432d558ff01ef44f21674a72cdce9992b1ee50048d0f27c8f7ffdf40"
 dependencies = [
  "proc-macro2",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -8341,7 +8341,7 @@ dependencies = [
  "rustc-hash 2.1.4",
  "rustls",
  "socket2",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tokio",
  "tracing",
  "web-time",
@@ -8363,7 +8363,7 @@ dependencies = [
  "rustls",
  "rustls-pki-types",
  "slab",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tinyvec",
  "tracing",
  "web-time",
@@ -8543,7 +8543,7 @@ dependencies = [
  "palette",
  "serde",
  "strum",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "unicode-segmentation",
  "unicode-truncate",
  "unicode-width 0.2.3",
@@ -8643,7 +8643,7 @@ dependencies = [
 
 [[package]]
 name = "readme"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "es-fluent",
  "es-fluent-build",
@@ -8793,7 +8793,7 @@ dependencies = [
  "cpal",
  "dasp_sample",
  "num-rational",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tracing",
 ]
 
@@ -8835,7 +8835,7 @@ dependencies = [
  "regex",
  "relative-path",
  "rustc_version",
- "syn 3.0.11",
+ "syn 3.0.12",
  "unicode-ident",
 ]
 
@@ -9036,7 +9036,7 @@ checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -9071,7 +9071,7 @@ checksum = "f3faaf9e727533a19351a43cc5a8de957372163c7d35cc48c90b75cdda13c352"
 dependencies = [
  "percent-encoding",
  "serde",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
 ]
 
 [[package]]
@@ -9117,7 +9117,7 @@ checksum = "a22144e767da4ddd8416dbf383700542ffd8a5dc493dfecedfe1fe3ad03c98ae"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -9406,8 +9406,8 @@ checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 
 [[package]]
 name = "stayhydated-dioxus"
-version = "0.3.0"
-source = "git+https://github.com/stayhydated/shared?rev=c6c3a95e8e377d498b86c7a19211dd9fa2512a9d#c6c3a95e8e377d498b86c7a19211dd9fa2512a9d"
+version = "0.4.0"
+source = "git+https://github.com/stayhydated/shared?rev=57b5f675f5bea930e0583c14f6cb0c222d57c887#57b5f675f5bea930e0583c14f6cb0c222d57c887"
 dependencies = [
  "bon",
  "dioxus",
@@ -9423,8 +9423,8 @@ dependencies = [
 
 [[package]]
 name = "stayhydated-dioxus-core"
-version = "0.3.0"
-source = "git+https://github.com/stayhydated/shared?rev=c6c3a95e8e377d498b86c7a19211dd9fa2512a9d#c6c3a95e8e377d498b86c7a19211dd9fa2512a9d"
+version = "0.4.0"
+source = "git+https://github.com/stayhydated/shared?rev=57b5f675f5bea930e0583c14f6cb0c222d57c887#57b5f675f5bea930e0583c14f6cb0c222d57c887"
 dependencies = [
  "bytemuck",
  "derive_more",
@@ -9440,8 +9440,8 @@ dependencies = [
 
 [[package]]
 name = "stayhydated-site"
-version = "0.3.0"
-source = "git+https://github.com/stayhydated/shared?rev=c6c3a95e8e377d498b86c7a19211dd9fa2512a9d#c6c3a95e8e377d498b86c7a19211dd9fa2512a9d"
+version = "0.4.0"
+source = "git+https://github.com/stayhydated/shared?rev=57b5f675f5bea930e0583c14f6cb0c222d57c887#57b5f675f5bea930e0583c14f6cb0c222d57c887"
 dependencies = [
  "dioxus",
  "stayhydated-site-data",
@@ -9449,8 +9449,8 @@ dependencies = [
 
 [[package]]
 name = "stayhydated-site-data"
-version = "0.3.0"
-source = "git+https://github.com/stayhydated/shared?rev=c6c3a95e8e377d498b86c7a19211dd9fa2512a9d#c6c3a95e8e377d498b86c7a19211dd9fa2512a9d"
+version = "0.4.0"
+source = "git+https://github.com/stayhydated/shared?rev=57b5f675f5bea930e0583c14f6cb0c222d57c887#57b5f675f5bea930e0583c14f6cb0c222d57c887"
 dependencies = [
  "derive_more",
  "dioxus",
@@ -9459,8 +9459,8 @@ dependencies = [
 
 [[package]]
 name = "stayhydated-xtask"
-version = "0.3.0"
-source = "git+https://github.com/stayhydated/shared?rev=c6c3a95e8e377d498b86c7a19211dd9fa2512a9d#c6c3a95e8e377d498b86c7a19211dd9fa2512a9d"
+version = "0.4.0"
+source = "git+https://github.com/stayhydated/shared?rev=57b5f675f5bea930e0583c14f6cb0c222d57c887#57b5f675f5bea930e0583c14f6cb0c222d57c887"
 dependencies = [
  "anyhow",
  "bon",
@@ -9545,7 +9545,7 @@ dependencies = [
  "memmap2",
  "serde",
  "subsecond-types",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
@@ -9622,9 +9622,9 @@ dependencies = [
 
 [[package]]
 name = "syn"
-version = "3.0.11"
+version = "3.0.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5a94fe7f87ab77057b1672484e386eb8645b0b9b59db4ee8caca9ee41997aef2"
+checksum = "b72eeaa69e2cd64084ba427a92c2838858189ee7942021345e2e5cedf20f3ae5"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -9648,7 +9648,7 @@ checksum = "901704edd0dfe137f1987838ee4f259e4e063c31371bdb423f7ae38ec6f77f02"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -9857,11 +9857,11 @@ dependencies = [
 
 [[package]]
 name = "thiserror"
-version = "2.0.24"
+version = "2.0.26"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c21300cb2a837045128c2d4c73955e9e85128ad08d789c1b41c24ee1b116d8d6"
+checksum = "eed097e7ea265c0cc610729d5a2542355ca5767d9611d32047dd348bb81eb622"
 dependencies = [
- "thiserror-impl 2.0.24",
+ "thiserror-impl 2.0.26",
 ]
 
 [[package]]
@@ -9877,13 +9877,13 @@ dependencies = [
 
 [[package]]
 name = "thiserror-impl"
-version = "2.0.24"
+version = "2.0.26"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a34eeede7ab47a68da2c8682932c532f95f05d48040854615b1abea0beb3f2a1"
+checksum = "9123361536d497a5b4cf8fec9ff0206aeeb0279cf109811f238a64a956fa8e16"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -10149,7 +10149,7 @@ checksum = "a1bf18edb3c3149ac77584ae2b04ad490ff938f9acf35a61296cf105509fef64"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -10270,7 +10270,7 @@ dependencies = [
  "log",
  "rand 0.9.5",
  "sha1",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "utf-8",
 ]
 
@@ -10287,7 +10287,7 @@ dependencies = [
  "log",
  "rand 0.9.5",
  "sha1",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "utf-8",
 ]
 
@@ -10649,7 +10649,7 @@ dependencies = [
  "bumpalo",
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
  "wasm-bindgen-shared",
 ]
 
@@ -10796,7 +10796,7 @@ dependencies = [
 
 [[package]]
 name = "web"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "dioxus",
  "es-fluent",
@@ -10875,7 +10875,7 @@ dependencies = [
  "itertools 0.15.0",
  "num-traits",
  "serde",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "toml",
  "wesl-core",
  "wesl-macros",
@@ -10898,7 +10898,7 @@ dependencies = [
  "itertools 0.15.0",
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
@@ -11054,7 +11054,7 @@ dependencies = [
  "raw-window-handle",
  "rustc-hash 1.1.0",
  "smallvec",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "wgpu-core-deps-apple",
  "wgpu-core-deps-wasm 30.0.2",
  "wgpu-core-deps-windows-linux-android",
@@ -11087,7 +11087,7 @@ dependencies = [
  "rustc-hash 1.1.0",
  "scopeguard",
  "smallvec",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "wgpu-core-deps-linux-android-bsd",
  "wgpu-core-deps-wasm 31.0.1",
  "wgpu-core-deps-windows",
@@ -11196,7 +11196,7 @@ dependencies = [
  "renderdoc-sys",
  "smallvec",
  "static_assertions",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "wasm-bindgen",
  "wayland-sys",
  "web-sys",
@@ -11233,7 +11233,7 @@ dependencies = [
  "raw-window-handle",
  "renderdoc-sys",
  "static_assertions",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "wasm-bindgen",
  "wayland-sys",
  "web-sys",
@@ -11324,7 +11324,7 @@ dependencies = [
  "lalrpop-util",
  "lexical",
  "logos",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "wgsl-types",
 ]
 
@@ -11812,7 +11812,7 @@ dependencies = [
  "log",
  "os_pipe",
  "rustix 1.1.6",
- "thiserror 2.0.24",
+ "thiserror 2.0.26",
  "tree_magic_mini",
  "wayland-backend",
  "wayland-client",
@@ -11903,7 +11903,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.23.0"
+version = "0.24.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -11942,7 +11942,7 @@ checksum = "ec8ebde2db3681e8c9980cc27822030e68752690ddfa9473e739aeb4dbde6d71"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
  "synstructure",
 ]
 
@@ -11989,7 +11989,7 @@ checksum = "f75b4683f6c7f45248d4d64056a24298c6281e0993356d7d1b4a1a962ef10d4a"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
  "synstructure",
 ]
 
@@ -12031,7 +12031,7 @@ checksum = "c3743ddbf47738d929cd1ae2e199d40d0162979dfe31aef8ae646d2bf00bf97a"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.11",
+ "syn 3.0.12",
 ]
 
 [[package]]
