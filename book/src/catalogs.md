@@ -13,7 +13,7 @@ the feature list on its existing ISO Types dependency.
 
 ```toml
 [dependencies]
-iso-types = { version = "0.3.0", features = ["locales", "fluent", "3166-2", "units", "unit-conversion"] }
+iso-types = { version = "0.4.0", features = ["locales", "fluent", "3166-2", "units", "unit-conversion"] }
 ```
 
 `3166-2` supplies states, provinces, territories, districts, and other ISO
@@ -168,8 +168,10 @@ assert_eq!(local.offset().seconds(), -4 * 3600);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-`time_zone()` exposes Jiff's transition and `to_ambiguous_zoned()` APIs for
-explicit DST gap/overlap resolution. With `time-zone-localization`, use
+To handle daylight saving gaps and overlaps explicitly, call
+`to_ambiguous_zoned()` on the time zone returned by `time_zone()` with
+ISO Types 0.3 and Jiff 0.2. With ISO Types 0.4 and Jiff 1, call
+`to_ambiguous_zoned_datetime()` instead. With `time-zone-localization`, use
 `icu_time_zone()` for ICU identity and `localized_name(&locale)` for location
 names in the selected display locale. Persist the canonical IANA code.
 

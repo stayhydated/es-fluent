@@ -8,16 +8,18 @@ directories, includes the fallback locale, and supplies manager conversions.
 
 Choose an ISO Types release that uses your ES Fluent release line. The
 embedded manager and the generated enum must share the same Fluent traits.
-This example uses the published ISO Types 0.3 and ES Fluent 0.23 pair.
+Use the following configuration with ISO Types 0.4 and ES Fluent 0.24.
+If ISO Types 0.4 is unavailable in your registry, keep ISO Types 0.3 with
+ES Fluent 0.23, including the embedded manager, build crate and CLI.
 
 ```toml
 [dependencies]
-es-fluent = "0.23.0"
-es-fluent-manager-embedded = "0.23.0"
-iso-types = { version = "0.3.0", features = ["locales", "fluent"] }
+es-fluent = "0.24.0"
+es-fluent-manager-embedded = "0.24.0"
+iso-types = { version = "0.4.0", features = ["locales", "fluent"] }
 
 [build-dependencies]
-es-fluent-build = "0.23.0"
+es-fluent-build = "0.24.0"
 ```
 
 When upgrading, check `cargo tree -d` for multiple versions of `es-fluent` or
