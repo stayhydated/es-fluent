@@ -23,11 +23,11 @@ jobs:
        github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.head_sha == github.sha)
-    uses: stayhydated/shared/.github/workflows/deploy-pages-compat.yml@57b5f675f5bea930e0583c14f6cb0c222d57c887
+    uses: stayhydated/shared/.github/workflows/deploy-pages-compat.yml@46cebf655dca7e61e386fecf266c5abe4a356efb
     with:
       versioned-site-url: https://stayhydated.github.io/es-fluent
       versioned-release-prefix: es-fluent-v
-      versioned-helper-revision: 57b5f675f5bea930e0583c14f6cb0c222d57c887
+      versioned-helper-revision: 46cebf655dca7e61e386fecf266c5abe4a356efb
       versioned-skills: true
       publish-pages: ${{ github.ref == 'refs/heads/master' }}
       versioned-release-overlay: .github/pages-release-overlay.json

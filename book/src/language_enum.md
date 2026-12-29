@@ -14,12 +14,12 @@ ES Fluent 0.23, including the embedded manager, build crate and CLI.
 
 ```toml
 [dependencies]
-es-fluent = "0.24.0"
-es-fluent-manager-embedded = "0.24.0"
+es-fluent = "0.24.1"
+es-fluent-manager-embedded = "0.24.1"
 iso-types = { version = "0.4.0", features = ["locales", "fluent"] }
 
 [build-dependencies]
-es-fluent-build = "0.24.0"
+es-fluent-build = "0.24.1"
 ```
 
 When upgrading, check `cargo tree -d` for multiple versions of `es-fluent` or

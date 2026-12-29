@@ -29,7 +29,7 @@ license = "MIT OR Apache-2.0"
 publish = true
 repository = "https://github.com/stayhydated/es-fluent"
 rust-version = "1.101"
-version = "0.24.0"
+version = "0.24.1"
 
 [workspace.dependencies]
 anstream = "1.0.1"
@@ -56,20 +56,20 @@ dioxus-core-macro = { default-features = false, version = "0.7.10" }
 dioxus-hooks = { default-features = false, version = "0.7.10" }
 dioxus-signals = { default-features = false, version = "0.7.10" }
 dioxus-ssr = { default-features = false, version = "0.7.10" }
-es-fluent = { path = "crates/es-fluent", version = "0.24.0" }
-es-fluent-build = { path = "crates/es-fluent-build", version = "0.24.0" }
-es-fluent-cli-helpers = { path = "crates/es-fluent-cli-helpers", version = "0.24.0" }
-es-fluent-derive = { path = "crates/es-fluent-derive", version = "0.24.0" }
-es-fluent-derive-core = { path = "crates/es-fluent-derive-core", version = "0.24.0" }
-es-fluent-generate = { path = "crates/es-fluent-generate", version = "0.24.0" }
-es-fluent-manager-bevy = { default-features = false, path = "crates/es-fluent-manager-bevy", version = "0.24.0" }
-es-fluent-manager-core = { default-features = false, path = "crates/es-fluent-manager-core", version = "0.24.0" }
-es-fluent-manager-dioxus = { default-features = false, path = "crates/es-fluent-manager-dioxus", version = "0.24.0" }
-es-fluent-manager-embedded = { path = "crates/es-fluent-manager-embedded", version = "0.24.0" }
-es-fluent-manager-macros = { path = "crates/es-fluent-manager-macros", version = "0.24.0" }
-es-fluent-runner = { path = "crates/es-fluent-runner", version = "0.24.0" }
-es-fluent-shared = { path = "crates/es-fluent-shared", version = "0.24.0" }
-es-fluent-toml = { path = "crates/es-fluent-toml", version = "0.24.0" }
+es-fluent = { path = "crates/es-fluent", version = "0.24.1" }
+es-fluent-build = { path = "crates/es-fluent-build", version = "0.24.1" }
+es-fluent-cli-helpers = { path = "crates/es-fluent-cli-helpers", version = "0.24.1" }
+es-fluent-derive = { path = "crates/es-fluent-derive", version = "0.24.1" }
+es-fluent-derive-core = { path = "crates/es-fluent-derive-core", version = "0.24.1" }
+es-fluent-generate = { path = "crates/es-fluent-generate", version = "0.24.1" }
+es-fluent-manager-bevy = { default-features = false, path = "crates/es-fluent-manager-bevy", version = "0.24.1" }
+es-fluent-manager-core = { default-features = false, path = "crates/es-fluent-manager-core", version = "0.24.1" }
+es-fluent-manager-dioxus = { default-features = false, path = "crates/es-fluent-manager-dioxus", version = "0.24.1" }
+es-fluent-manager-embedded = { path = "crates/es-fluent-manager-embedded", version = "0.24.1" }
+es-fluent-manager-macros = { path = "crates/es-fluent-manager-macros", version = "0.24.1" }
+es-fluent-runner = { path = "crates/es-fluent-runner", version = "0.24.1" }
+es-fluent-shared = { path = "crates/es-fluent-shared", version = "0.24.1" }
+es-fluent-toml = { path = "crates/es-fluent-toml", version = "0.24.1" }
 fluent-bundle = "0.16.0"
 fluent-syntax = "0.12.0"
 fs-err = "3.3.3"
@@ -106,9 +106,9 @@ serde = "1.0.230"
 serde_json = "1.0.157"
 serial_test = "4.0.1"
 similar = "3.3.0"
-stayhydated-dioxus = { git = "https://github.com/stayhydated/shared", rev = "57b5f675f5bea930e0583c14f6cb0c222d57c887" }
-stayhydated-site = { git = "https://github.com/stayhydated/shared", rev = "57b5f675f5bea930e0583c14f6cb0c222d57c887" }
-stayhydated-xtask = { git = "https://github.com/stayhydated/shared", rev = "57b5f675f5bea930e0583c14f6cb0c222d57c887" }
+stayhydated-dioxus = { git = "https://github.com/stayhydated/shared", rev = "46cebf655dca7e61e386fecf266c5abe4a356efb" }
+stayhydated-site = { git = "https://github.com/stayhydated/shared", rev = "46cebf655dca7e61e386fecf266c5abe4a356efb" }
+stayhydated-xtask = { git = "https://github.com/stayhydated/shared", rev = "46cebf655dca7e61e386fecf266c5abe4a356efb" }
 strum = "0.28.0"
 syn = "3.0.12"
 temp-env = "0.3.6"

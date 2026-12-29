@@ -32,14 +32,14 @@ es-fluent-build = "0.24"
 Install the matching CLI from crates.io.
 
 ~~~sh
-cargo install es-fluent-cli --version 0.24.0 --locked
+cargo install es-fluent-cli --version 0.24.1 --locked
 ~~~
 
 Alternatively, install a prebuilt binary with
 [cargo-binstall](https://github.com/cargo-bins/cargo-binstall).
 
 ~~~sh
-cargo binstall es-fluent-cli --version '=0.24.0'
+cargo binstall es-fluent-cli --version '=0.24.1'
 ~~~
 
 The 0.24 CLI requires inventory format 2 from `es-fluent`, `es-fluent-derive`
