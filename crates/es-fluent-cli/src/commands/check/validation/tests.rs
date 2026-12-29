@@ -69,7 +69,11 @@ fn validate_loaded_ftl_files_reports_key_in_wrong_resource_as_missing_from_expec
         ),
     );
 
-    let ctx = test_context(&expected_keys, temp.path());
+    let assets = temp.path().join("i18n");
+    let ctx = ValidationContext {
+        assets_dir: &assets,
+        ..test_context(&expected_keys, temp.path())
+    };
 
     let issues = validate_loaded(&ctx, loaded_files, "en");
     assert!(issues.iter().any(|issue| {
@@ -77,8 +81,8 @@ fn validate_loaded_ftl_files_reports_key_in_wrong_resource_as_missing_from_expec
             issue,
             ValidationIssue::MissingKey(err)
                 if err.key == "hello"
-                    && err.help.contains("en/test-app/ui.ftl")
-                    && err.src.name().contains("test-app.ftl")
+                    && err.help == "Move translation for 'hello' from i18n/en/test-app.ftl to i18n/en/test-app/ui.ftl"
+                    && err.src.name() == "i18n/en/test-app.ftl"
         )
     }));
 }

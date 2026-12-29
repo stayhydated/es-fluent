@@ -103,7 +103,7 @@ fn plan_clean_locale(
 ) -> EsFluentResult<FileTransaction> {
     let mut transaction = FileTransaction::default();
 
-    let mut operation = crate::pipeline::OutputOperation::Clean;
+    let mut operation = crate::pipeline::OutputOperation::Clean(Default::default());
     let planned_outputs =
         crate::pipeline::plan_outputs(crate_name, i18n_path, manifest_dir, items)?;
     let expected_main_files = planned_outputs

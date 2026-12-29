@@ -41,15 +41,21 @@ impl ValidationContext<'_> {
             .join(locale)
             .join(key_info.resource.locale_relative_path.as_str());
         let file_path = self.to_relative_path(&expected);
-        let header = actual_header.map_or_else(
-            || self.format_terminal_link(&file_path, &format!("file://{}", expected.display())),
-            str::to_owned,
-        );
+        let (header, help) = match actual_header {
+            Some(actual) => (
+                actual.to_owned(),
+                format!("Move translation for '{key}' from {actual} to {file_path}"),
+            ),
+            None => (
+                self.format_terminal_link(&file_path, &format!("file://{}", expected.display())),
+                format!("Add translation for '{key}' in {file_path}"),
+            ),
+        };
         ValidationIssue::MissingKey(MissingKeyError {
             src: NamedSource::new(header, String::new()),
             key: key.to_string(),
             locale: locale.to_string(),
-            help: format!("Add translation for '{}' in {}", key, file_path),
+            help,
         })
     }
 

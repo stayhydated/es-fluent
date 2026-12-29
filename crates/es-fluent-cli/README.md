@@ -73,8 +73,8 @@ with `--dry-run`.
 `generate`, `sync`, and `add-locale` check for duplicate IDs before writing or showing a
 preview. Within one package, locale, and domain, a message `brand` conflicts
 with a term `-brand` even when they live in different namespace files.
-When `clean` finds duplicate IDs within a file it needs to merge, it stops
-before writing. Resolve the conflict in the reported file and retry.
+`clean` also checks for these conflicts among the files it merges. Resolve
+duplicate IDs before retrying the preview.
 
 Machine-readable output is available for `check`, `doctor`, `fmt`,
 `sync`, `tree`, and `status`:
@@ -83,8 +83,9 @@ Machine-readable output is available for `check`, `doctor`, `fmt`,
 cargo es-fluent check --all-locales --output json
 ~~~
 
-For a missing key, `check` names the expected file in `help`. Paths in the
-JSON `source` field stay plain even when terminal links are enabled.
+For a missing key, `check` names the expected file in `help`. Move an existing
+translation there if it is in another namespace of the same domain. Paths
+in the JSON `source` field stay plain even when terminal links are enabled.
 
 ## GitHub Actions
 

@@ -22,7 +22,7 @@ pub(crate) struct PlannedOutput<'a> {
 
 pub(crate) enum OutputOperation {
     Generate(FluentParseMode, FallbackCatalog),
-    Clean,
+    Clean(FallbackCatalog),
 }
 
 impl OutputOperation {
@@ -72,7 +72,7 @@ impl OutputOperation {
             Self::Generate(FluentParseMode::Conservative, _) => {
                 crate::merge::smart_merge(existing_resource, items, MergeBehavior::Append)
             },
-            Self::Clean => {
+            Self::Clean(_) => {
                 crate::merge::smart_merge(existing_resource, items, MergeBehavior::Clean)
             },
         }
@@ -81,7 +81,7 @@ impl OutputOperation {
     fn formatter(&self) -> fn(&ast::Resource<String>) -> String {
         match self {
             Self::Generate(..) => formatting::sort_ftl_resource,
-            Self::Clean => serializer::serialize,
+            Self::Clean(_) => serializer::serialize,
         }
     }
 }
@@ -161,18 +161,23 @@ pub(crate) fn plan_output_operation(
 
     let (existing_resource, existing_content) =
         crate::io::read_existing_resource_and_content(&output.file_path)?;
-    if matches!(
-        operation,
-        OutputOperation::Generate(FluentParseMode::Conservative, _) | OutputOperation::Clean
-    ) {
-        // The merge keeps the first occurrence of each key. Reject ambiguous
-        // input before it can discard a translation.
+    let validate_input = |catalog: &mut FallbackCatalog| {
         catalog_resource(
-            &mut FallbackCatalog::default(),
+            catalog,
             &output.domain,
             &output.file_path,
             &existing_resource,
-        )?;
+        )
+    };
+    match operation {
+        // Cleanup can remove a conflicting translation from another namespace
+        // before an output catalog would see it. Check all inputs in this locale.
+        OutputOperation::Clean(catalog) => validate_input(catalog)?,
+        OutputOperation::Generate(FluentParseMode::Conservative, _) => {
+            // The merge keeps only the first occurrence within each file.
+            validate_input(&mut FallbackCatalog::default())?;
+        },
+        OutputOperation::Generate(FluentParseMode::Aggressive, _) => {},
     }
     let final_resource = operation.render_resource(existing_resource, &output.items)?;
     if let OutputOperation::Generate(_, catalog) = operation {

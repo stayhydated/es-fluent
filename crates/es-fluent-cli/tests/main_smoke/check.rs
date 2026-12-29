@@ -23,6 +23,41 @@ fn binary_check_json_keeps_source_paths_plain_when_terminal_links_are_forced() {
 }
 
 #[test]
+fn binary_check_reports_the_malformed_namespace_as_the_syntax_error_source() {
+    let temp = fixtures::create_workspace();
+    for (locale, text) in [("en", "hello = Hello\n"), ("fr", "broken = {\n")] {
+        let directory = temp.path().join("i18n").join(locale).join("test-app");
+        std::fs::create_dir_all(&directory).unwrap();
+        std::fs::write(directory.join("forms.ftl"), text).unwrap();
+    }
+
+    let output = Command::cargo_bin("cargo-es-fluent")
+        .unwrap()
+        .env("FORCE_HYPERLINK", "1")
+        .args([
+            "es-fluent",
+            "check",
+            "--all-locales",
+            "--output",
+            "json",
+            "--path",
+        ])
+        .arg(temp.path())
+        .assert()
+        .failure();
+    let report: Value = serde_json::from_slice(&output.get_output().stdout).unwrap();
+    let issue = &report["issues"][0];
+    assert_eq!(issue["kind"], "syntax_error");
+    assert_eq!(issue["source"], "i18n/fr/test-app/forms.ftl");
+    assert!(
+        issue["help"]
+            .as_str()
+            .unwrap()
+            .contains("Fluent parse errors")
+    );
+}
+
+#[test]
 fn binary_check_rejects_no_fallback_copy_check_without_all_before_workspace_discovery() {
     Command::cargo_bin("cargo-es-fluent")
         .expect("binary exists")

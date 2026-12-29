@@ -71,16 +71,19 @@ fn validate_ftl_files(
                 ));
             },
             Err(error) => {
-                let ftl_abs_path = crate::ftl::main_ftl_path(
-                    &locale_ctx.assets_dir,
-                    locale,
-                    &locale_ctx.crate_name,
-                );
-                issues.push(ctx.syntax_error_issue(
-                    locale,
-                    &ftl_abs_path,
-                    format!("Failed to discover FTL files: {}", error),
-                ));
+                let issue = match error.downcast_ref::<crate::ftl::FtlLoadError>() {
+                    Some(load) => ctx.syntax_error_issue(locale, &load.path, load.to_string()),
+                    None => ctx.syntax_error_issue(
+                        locale,
+                        &crate::ftl::main_ftl_path(
+                            &locale_ctx.assets_dir,
+                            locale,
+                            &locale_ctx.crate_name,
+                        ),
+                        format!("Failed to discover FTL files: {error}"),
+                    ),
+                };
+                issues.push(issue);
             },
         }
     }
