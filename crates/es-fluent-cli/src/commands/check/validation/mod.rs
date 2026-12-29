@@ -11,39 +11,40 @@ use crate::ftl::LocaleContext;
 use anyhow::Result;
 use std::path::Path;
 
-pub(crate) fn validate_crate(
+#[derive(Clone, Copy, Default)]
+pub(super) struct ValidationOptions {
+    pub(super) all_locales: bool,
+    pub(super) check_fallback_copies: bool,
+    pub(super) terminal_links: bool,
+}
+
+pub(super) fn validate_crate(
     krate: &CrateInfo,
     workspace_root: &Path,
     temp_dir: &Path,
-    check_all: bool,
-    check_fallback_copies: bool,
+    options: ValidationOptions,
 ) -> Result<Vec<ValidationIssue>> {
     let expected_keys = super::inventory::read_inventory_file(temp_dir, &krate.name)?;
-    validate_ftl_files(
-        krate,
-        workspace_root,
-        &expected_keys,
-        check_all,
-        check_fallback_copies,
-    )
+    validate_ftl_files(krate, workspace_root, &expected_keys, options)
 }
 
 fn validate_ftl_files(
     krate: &CrateInfo,
     workspace_root: &Path,
     expected_keys: &ExpectedKeys,
-    check_all: bool,
-    check_fallback_copies: bool,
+    options: ValidationOptions,
 ) -> Result<Vec<ValidationIssue>> {
-    let locale_ctx = LocaleContext::from_crate(krate, check_all)?;
+    let locale_ctx = LocaleContext::from_crate(krate, options.all_locales)?;
     let ctx = ValidationContext {
         expected_keys,
         owner: krate.name.as_str(),
         workspace_root,
         manifest_dir: &krate.manifest_dir,
+        assets_dir: &locale_ctx.assets_dir,
+        terminal_links: options.terminal_links,
     };
     let check_fallback_copies =
-        check_all && check_fallback_copies && locale_ctx.check_fallback_copies;
+        options.all_locales && options.check_fallback_copies && locale_ctx.check_fallback_copies;
     // Loaded once, then used for the fallback-copy comparison and as the
     // fallback locale's own files in the loop below.
     let mut fallback_files =
@@ -60,20 +61,6 @@ fn validate_ftl_files(
             .take_if(|_| locale == &locale_ctx.fallback)
             .unwrap_or_else(|| locale_ctx.discover_and_load_files(locale));
         match loaded_files {
-            Ok(loaded_files) if loaded_files.is_empty() => {
-                let ftl_abs_path = crate::ftl::main_ftl_path(
-                    &locale_ctx.assets_dir,
-                    locale,
-                    &locale_ctx.crate_name,
-                );
-                let ftl_relative_path = ctx.to_relative_path(&ftl_abs_path);
-                let ftl_header_link = ctx.format_terminal_link(
-                    &ftl_relative_path,
-                    &format!("file://{}", ftl_abs_path.display()),
-                );
-
-                issues.extend(ctx.missing_file_issues(locale, &ftl_header_link));
-            },
             Ok(loaded_files) => {
                 issues.extend(loaded::validate_loaded_ftl_files(
                     &ctx,
@@ -84,16 +71,19 @@ fn validate_ftl_files(
                 ));
             },
             Err(error) => {
-                let ftl_abs_path = crate::ftl::main_ftl_path(
-                    &locale_ctx.assets_dir,
-                    locale,
-                    &locale_ctx.crate_name,
-                );
-                issues.push(ctx.syntax_error_issue(
-                    locale,
-                    &ftl_abs_path,
-                    format!("Failed to discover FTL files: {}", error),
-                ));
+                let issue = match error.downcast_ref::<crate::ftl::FtlLoadError>() {
+                    Some(load) => ctx.syntax_error_issue(locale, &load.path, load.to_string()),
+                    None => ctx.syntax_error_issue(
+                        locale,
+                        &crate::ftl::main_ftl_path(
+                            &locale_ctx.assets_dir,
+                            locale,
+                            &locale_ctx.crate_name,
+                        ),
+                        format!("Failed to discover FTL files: {error}"),
+                    ),
+                };
+                issues.push(issue);
             },
         }
     }

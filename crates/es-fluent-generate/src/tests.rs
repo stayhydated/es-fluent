@@ -395,7 +395,65 @@ fn conservative_generation_does_not_silently_drop_duplicate_translations() {
 }
 
 #[test]
-fn generate_allows_the_same_id_in_independent_domains() {
+fn clean_rejects_duplicate_translations_before_dropping_either_value() {
+    let temp = tempfile::tempdir().unwrap();
+    let path = temp.path().join("demo.ftl");
+    let original = "hello = Bonjour\nstale = Ancien\nhello = Salut\n";
+    fs::write(&path, original).unwrap();
+    let items = [test_type(
+        "Hello",
+        vec![test_variant("Hello", "hello", &[])],
+    )];
+
+    for dry_run in [true, false] {
+        let error = clean::clean("demo", temp.path(), temp.path(), &items, dry_run)
+            .expect_err("cleanup cannot choose between translations of a retained message");
+        let message = error.to_string();
+        assert!(message.contains("demo.ftl"), "{message}");
+        assert!(
+            message.contains("duplicate Fluent entry 'hello'"),
+            "{message}"
+        );
+        assert_eq!(fs::read_to_string(&path).unwrap(), original);
+    }
+}
+
+#[test]
+fn clean_rejects_duplicate_translations_across_active_namespaces() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let base = root.join("demo.ftl");
+    let forms = root.join("demo/forms.ftl");
+    fs::create_dir(root.join("demo")).unwrap();
+    let base_text = "hello = Bonjour\nstale = Ancien\n";
+    let forms_text = "hello = Salut\nother = Autre\n";
+    fs::write(&base, base_text).unwrap();
+    fs::write(&forms, forms_text).unwrap();
+    let items = [
+        test_type("Hello", vec![test_variant("Hello", "hello", &[])]),
+        test_type_at_with_namespace(
+            "Other",
+            vec![test_variant("Other", "other", &[])],
+            "",
+            Some(NamespaceRule::literal("forms").unwrap()),
+        ),
+    ];
+
+    for dry_run in [true, false] {
+        let error = clean::clean("demo", root, root, &items, dry_run)
+            .expect_err("both resources are part of the same domain");
+        let message = error.to_string();
+        assert!(
+            message.contains("duplicate Fluent entry 'hello' in domain 'demo'"),
+            "{message}"
+        );
+        assert_eq!(fs::read_to_string(&base).unwrap(), base_text);
+        assert_eq!(fs::read_to_string(&forms).unwrap(), forms_text);
+    }
+}
+
+#[test]
+fn generate_and_clean_allow_the_same_id_in_independent_domains() {
     let temp = tempfile::tempdir().expect("tempdir");
     let ui = test_type_with_domain(
         "UiGreeting",
@@ -408,15 +466,18 @@ fn generate_allows_the_same_id_in_independent_domains() {
         "emails",
     );
 
+    let items = [ui, emails];
     generate(
         "demo",
         temp.path(),
         temp.path(),
-        &[ui, emails],
+        &items,
         FluentParseMode::Aggressive,
         false,
     )
     .expect("domains should have independent ID scopes");
+    clean::clean("demo", temp.path(), temp.path(), &items, false)
+        .expect("cleanup must keep the domains independent");
 
     assert!(
         fs::read_to_string(temp.path().join("ui.ftl"))

@@ -73,14 +73,8 @@ pub(super) fn validate_loaded_ftl_files(
     let actual_keys = collect_actual_keys(ctx, loaded_files, locale, &mut issues);
 
     for (key, key_info) in ctx.expected_keys {
-        let expected_path = ctx.expected_resource_path(locale, key_info);
         let Some(actual) = actual_keys.get(key) else {
-            issues.push(ctx.missing_key_issue(
-                key.id().as_str(),
-                locale,
-                &expected_path,
-                &expected_path,
-            ));
+            issues.push(ctx.missing_key_issue(key.id().as_str(), locale, key_info, None));
             continue;
         };
 
@@ -88,8 +82,8 @@ pub(super) fn validate_loaded_ftl_files(
             issues.push(ctx.missing_key_issue(
                 key.id().as_str(),
                 locale,
-                &expected_path,
-                &actual.header_link,
+                key_info,
+                Some(&actual.header_link),
             ));
             continue;
         };

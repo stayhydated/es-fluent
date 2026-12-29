@@ -253,7 +253,7 @@ pub(crate) fn collect_check_run(
     ignore: &[String],
     force_run: bool,
     check_fallback_copies: bool,
-    show_progress: bool,
+    show_text: bool,
 ) -> Result<CheckRun, CliError> {
     collect_check_run_with_inventory(
         workspace,
@@ -261,7 +261,7 @@ pub(crate) fn collect_check_run(
         ignore,
         force_run,
         check_fallback_copies,
-        show_progress,
+        show_text,
         None,
     )
 }
@@ -272,7 +272,7 @@ pub(crate) fn collect_check_run_with_inventory(
     ignore: &[String],
     force_run: bool,
     check_fallback_copies: bool,
-    show_progress: bool,
+    show_text: bool,
     inventory: Option<&InventoryExecutor<'_>>,
 ) -> Result<CheckRun, CliError> {
     // Convert ignore list to a HashSet for efficient lookups
@@ -358,7 +358,7 @@ pub(crate) fn collect_check_run_with_inventory(
         },
     };
 
-    let pb = if show_progress {
+    let pb = if show_text {
         ui::Ui::create_progress_bar(
             crates_ready_for_validation.len() as u64,
             "Collecting keys...",
@@ -379,7 +379,12 @@ pub(crate) fn collect_check_run_with_inventory(
     pb.finish_and_clear();
 
     // Second pass: validate FTL files
-    let pb = if show_progress {
+    let options = validation::ValidationOptions {
+        all_locales,
+        check_fallback_copies,
+        terminal_links: show_text && ui::Ui::terminal_links_enabled(),
+    };
+    let pb = if show_text {
         ui::Ui::create_progress_bar(
             crates_ready_for_validation.len() as u64,
             "Checking crates...",
@@ -395,8 +400,7 @@ pub(crate) fn collect_check_run_with_inventory(
             krate,
             &workspace.workspace_info.root_dir,
             temp_store.base_dir(),
-            all_locales,
-            check_fallback_copies,
+            options,
         ) {
             Ok(issues) => {
                 all_issues.extend(issues);
@@ -404,7 +408,7 @@ pub(crate) fn collect_check_run_with_inventory(
             Err(e) => {
                 let error = e.to_string();
                 // If error, print above progress bar
-                if show_progress {
+                if show_text {
                     pb.suspend(|| {
                         ui::Ui::print_check_error(krate.name.as_str(), &error);
                     });

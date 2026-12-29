@@ -227,13 +227,25 @@ fn ensure_ftl_directory_is_real(path: &Path, description: &str) -> Result<()> {
     Ok(())
 }
 
+/// Keep the concrete path available to diagnostics even when a locale has many files.
+#[derive(Debug, thiserror::Error)]
+#[error("{source}")]
+pub(crate) struct FtlLoadError {
+    pub(crate) path: PathBuf,
+    source: std::io::Error,
+}
+
 /// Load and parse FTL files, returning a list of loaded file info.
 pub fn load_ftl_files(files: Vec<FtlFileInfo>) -> Result<Vec<LoadedFtlFile>> {
     let mut loaded_files = Vec::new();
 
     for file_info in files {
-        if file_info.abs_path.try_exists()? {
-            let resource = crate::ftl::parse_ftl_file(&file_info.abs_path)?;
+        let load_error = |source| FtlLoadError {
+            path: file_info.abs_path.clone(),
+            source,
+        };
+        if file_info.abs_path.try_exists().map_err(load_error)? {
+            let resource = crate::ftl::parse_ftl_file(&file_info.abs_path).map_err(load_error)?;
             let keys = resource
                 .body
                 .iter()
@@ -242,7 +254,7 @@ pub fn load_ftl_files(files: Vec<FtlFileInfo>) -> Result<Vec<LoadedFtlFile>> {
                 .collect();
 
             loaded_files.push(LoadedFtlFile {
-                abs_path: file_info.abs_path.clone(),
+                abs_path: file_info.abs_path,
                 relative_path: file_info.relative_path,
                 resource,
                 keys,

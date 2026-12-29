@@ -213,6 +213,11 @@ cargo es-fluent clean --dry-run
 cargo es-fluent clean --all-locales --dry-run
 ~~~
 
+Before merging files, `clean` checks for duplicate IDs within each locale and
+domain, including conflicts across namespace files in the merge. Both the
+preview and the write stop before any files change. Use `check --all-locales`
+to locate the definitions, keep the intended translation, and retry.
+
 Add `--orphaned` to find non-fallback FTL files that have no matching
 fallback resource:
 
@@ -241,6 +246,12 @@ library target. JSON output is file-oriented and does not accept
 parsing, JSON mode writes the report to stdout. Use both the process exit status
 and documented report fields when automation distinguishes errors, warnings, or
 pending dry-run work.
+
+`check --output json` keeps file paths in `source` free of terminal links.
+For a missing key, it reports the expected file relative to the workspace,
+even when the locale has no files yet. If the key is in another file in the
+same domain, `source` identifies that file and `help` tells you where to move
+the translation. For a parse error, `source` names the file that failed.
 
 ## GitHub Actions
 

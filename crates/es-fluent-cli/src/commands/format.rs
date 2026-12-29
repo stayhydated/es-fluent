@@ -425,7 +425,7 @@ fn format_ftl_file(
 
     // Use shared formatting logic from es-fluent-generate
     let formatted = es_fluent_generate::formatting::sort_ftl_resource(&resource);
-    let formatted_content = format!("{}\n", formatted.trim_end());
+    let formatted_content = crate::ftl::with_final_newline(formatted);
 
     if content == formatted_content {
         return (FormatResult::unchanged(path), transaction);

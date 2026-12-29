@@ -1,6 +1,25 @@
 use crate::*;
 
 #[test]
+fn binary_sync_preserves_a_final_non_breaking_space_in_an_attribute() {
+    let temp = fixtures::create_workspace();
+    let source = "label = Price\n    .prefix = EUR\u{202f}\n";
+    std::fs::write(temp.path().join("i18n/en/test-app.ftl"), source).unwrap();
+
+    Command::cargo_bin("cargo-es-fluent")
+        .unwrap()
+        .args(["es-fluent", "sync", "--locale", "fr", "--create", "--path"])
+        .arg(temp.path())
+        .assert()
+        .success();
+
+    assert_eq!(
+        std::fs::read_to_string(temp.path().join("i18n/fr/test-app.ftl")).unwrap(),
+        source
+    );
+}
+
+#[test]
 fn binary_sync_dry_run_json_reports_preview_mode_without_writing() {
     let temp = fixtures::create_workspace();
 
